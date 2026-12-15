@@ -4,6 +4,8 @@
 
 > **真实数据声明：本页面的气象数据来自 Open-Meteo（CC BY 4.0，底层含 DWD、ECMWF、NOAA、CMA、CAMS 等开放数据）、中央气象台公开页面、RainViewer、NASA EOSDIS GIBS 等公开免密接口，由页面实时拉取并在本地渲染。本项目是非官方发布渠道，不得用于气象预警发布、防灾减灾决策、航海、航空、航天等安全关键用途。雷电定位没有公开免密源，未接入，不伪造；AQI 为 US EPA 口径；`radar.cells` 为 Open-Meteo 多格点降水推算，不是雷达实测。离线或接口失败时页面明确回退为「离线演示 · 模拟数据 DEMO」，不冒充真实数据。**
 
+在线演示（GitHub Pages，需联网获取实时数据）：<https://hitchcock-traveller.github.io/tianshu-meteo-mesh/>
+
 ## 项目是什么
 
 - 名字：天枢气象 · TIANSHU METEOROLOGICAL MESH。天枢是北斗第一星，古称「天之枢纽」，对应页面的调度中枢和气象观测网；MESH 既指十款主题组成的主题网，也指多源数据在本地融合后写进同一份状态。仓库名 `tianshu-meteo-mesh`。
