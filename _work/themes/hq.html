@@ -1,0 +1,477 @@
+<!-- ==================== hq : 回字形总部 ==================== -->
+<template id="tpl-hq">
+<style>
+:host{
+  display:block;
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  background:#02050b;
+  color:#dceeff;
+  font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+.hq-wrap{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 50% 48%,#0a1830 0,#02050b 68%);
+}
+.hq-gl,.hq-fallback{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:none;
+}
+.hq-fallback{display:none}
+.hq-scan{
+  position:absolute;
+  inset:58px 0 0;
+  pointer-events:none;
+  opacity:.16;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(93,225,255,.09) 3px 4px);
+  mix-blend-mode:screen;
+}
+.hq-title{
+  position:absolute;
+  top:70px;
+  left:26px;
+  right:26px;
+  height:70px;
+  display:flex;
+  align-items:center;
+  gap:22px;
+  padding:0 18px;
+  border:1px solid rgba(70,214,255,.28);
+  background:linear-gradient(90deg,rgba(5,16,31,.94),rgba(8,23,39,.72),rgba(5,16,31,.94));
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+  z-index:3;
+}
+.hq-brand{min-width:360px}
+.hq-brand h1{
+  font-size:23px;
+  line-height:1.2;
+  letter-spacing:.12em;
+  margin:0;
+  color:#f2fbff;
+  text-shadow:0 0 18px rgba(68,220,255,.5);
+}
+.hq-brand small{
+  display:block;
+  margin-top:7px;
+  font:10px ui-monospace,Consolas,monospace;
+  letter-spacing:.25em;
+  color:#5ecbe0;
+}
+.hq-clock{
+  margin-left:auto;
+  text-align:right;
+  font:12px ui-monospace,Consolas,monospace;
+  color:#85a9bd;
+  white-space:nowrap;
+}
+.hq-clock b{
+  display:block;
+  color:#65f2ff;
+  font-size:19px;
+  letter-spacing:.1em;
+  margin-bottom:4px;
+}
+.hq-tabs{display:flex;gap:5px}
+.hq-tabs button,.hq-auto{
+  height:30px;
+  padding:0 13px;
+  border:1px solid #285269;
+  background:#081827;
+  color:#8eb6c8;
+  font:12px 'Microsoft YaHei',sans-serif;
+  cursor:pointer;
+  letter-spacing:.12em;
+}
+.hq-tabs button.on{
+  color:#03121b;
+  background:#57e9ff;
+  border-color:#8ff3ff;
+  box-shadow:0 0 18px rgba(70,230,255,.35);
+}
+.hq-auto{min-width:108px;color:#ffcf71;border-color:#6b5730}
+.hq-auto:hover,.hq-tabs button:hover{filter:brightness(1.25)}
+.hq-panel{
+  position:absolute;
+  top:154px;
+  bottom:58px;
+  width:338px;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  pointer-events:none;
+}
+.hq-left{left:26px}
+.hq-right{right:26px;width:366px}
+.hq-box{
+  pointer-events:auto;
+  min-height:0;
+  padding:13px 14px;
+  border:1px solid rgba(72,190,221,.25);
+  background:linear-gradient(145deg,rgba(5,15,27,.995),rgba(4,10,20,.985));
+  box-shadow:0 6px 22px rgba(0,0,0,.55),inset 0 1px 0 rgba(80,190,220,.08);
+  box-shadow:inset 0 0 30px rgba(38,154,190,.035);
+  position:relative;
+  overflow:hidden;
+}
+.hq-box:before{
+  content:'';
+  position:absolute;
+  left:0;
+  top:0;
+  width:26px;
+  height:2px;
+  background:#55e8ff;
+  box-shadow:0 0 10px #55e8ff;
+}
+.hq-box h2{
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:.16em;
+  margin:0 0 10px;
+  color:#8cd9e9;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+}
+.hq-box h2 span{
+  font:9px ui-monospace,Consolas,monospace;
+  color:#426f84;
+  letter-spacing:.12em;
+}
+.hq-warnings{display:flex;flex-direction:column;gap:6px}
+.hq-warning{
+  display:grid;
+  grid-template-columns:5px 1fr auto;
+  gap:9px;
+  align-items:center;
+  padding:7px 8px;
+  background:rgba(255,255,255,.025);
+  border:1px solid rgba(255,255,255,.05);
+}
+.hq-warning i{align-self:stretch;background:var(--lc);box-shadow:0 0 9px var(--lc)}
+.hq-warning b{display:block;font-size:12px;color:var(--lc);font-weight:600}
+.hq-warning small{
+  display:block;
+  color:#7695a9;
+  font-size:10px;
+  margin-top:3px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:225px;
+}
+.hq-warning time{font:10px ui-monospace,Consolas,monospace;color:#688da1}
+.hq-events{flex:1;min-height:135px}
+.hq-event{
+  display:grid;
+  grid-template-columns:38px 34px 1fr;
+  gap:6px;
+  padding:5px 0;
+  border-bottom:1px solid rgba(107,181,204,.08);
+  font-size:10px;
+  line-height:1.35;
+}
+.hq-event time{font-family:ui-monospace,Consolas,monospace;color:#4d7589}
+.hq-event em{font-style:normal;color:#6fc6d9}
+.hq-event p{
+  margin:0;
+  color:#9cb3c1;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.hq-event.warn p{color:#ffc768}
+.hq-event.alert p{color:#ff6b7f}
+.hq-support-label{margin:11px 0 5px;padding-top:7px;border-top:1px solid rgba(85,232,255,.13);font:9px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#578ba0}
+.hq-sat-row{display:grid;grid-template-columns:52px 1fr auto;gap:6px;padding:4px 0;font:9px ui-monospace,Consolas,monospace;color:#7498aa;border-bottom:1px solid rgba(107,181,204,.06)}
+.hq-sat-row b{color:#7de4ed;font-weight:500}.hq-sat-row em{font-style:normal;color:#77cfa4}
+.hq-station-summary{display:flex;justify-content:space-between;gap:8px;font:9px ui-monospace,Consolas,monospace;color:#79a0b2;margin-bottom:6px}.hq-station-summary b{color:#a8edf1;font-weight:500}
+.hq-station-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.hq-station-chips span{min-width:0;padding:4px 2px;text-align:center;background:rgba(70,190,215,.055);font:8px ui-monospace,Consolas,monospace;color:#7da9b9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hq-track-brief{margin-top:6px;font:10px/1.65 ui-monospace,Consolas,monospace;color:#85a9ba}.hq-track-brief b{color:#e6bd77;font-weight:500}
+.hq-city-note{margin:-4px 0 4px;font:8px ui-monospace,Consolas,monospace;color:#668b9e;white-space:nowrap}
+.hq-cities{display:flex;flex-direction:column;gap:4px}
+.hq-city{
+  display:grid;
+  grid-template-columns:40px 1fr 99px;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+}
+.hq-city label{color:#a9c2d0}
+.hq-city .bar{height:5px;background:#102b3b;position:relative}
+.hq-city .bar i{
+  display:block;
+  height:100%;
+  width:var(--v);
+  background:linear-gradient(90deg,#237c96,var(--lc));
+  box-shadow:0 0 7px var(--lc);
+}
+.hq-city output{
+  text-align:right;
+  color:#7e9eb0;
+  font:10px ui-monospace,Consolas,monospace;
+}
+.hq-forecast{height:178px;display:flex;flex-direction:column}
+.hq-forecast canvas{display:block;width:100%;height:110px;flex:0 0 110px}
+.hq-legend{
+  display:flex;
+  gap:15px;
+  min-height:14px;
+  align-items:center;
+  margin:-3px 0 4px;
+  font:9px ui-monospace,Consolas,monospace;
+  color:#82a7b9;
+}
+.hq-legend i{
+  display:inline-block;
+  width:10px;
+  height:2px;
+  margin-right:5px;
+  vertical-align:middle;
+  background:#55e8ff;
+}
+.hq-legend span:last-child i{background:#ffb547}
+.hq-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hq-day{
+  text-align:center;
+  padding:6px 1px;
+  background:rgba(50,155,184,.055);
+  border-top:1px solid rgba(84,207,234,.16);
+  min-width:0;
+}
+.hq-day b{display:block;font-size:10px;color:#b4d5df}
+.hq-day small{
+  display:block;
+  font:8px ui-monospace,Consolas,monospace;
+  color:#51788b;
+  margin:3px 0;
+}
+.hq-day span{
+  display:block;
+  font:10px ui-monospace,Consolas,monospace;
+  color:#63e7f5;
+  white-space:nowrap;
+}
+.hq-day em{display:block;font-style:normal;font-size:8px;color:#d6ac61;margin-top:3px}
+.hq-ty{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.hq-ty strong{display:block;font-size:15px;color:#ff8797;letter-spacing:.08em}
+.hq-ty strong .ty-agency{display:block;margin-top:2px;font:9px ui-monospace,Consolas,monospace;color:#7799ac;letter-spacing:.08em}
+.hq-ty p{
+  margin:4px 0 0;
+  font:10px/1.5 ui-monospace,Consolas,monospace;
+  color:#7799ac;
+}
+.hq-ty .wind{
+  font:26px ui-monospace,Consolas,monospace;
+  color:#ffbd69;
+  text-align:right;
+}
+.hq-ty .wind small{display:block;font-size:9px;color:#7f929e}
+.hq-fallback-note{
+  position:absolute;
+  left:50%;
+  top:151px;
+  transform:translateX(-50%);
+  z-index:5;
+  padding:7px 16px;
+  border:1px solid #bd8a35;
+  background:rgba(45,29,5,.92);
+  color:#ffd17a;
+  font-size:12px;
+  letter-spacing:.1em;
+}
+.hq-wing{
+  position:absolute;
+  left:50%;
+  bottom:64px;
+  transform:translateX(-50%);
+  z-index:3;
+  display:flex;
+  gap:9px;
+  pointer-events:none;
+}
+.hq-wing span{
+  padding:5px 10px;
+  border:1px solid rgba(76,194,222,.2);
+  background:rgba(4,14,26,.68);
+  font:9px ui-monospace,Consolas,monospace;
+  color:#59889c;
+  letter-spacing:.1em;
+}
+.hq-wing span.on{color:#7af1ff;border-color:#4ddff5;box-shadow:0 0 12px rgba(70,225,255,.2)}
+.hq-ticker{
+  position:absolute;
+  left:26px;
+  right:26px;
+  bottom:16px;
+  height:30px;
+  overflow:hidden;
+  z-index:3;
+  border-left:2px solid #ffb547;
+  background:linear-gradient(90deg,rgba(8,22,36,.94),rgba(8,22,36,.45));
+  display:flex;
+  align-items:center;
+}
+.hq-ticker b{
+  flex:0 0 auto;
+  padding:0 14px;
+  color:#ffbf55;
+  font-size:11px;
+  letter-spacing:.12em;
+}
+.hq-ticker-clip{flex:1;min-width:0;height:100%;display:flex;align-items:center;overflow:hidden;padding-left:18px;border-left:1px solid rgba(255,181,71,.2)}
+.hq-ticker-track{
+  display:inline-block;
+  flex:0 0 auto;
+  white-space:nowrap;
+  font:11px ui-monospace,Consolas,monospace;
+  color:#8db1c2;
+  will-change:transform;
+}
+.hq-ticker-track span{margin-right:52px}
+.hq-ticker-track .alert{color:#ff6e81}
+.hq-ticker-track .warn{color:#ffc861}
+@media(max-width:1500px){
+  .hq-panel{width:292px}
+  .hq-right{width:318px}
+  .hq-brand{min-width:290px}
+  .hq-brand h1{font-size:19px}
+  .hq-title{gap:10px}
+  .hq-tabs button{padding:0 8px}
+  .hq-box{padding:10px}
+  .hq-warning small{max-width:185px}
+}
+</style>
+<div class="hq-wrap">
+<canvas class="hq-gl" aria-label="回字形总部三维场景"></canvas><canvas class="hq-fallback" aria-label="总部二维降级场景"></canvas><div class="hq-scan"></div>
+<header class="hq-title"><div class="hq-brand"><h1>回字形总部 · 湖南省气象预警指挥中枢</h1><small>COURTYARD HEADQUARTERS / CENTRAL COMMAND</small></div><div class="hq-tabs"><button data-tab="0" class="on">预警</button><button data-tab="1">城市</button><button data-tab="2">预报</button></div><button class="hq-auto" type="button">自动环绕 开</button><div class="hq-clock"><b data-env>--:--</b><span data-date>----</span></div></header>
+<aside class="hq-panel hq-left"><section class="hq-box"><h2><div data-warnings-heading>预警 · 实时生效（湖南 -- 条）</div><span>WARNING MATRIX</span></h2><div class="hq-warnings" data-warnings></div></section><section class="hq-box hq-events"><h2>事件流 · 最近 10 条 <span>EVENT STREAM</span></h2><div data-alerts></div><div class="hq-support-label">卫星数据源 · SATELLITE SOURCES</div><div data-satellites></div><div class="hq-support-label">城市格点 · GRID HEALTH</div><div class="hq-station-summary" data-station-summary></div><div class="hq-station-chips" data-station-chips></div><div class="hq-support-label">路径要点 · TRACK BRIEF</div><div class="hq-track-brief" data-track-brief></div></section></aside>
+<aside class="hq-panel hq-right"><section class="hq-box"><h2>城市预警与降水排行 · TOP 8 <span>LEVEL / RAIN</span></h2><div class="hq-city-note">预警等级 → 降水 → AQI · 条形=降水 mm（最小 6%）</div><div class="hq-cities" data-cities></div></section><section class="hq-box hq-forecast"><h2>24h 温度 / 降水概率 <span>FORECAST</span></h2><div class="hq-legend"><span><i></i>温度 ℃</span><span><i></i>降水概率 %</span></div><canvas data-forecast></canvas></section><section class="hq-box"><h2>七日预报 <span>7 DAYS</span></h2><div class="hq-days" data-daily></div></section><section class="hq-box"><h2><div data-ty-heading>台风专题</div><span>TYPHOON</span></h2><div class="hq-ty"><div><strong data-ty-name>--</strong><p data-ty-detail>--</p></div><div class="hq-wind"><span data-ty-wind>--</span><small>m/s · 中心风速</small></div></div></section></aside>
+<div class="hq-fallback-note" data-fallback-note hidden>WebGL 不可用 · 已切换 2D 降级</div>
+<div class="hq-wing"><span data-wing="0" class="on">北翼 · 预警</span><span data-wing="1">东翼 · 城市</span><span data-wing="2">南翼 · 预报</span><span data-wing="3">西翼 · 联动</span></div>
+<div class="hq-ticker"><b>实时预警滚动</b><div class="hq-ticker-clip"><div class="hq-ticker-track" data-ticker></div></div></div>
+</div>
+</template>
+<script>
+(function(){
+'use strict';
+window.THEME_DATA_NOTES=window.THEME_DATA_NOTES||{};
+window.THEME_DATA_NOTES['hq']={title:'回字形总部 · HQ COURTYARD',vars:['current / hourly / daily（Open-Meteo 实况与预报）','warnings / warningsTotal（NMC 湖南生效预警）','cities / stations（Open-Meteo 湖南城市格点）','typhoon（NMC 台风路径，可停编或空预报）','satellites（NASA GIBS；FY 系列未接入）','alerts / ops.logs（真实获取事件）','meta（实时/离线演示与未接入说明）'],advance:'HF.sim.step(dt)（由 API.createRuntime 每帧调用；live 仅推进时钟）',replace:'替换 HF.data 中的 fetch/normalize 即可，渲染不用改；空预警、空台风路径与 null 数值按未接入显示。',keys:'拖拽旋转 ±25°，滚轮缩放；预警/城市/预报切换高亮翼楼；B 切换光束；按钮切换自动环绕。'};
+const LC={red:'#ff3b5c',orange:'#ffa63d',yellow:'#ffd84a',blue:'#45a8ff',none:'#45dfe8'};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const has=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
+const num=(v,fallback=0)=>has(v)?Number(v):fallback;
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function matPerspective(fov,asp,n,f){const o=new Float32Array(16),q=1/Math.tan(fov/2);o[0]=q/asp;o[5]=q;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o;}
+function matLook(eye,center){let zx=eye[0]-center[0],zy=eye[1]-center[1],zz=eye[2]-center[2],l=Math.hypot(zx,zy,zz)||1;zx/=l;zy/=l;zz/=l;let xx=zz,xy=0,xz=-zx;l=Math.hypot(xx,xy,xz)||1;xx/=l;xz/=l;const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx,o=new Float32Array(16);o[0]=xx;o[1]=yx;o[2]=zx;o[4]=xy;o[5]=yy;o[6]=zy;o[8]=xz;o[9]=yz;o[10]=zz;o[12]=-(xx*eye[0]+xz*eye[2]);o[13]=-(yx*eye[0]+yy*eye[1]+yz*eye[2]);o[14]=-(zx*eye[0]+zy*eye[1]+zz*eye[2]);o[15]=1;return o;}
+function matMul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
+window.mountHq=function mountHq(root,host,api){
+const $=s=>root.querySelector(s),canvas=$('.hq-gl'),fallback=$('.hq-fallback'),note=$('[data-fallback-note]'),forecast=$('[data-forecast]');
+const fmt=(v,d=0)=>has(v)?api.util.fmt(Number(v),d):'--',unit=(v,d,u)=>has(v)?api.util.fmt(Number(v),d)+u:'--';
+let gl=null,prog=null,ctx2=null,fctx=forecast.getContext('2d'),W=1,H=1,D=1,fw=1,fh=1,fDpr=1,ready=false,failed=false;
+let cubeBuf=null,cubeCount=0,ringBuf=null,ringCount=0,gridBuf=null,gridCount=0,particleBuf=null,particleCount=180,loc=null,vp=null;
+let orbit=0,drag=0,zoom=38,auto=true,beams=true,selected=0,anim=0,tick=0,lastWarn='',lastCity='',lastAlert='',lastDaily='',lastTy='',lastSupport='';
+const tabs=Array.from(root.querySelectorAll('[data-tab]')),wings=Array.from(root.querySelectorAll('[data-wing]'));
+const boxes=[
+ [0,3.2,-14,28,6.4,4],[0,3.2,14,28,6.4,4],[-14,3.2,0,4,6.4,24],[14,3.2,0,4,6.4,24],
+ [0,2.1,-6.5,12,4.2,2.2],[0,2.1,6.5,12,4.2,2.2],[-6.5,2.1,0,2.2,4.2,10],[6.5,2.1,0,2.2,4.2,10]
+];
+const towers=[[-14,7.5,-14],[14,7.5,-14],[14,7.5,14],[-14,7.5,14]];
+function activateFallback(){failed=true;ready=false;canvas.style.display='none';fallback.style.display='block';note.hidden=false;try{ctx2=fallback.getContext('2d');}catch(e){ctx2=null;}sizeAll(W,H,D);}
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(s)||'unknown compile error';console.warn('[hq] WebGL shader compile failed: '+log);gl.deleteShader(s);return null;}return s;}
+function initGL(){
+ gl=canvas.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl){activateFallback();return;}
+ const vs=shader(gl.VERTEX_SHADER,'precision highp float; precision highp int; attribute vec3 aPos; attribute vec3 aNormal; uniform mat4 uVP; uniform vec3 uOffset; uniform vec3 uScale; uniform float uTime; uniform int uMode; varying vec3 vNormal; varying vec2 vGrid; varying float vSeed; void main(){vec3 p=aPos*uScale+uOffset;if(uMode==3){p=aPos;p.y=mod(aPos.y+uTime*(0.7+aNormal.x*1.4),19.0);}vec4 world=vec4(p,1.0);vNormal=aNormal;vSeed=aNormal.z;float horizontal=abs(aNormal.x)>0.5?uScale.z:uScale.x;vGrid=(vec2(abs(aNormal.x)>0.5?aPos.z:aPos.x,aPos.y)+0.5)*vec2(horizontal,uScale.y);gl_Position=uVP*world;if(uMode==3){gl_PointSize=2.0+aNormal.y*2.5;}}');
+ const fs=shader(gl.FRAGMENT_SHADER,'precision highp float; precision highp int; uniform vec4 uColor; uniform float uSeed; uniform float uGlow; uniform int uMode; varying vec3 vNormal; varying vec2 vGrid; varying float vSeed; float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);}void main(){if(uMode==3){vec2 d=gl_PointCoord-0.5;float a=smoothstep(0.5,0.05,length(d));gl_FragColor=vec4(uColor.rgb,uColor.a*a);return;}vec3 col=uColor.rgb;if(uMode==0){float light=0.42+0.58*max(0.0,dot(normalize(vNormal),normalize(vec3(-0.4,0.85,0.3))));col*=light;if(abs(vNormal.y)<0.5){vec2 cell=floor(vGrid*vec2(0.72,0.62));vec2 f=fract(vGrid*vec2(0.72,0.62));float win=step(0.18,f.x)*step(f.x,0.77)*step(0.22,f.y)*step(f.y,0.72);float lit=step(0.34,hash(cell));vec3 wc=mix(vec3(0.12,0.65,0.9),vec3(1.0,0.67,0.25),hash(cell+8.2));col+=wc*win*lit*(0.7+uGlow*0.65);}}gl_FragColor=vec4(col,uColor.a);}');
+ if(!vs||!fs){if(vs)gl.deleteShader(vs);if(fs)gl.deleteShader(fs);activateFallback();return;}prog=gl.createProgram();gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);const linked=gl.getProgramParameter(prog,gl.LINK_STATUS);if(!linked){console.warn('[hq] WebGL program link failed: '+(gl.getProgramInfoLog(prog)||'unknown link error'));gl.deleteProgram(prog);prog=null;}gl.deleteShader(vs);gl.deleteShader(fs);if(!linked){activateFallback();return;}gl.useProgram(prog);
+ loc={vp:gl.getUniformLocation(prog,'uVP'),off:gl.getUniformLocation(prog,'uOffset'),scale:gl.getUniformLocation(prog,'uScale'),time:gl.getUniformLocation(prog,'uTime'),color:gl.getUniformLocation(prog,'uColor'),seed:gl.getUniformLocation(prog,'uSeed'),glow:gl.getUniformLocation(prog,'uGlow'),mode:gl.getUniformLocation(prog,'uMode'),pos:gl.getAttribLocation(prog,'aPos'),normal:gl.getAttribLocation(prog,'aNormal')};
+ const data=[];function face(a,b,c,d,n){const p=[a,b,c,a,c,d];for(const v of p)data.push(v[0],v[1],v[2],n[0],n[1],n[2]);}
+ face([-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5],[0,0,1]);face([.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5],[0,0,-1]);face([.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5],[1,0,0]);face([-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5],[-1,0,0]);face([-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5],[0,1,0]);face([-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5],[0,-1,0]);
+ cubeCount=data.length/6;cubeBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cubeBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+ const ring=[];for(let i=0;i<96;i++){const a=i/96*Math.PI*2;ring.push(Math.cos(a),0,Math.sin(a));}ringCount=ring.length/3;ringBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ringBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(ring),gl.STATIC_DRAW);
+ const grid=[];for(let i=-40;i<=40;i+=4){grid.push(i,0,-40,i,0,40,-40,0,i,40,0,i);}gridCount=grid.length/3;gridBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,gridBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(grid),gl.STATIC_DRAW);
+ const particles=[];for(let i=0;i<particleCount;i++){const r=api.util.rand01(i*7+3),a=api.util.rand01(i*11+5)*Math.PI*2;particles.push(Math.cos(a)*(5+r*25),api.util.rand01(i*13+1)*19,Math.sin(a)*(5+r*25),api.util.rand01(i+4),api.util.rand01(i+8),api.util.rand01(i+12));}particleBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,particleBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(particles),gl.STATIC_DRAW);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);ready=true;note.hidden=true;
+}
+function bindBuffer(buf,hasNormals){gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,hasNormals?24:0,0);if(hasNormals){gl.enableVertexAttribArray(loc.normal);gl.vertexAttribPointer(loc.normal,3,gl.FLOAT,false,24,12);}else gl.disableVertexAttribArray(loc.normal);}
+function uniforms(off,scale,color,mode,seed,glow){gl.uniform3fv(loc.off,off);gl.uniform3fv(loc.scale,scale);gl.uniform4fv(loc.color,color);gl.uniform1i(loc.mode,mode);gl.uniform1f(loc.seed,seed||0);gl.uniform1f(loc.glow,glow?1:0);}
+function cube(off,scale,color,mode,seed,glow){bindBuffer(cubeBuf,true);uniforms(off,scale,color,mode,seed,glow);gl.drawArrays(gl.TRIANGLES,0,cubeCount);}
+function lines(buf,count,mode,color,scale){bindBuffer(buf,false);uniforms([0,.035,0],scale||[1,1,1],color,mode,0,true);gl.drawArrays(mode===4?gl.LINES:gl.LINE_LOOP,0,count);}
+function sizeCanvas(c,w,h,dpr){c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));c.style.width=w+'px';c.style.height=h+'px';}
+function sizeAll(w,h,dpr){sizeCanvas(canvas,w,h,dpr);sizeCanvas(fallback,w,h,dpr);const r=forecast.getBoundingClientRect();fw=Math.max(1,r.width);fh=Math.max(1,r.height);fDpr=dpr;sizeCanvas(forecast,fw,fh,dpr);if(gl&&ready)gl.viewport(0,0,canvas.width,canvas.height);}
+function warningColor(s){let rank=0,level='none';for(const w of (s.warnings||[])){const r={blue:1,yellow:2,orange:3,red:4}[w.level]||0;if(r>rank){rank=r;level=w.level;}}return LC[level]||LC.none;}
+function updateHUD(s,t,q){
+ const c=s.current||{},env=s.env||{},meta=s.meta||{};
+ $('[data-env]').textContent=env.timeLabel||'--:--';
+ $('[data-date]').textContent=(env.dateLabel||'--')+' · '+(env.weekday||'--')+' · '+(meta.mode==='live'?'实时 · Open-Meteo':'离线演示 · 模拟数据');
+ const ws=Array.isArray(s.warnings)?s.warnings:[],total=has(s.warningsTotal)?num(s.warningsTotal):ws.length,wsig=total+'|'+ws.map(w=>w.id+w.level).join('|');
+ if(wsig!==lastWarn){
+  lastWarn=wsig;
+  $('[data-warnings-heading]').textContent='预警 · 实时生效（湖南 '+total+' 条）';
+  $('[data-warnings]').innerHTML=ws.slice(0,4).map(w=>'<div class="hq-warning" style="--lc:'+(LC[w.level]||LC.none)+'"><i></i><div><b>'+esc(w.title)+'</b><small>'+esc(w.area)+' · '+esc(w.detail)+'</small></div><time>'+esc(w.issuedAt)+'</time></div>').join('')||'<small>当前无湖南生效预警</small>';
+ }
+ const rank=v=>({red:4,orange:3,yellow:2,blue:1,none:0}[v.level]||0),cs=(Array.isArray(s.cities)?s.cities:[]).slice().sort((a,b)=>(rank(b)-rank(a))||(num(b.rain)-num(a.rain))||(num(b.aqi,-1)-num(a.aqi,-1))||(num(b.temp,-999)-num(a.temp,-999))).slice(0,8),csig=cs.map(c=>c.name+c.level+c.rain+c.aqi+c.temp).join('|');
+ if(csig!==lastCity){lastCity=csig;$('[data-cities]').innerHTML=cs.map(c=>'<div class="hq-city" style="--lc:'+(LC[c.level]||LC.none)+'"><label>'+esc(c.name)+'</label><div class="bar"><i style="--v:'+clamp(num(c.rain)/45*100,has(c.rain)&&num(c.rain)>0?6:0,100)+'%"></i></div><output>'+fmt(c.temp,1)+'℃ / '+fmt(c.rain,1)+'mm</output></div>').join('');}
+ const as=(Array.isArray(s.alerts)?s.alerts:[]).slice(-10).reverse(),asig=as.map(a=>a.t+a.text).join('|');
+ if(asig!==lastAlert){lastAlert=asig;const html=as.map(a=>'<div class="hq-event '+esc(a.level)+'"><time>'+esc(a.t)+'</time><em>'+esc(a.src)+'</em><p>'+esc(a.text)+'</p></div>').join('');$('[data-alerts]').innerHTML=html;$('[data-ticker]').innerHTML=(Array.isArray(s.alerts)?s.alerts:[]).slice(-12).map(a=>'<span class="'+esc(a.level)+'">'+esc(a.t)+' ◈ '+esc(a.src)+' · '+esc(a.text)+'</span>').join('');}
+ const ds=Array.isArray(s.daily)?s.daily:[],dsig=ds.map(d=>d.date+d.high+d.low+d.rainProb).join('|');
+ if(dsig!==lastDaily){lastDaily=dsig;$('[data-daily]').innerHTML=ds.map(d=>'<div class="hq-day"><b>'+esc(d.day)+'</b><small>'+esc(d.date)+'</small><span>'+fmt(d.high,0)+'°/'+fmt(d.low,0)+'°</span><em>'+unit(d.rainProb,0,'%')+' '+esc(d.cond)+'</em></div>').join('');}
+ const ty=s.typhoon||{},tr=Array.isArray(ty.track)?ty.track:[],fc=Array.isArray(ty.forecast)?ty.forecast:[],tyName=ty.name||'—',hasTyName=tyName!=='—'&&tyName!=='--',tyStatus=!hasTyName?'暂无数据':ty.active?'活跃':'已停编';
+ $('[data-ty-heading]').textContent='台风专题 · '+tyStatus;
+ $('[data-ty-name]').innerHTML='台风「'+esc(tyName)+'」 · '+esc(tyStatus)+'<small class="ty-agency">中央气象台</small>';
+ $('[data-ty-name]').title='台风「'+tyName+'」 · '+tyStatus+' · 中央气象台';
+ $('[data-ty-wind]').textContent=fmt(ty.wind,0);
+ $('[data-ty-detail]').textContent=(ty.category||'--')+' · 气压 '+fmt(ty.pressure,0)+' hPa · 预报点 '+fc.length+' · 更新 '+(ty.updatedAtLabel||'--');
+ const sats=Array.isArray(s.satellites)?s.satellites:[],stations=Array.isArray(s.stations)?s.stations:[],supportSig=sats.map(v=>v.code+v.status+v.latency).join('|')+'#'+stations.map(v=>v.id+v.status+v.signal+v.battery).join('|')+'#'+tyName+ty.active+ty.updatedAtLabel+tr.length+fc.length;
+ if(supportSig!==lastSupport){
+  lastSupport=supportSig;
+  $('[data-satellites]').innerHTML=sats.slice(0,3).map(v=>'<div class="hq-sat-row"><b>'+esc(v.code||v.name)+'</b><span>'+esc((v.products||[])[0]||v.type)+'</span><em>'+esc(v.status)+' '+unit(v.latency,1,'s')+'</em></div>').join('')||'<small>卫星数据源暂不可用</small>';
+  const online=stations.filter(v=>v.status==='online').length,avg=stations.length?stations.reduce((n,v)=>n+num(v.signal),0)/stations.length:0;
+  $('[data-station-summary]').innerHTML='<span>在线 <b>'+online+'/'+stations.length+'</b></span><span>平均完整度 <b>'+fmt(avg,0)+'%</b></span>';
+  $('[data-station-chips]').innerHTML=stations.slice(0,4).map(v=>'<span title="'+esc(v.name)+' · '+esc(v.type)+' · 完整度 '+fmt(v.signal,0)+'% · 新鲜度 '+fmt(v.battery,0)+'%">'+esc(v.id)+' '+fmt(v.signal,0)+'%</span>').join('');
+  const cur=tr[tr.length-1]||ty,nxt=ty.active&&fc.length?fc[0]:null,curWind=has(cur.wind)?cur.wind:ty.wind;
+  $('[data-track-brief]').innerHTML=(has(cur.lon)&&has(cur.lat)?'当前 <b>'+fmt(cur.lon,1)+'°E / '+fmt(cur.lat,1)+'°N</b>':'当前位置 <b>--</b>')+' · '+fmt(curWind,0)+' m/s<br>'+(nxt?'下一预报 +'+esc(nxt.h)+'h · '+fmt(nxt.lon,1)+'°E / '+fmt(nxt.lat,1)+'°N · '+fmt(nxt.wind,0)+' m/s':ty.active?'活跃 · 暂无预报':hasTyName?'已停编 · 无预报':'暂无台风数据');
+ }
+ tick=(tick+16*q.motion)%100000;const tickerShift=tick<4000?0:((tick-4000)*.28)%420;$('[data-ticker]').style.transform='translateX('+(-tickerShift)+'px)';drawForecast(s,c);
+}
+function drawForecast(s,c){
+ if(!fctx)return;const x=fctx;x.setTransform(fDpr,0,0,fDpr,0,0);x.clearRect(0,0,fw,fh);x.strokeStyle='rgba(70,157,184,.16)';x.lineWidth=1;
+ for(let j=0;j<4;j++){const y=8+j*(fh-20)/3;x.beginPath();x.moveTo(0,y);x.lineTo(fw,y);x.stroke();}
+ const a=Array.isArray(s.hourly)?s.hourly:[];if(!a.length)return;const step=fw/Math.max(1,a.length-1);
+ for(let i=0;i<a.length;i++){const prob=clamp(num(a[i].rainProb),0,100);x.fillStyle='rgba(255,181,71,'+(.12+prob/150)+')';const bh=(fh-20)*prob/100;x.fillRect(i*step-2,fh-10-bh,4,bh);}
+ x.strokeStyle='#58e8fa';x.lineWidth=1.6;x.shadowColor='#43e6ff';x.shadowBlur=5;x.beginPath();let started=false;
+ for(let i=0;i<a.length;i++){if(!has(a[i].temp)){started=false;continue;}const px=i*step,py=clamp(fh-14-(num(a[i].temp)+2)/25*(fh-25),4,fh-10);if(!started){x.moveTo(px,py);started=true;}else x.lineTo(px,py);}
+ x.stroke();x.shadowBlur=0;x.fillStyle='#7096a8';x.font='8px Consolas';for(let i=0;i<a.length;i+=4)x.fillText(a[i].hour||'--',i*step,fh-1);
+}
+function renderGL(s,t,q){
+ gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.006,.014,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);
+ const yaw=orbit+drag,eye=[Math.sin(yaw)*zoom,zoom*.52,Math.cos(yaw)*zoom],aspect=W/Math.max(1,H);vp=matMul(matPerspective(.82,aspect,.1,180),matLook(eye,[0,2,0]));gl.uniformMatrix4fv(loc.vp,false,vp);gl.uniform1f(loc.time,anim);
+ gl.disable(gl.BLEND);gl.depthMask(true);cube([0,-.25,0],[82,.4,82],[.025,.07,.1,1],0,0,false);
+ if(q.shadows){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const b of boxes)cube([b[0]+1,.01,b[2]+1],[b[3]*1.08,.03,b[5]*1.08],[0,0,0,.38],1,0,false);gl.depthMask(true);gl.disable(gl.BLEND);}
+ for(let i=0;i<boxes.length;i++){const b=boxes[i],hot=(selected===0&&i===0)||(selected===1&&i===3)||(selected===2&&i===1)||(selected===3&&i===2);cube(b.slice(0,3),b.slice(3),hot?[.08,.28,.36,1]:[.055,.16,.23,1],0,i*3.7,q.glow);}
+ for(let i=0;i<towers.length;i++){const p=towers[i];cube([p[0],p[1],p[2]],[3.1,15,3.1],i===selected?[.13,.3,.36,1]:[.06,.16,.23,1],0,20+i,q.glow);cube([p[0],15.3,p[2]],[.65,.65,.65],i===selected?[1,.65,.18,1]:[.2,.8,1,1],2,0,true);}
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);lines(gridBuf,gridCount,4,[.08,.35,.43,.32],[1,1,1]);
+ const wc=warningColor(s),rgb=wc===LC.red?[1,.12,.24]:wc===LC.orange?[1,.48,.08]:wc===LC.yellow?[1,.8,.12]:wc===LC.none?[.12,.75,.8]:[.12,.55,1];for(let i=0;i<5;i++){const pulse=1+Math.sin(anim*1.8+i)*.025;lines(ringBuf,ringCount,5,[rgb[0],rgb[1],rgb[2],q.glow?.5:.28],[1.5+i*1.05,1,1.5+i*1.05]);}
+ for(let i=0;i<5;i++){const z=-3.6+i*1.8,h=2.2+i*.55;cube([0,h*.5,z],[.48,h,.48],[rgb[0],rgb[1],rgb[2],.28],2,0,true);cube([0,h+.35,z],[.75,.08,.75],[.3,.85,1,.7],2,0,true);}
+ if(q.glow){gl.blendFunc(gl.SRC_ALPHA,gl.ONE);if(beams){for(const p of towers)cube([p[0],21,p[2]],[.16,13,.16],[.18,.75,1,.18],2,0,true);cube([0,12,0],[.22,20,.22],[rgb[0],rgb[1],rgb[2],.2],2,0,true);}bindBuffer(particleBuf,true);uniforms([0,0,0],[1,1,1],[rgb[0],rgb[1],rgb[2],.52],3,0,true);gl.drawArrays(gl.POINTS,0,Math.max(1,Math.floor(particleCount*q.particleScale)));}else if(q.particleScale>0){bindBuffer(particleBuf,true);uniforms([0,0,0],[1,1,1],[rgb[0],rgb[1],rgb[2],.2],3,0,false);gl.drawArrays(gl.POINTS,0,Math.max(1,Math.floor(particleCount*q.particleScale*.5)));}
+ gl.depthMask(true);gl.disable(gl.BLEND);
+}
+function renderFallback(s,t,q){if(!ctx2)return;const x=ctx2;x.setTransform(D,0,0,D,0,0);x.fillStyle='#030914';x.fillRect(0,0,W,H);x.strokeStyle='rgba(58,170,198,.12)';for(let i=0;i<W;i+=48){x.beginPath();x.moveTo(i,58);x.lineTo(i,H);x.stroke();}for(let i=58;i<H;i+=48){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke();}const cx=W/2,cy=H*.54,sc=Math.min(W,H)/58,yaw=orbit+drag;function p(a,b,z){return[cx+(a*Math.cos(yaw)-z*Math.sin(yaw))*sc,cy+(a*Math.sin(yaw)+z*Math.cos(yaw))*sc*.45-b*sc];}const wc=warningColor(s);x.lineWidth=2;for(let r=2;r<10;r+=1.5){x.strokeStyle=wc;x.globalAlpha=.18+r*.025;x.beginPath();x.ellipse(cx,cy,r*sc,r*sc*.45,0,0,Math.PI*2);x.stroke();}x.globalAlpha=1;for(const b of boxes){const a=p(b[0]-b[3]/2,0,b[2]-b[5]/2),d=p(b[0]+b[3]/2,0,b[2]+b[5]/2),top=p(b[0],b[1]*2,b[2]);x.fillStyle='#0c3042';x.strokeStyle='#43c9e5';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(d[0],d[1]);x.lineTo(top[0]+b[3]*sc/2,top[1]);x.lineTo(top[0]-b[3]*sc/2,top[1]);x.closePath();x.fill();x.stroke();}for(const p0 of towers){const a=p(p0[0],0,p0[2]),b=p(p0[0],15,p0[2]);x.strokeStyle=beams?'rgba(80,225,255,.6)':'rgba(80,150,170,.25)';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]-100);x.stroke();x.fillStyle='#70efff';x.fillRect(b[0]-3,b[1]-3,6,6);}x.fillStyle='#77c9db';x.font='12px Consolas';x.fillText('2D COURTYARD / '+((s.meta&&s.meta.mode==='live')?'LIVE DATA':'OFFLINE DEMO'),cx-95,cy+170);}
+try{initGL();}catch(e){activateFallback();}
+tabs.forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.tab)||0;tabs.forEach(v=>v.classList.toggle('on',v===b));wings.forEach((v,i)=>v.classList.toggle('on',i===selected));}));
+$('.hq-auto').addEventListener('click',e=>{auto=!auto;e.currentTarget.textContent='自动环绕 '+(auto?'开':'关');});
+let dragging=false,lastX=0;canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;try{canvas.setPointerCapture(e.pointerId);}catch(_){}});canvas.addEventListener('pointermove',e=>{if(!dragging)return;drag=clamp(drag+(e.clientX-lastX)*.006,-Math.PI*25/180,Math.PI*25/180);lastX=e.clientX;});canvas.addEventListener('pointerup',()=>{dragging=false;});canvas.addEventListener('pointercancel',()=>{dragging=false;});canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom+e.deltaY*.025,27,55);},{passive:false});
+api.createRuntime(host,{id:'hq',baseDpr:1,levels:[{dpr:1,particleScale:1,glow:true,shadows:true,label:null},{dpr:.75,particleScale:1,glow:true,shadows:true,label:'已自动降清晰度 (DPR 0.75)'},{dpr:.75,particleScale:.5,glow:true,shadows:true,label:'粒子规模已减半'},{dpr:.6,particleScale:.5,glow:false,shadows:false,label:'已关闭辉光'}],onResize(w,h,dpr,q){W=w;H=h;D=dpr;sizeAll(w,h,dpr);},onFrame(dt,t,state,q){try{anim+=dt*q.motion;if(auto)orbit+=dt*.035*q.motion;updateHUD(state,t,q);if(ready&&!failed)renderGL(state,t,q);else renderFallback(state,t,q);}catch(e){if(!failed)activateFallback();try{renderFallback(state,t,q);}catch(_){}}},onKey(e){if(e.key==='b'||e.key==='B')beams=!beams;},onDowngrade(level,q){if(!q.glow&&gl)gl.disable(gl.BLEND);}});
+};
+})();
+</script>

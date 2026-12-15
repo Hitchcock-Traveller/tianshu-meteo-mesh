@@ -1,0 +1,320 @@
+<!-- ==================== paper : 纸面工程 ==================== -->
+<template id="tpl-paper">
+<style>
+  :host{display:block;position:absolute;inset:0;overflow:hidden;background:#04101f;color:#d8edf7;font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif}
+
+  .paper-wrap{position:absolute;inset:0;isolation:isolate;--cyan:#62d9ed;--line:#28627d;--muted:#7598aa;--amber:#e8b86a}
+
+  .paper-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+
+  .paper-head{position:absolute;z-index:2;top:76px;left:28px;right:28px;height:62px;display:flex;align-items:flex-start;justify-content:space-between;gap:18px;pointer-events:none;border-top:1px solid #397d99;padding-top:10px}
+
+  .paper-title{min-width:0}
+.paper-title h1{font-size:24px;line-height:1.15;letter-spacing:.16em;font-weight:500;margin:0 0 7px;color:#d9f5fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .paper-title small,.paper-code{font:11px ui-monospace,'Cascadia Mono',Consolas,monospace;letter-spacing:.12em;color:#78a9bb}
+
+  .paper-head-right{display:flex;align-items:center;gap:10px;pointer-events:auto;flex:0 0 auto}
+
+  .paper-clock{text-align:right;font:12px/1.7 ui-monospace,'Cascadia Mono',Consolas,monospace;color:#b8dce8;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  .paper-btn{height:30px;padding:0 11px;border:1px solid #397d99;border-radius:0;background:#071a33;color:#a9dce8;font:12px 'Microsoft YaHei','PingFang SC',sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+
+  .paper-btn:hover,.paper-btn:focus-visible{outline:none;background:#103653;border-color:#83e7f5;color:#fff}
+.paper-btn[aria-pressed="false"]{color:#668a99;border-style:dashed}
+
+  .paper-panel{position:absolute;z-index:2;box-sizing:border-box;border:1px solid rgba(76,151,177,.58);background:rgba(4,16,31,.88);box-shadow:inset 0 0 0 4px rgba(36,91,115,.09);padding:14px 15px;min-width:0;overflow:hidden}
+
+  .paper-panel:before,.paper-panel:after{content:'';position:absolute;width:11px;height:11px;pointer-events:none}
+.paper-panel:before{left:-1px;top:-1px;border-left:2px solid #8be9f5;border-top:2px solid #8be9f5}
+.paper-panel:after{right:-1px;bottom:-1px;border-right:2px solid #8be9f5;border-bottom:2px solid #8be9f5}
+
+  .paper-left{left:28px;top:154px;bottom:176px;width:clamp(254px,17.5vw,336px)}
+
+  .paper-right{right:28px;top:154px;bottom:176px;width:clamp(270px,18.5vw,356px);display:flex;flex-direction:column}
+
+  .paper-section-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid #28536a;font-size:13px;letter-spacing:.13em;color:#c8edf5}
+.paper-section-title small{font:9px ui-monospace,Consolas,monospace;color:#6b9aad;letter-spacing:.08em}
+
+  .paper-metrics{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.paper-metric{position:relative;min-width:0;padding:8px 0 9px;border-bottom:1px dashed rgba(79,137,158,.32)}
+
+  .paper-metric label{display:block;color:#789dad;font-size:11px;letter-spacing:.08em;margin-bottom:3px}
+.paper-metric b{display:inline-block;font:500 21px ui-monospace,'Cascadia Mono',Consolas,monospace;color:#e0f7fb;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.paper-metric em{font:10px ui-monospace,Consolas,monospace;color:#7fa7b5;font-style:normal;margin-left:5px}
+
+  .paper-metric.wide{grid-column:1/-1;display:flex;align-items:baseline;gap:8px}
+.paper-metric.wide label{margin:0;min-width:56px}
+.paper-metric.wide b{font-size:18px}
+.paper-metric.wind b{color:#e8b86a}
+
+  .paper-station-note{margin-top:12px;padding:8px;border:1px solid #244b60;color:#80a8b8;font:10px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.paper-station-note strong{display:block;color:#b9e5ee;font-weight:500}
+.paper-extra{margin-top:10px;padding-top:8px;border-top:1px solid #28536a;display:grid;gap:5px}
+.paper-extra div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10px}
+.paper-extra span{color:#789dad;letter-spacing:.04em}
+.paper-extra b{color:#d5edf3;font:500 10px ui-monospace,Consolas,monospace;text-align:right;font-variant-numeric:tabular-nums}
+
+  .paper-warnings{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1}
+.paper-warning{position:relative;padding:10px 10px 9px 13px;border:1px solid currentColor;background:rgba(10,34,51,.75);overflow:hidden;flex:1 1 0;min-height:64px;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+
+  .paper-warning:after{content:'预警';position:absolute;right:7px;top:5px;border:1px solid currentColor;padding:1px 4px;font-size:10px;font-weight:700;letter-spacing:.15em;transform:rotate(-7deg);opacity:.55}
+
+  .paper-warning strong{display:block;padding-right:44px;color:#f2fbff;font-size:12px;line-height:1.35;letter-spacing:.025em;white-space:normal;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.paper-warning p{margin:5px 0 0;color:#c0d7df;font-size:10px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.paper-warning time{display:block;margin-top:5px;color:#c0d8e1;font:9px ui-monospace,Consolas,monospace;opacity:1}
+
+  .paper-aqi{margin-top:12px;padding-top:11px;border-top:1px solid #28536a;display:grid;grid-template-columns:70px 1fr;gap:4px 12px;align-items:end;flex:0 0 auto}
+.paper-aqi-value{font:500 42px/.95 ui-monospace,Consolas,monospace;color:#e8b86a;font-variant-numeric:tabular-nums}
+.paper-aqi-label{font-size:11px;color:#84a9b7;letter-spacing:.08em}
+.paper-aqi-level{font-size:17px;color:#d9f3f7;margin-top:4px}
+.paper-aqi-sub{grid-column:1/-1;display:flex;justify-content:space-between;font:10px ui-monospace,Consolas,monospace;color:#82a7b6}
+.paper-aqi-bar{grid-column:1/-1;height:4px;background:#15374a;overflow:hidden}
+.paper-aqi-bar i{display:block;width:100%;height:100%;background:#e8b86a;transform:scaleX(var(--v,.2));transform-origin:left center;transition:transform .2s ease-out}
+
+  .paper-chart{left:28px;bottom:26px;width:clamp(360px,29vw,560px);height:150px;z-index:2;pointer-events:none;background:transparent}
+.paper-chart .paper-section-title{margin-bottom:0;padding-bottom:6px}
+.paper-chart-legend{position:absolute;left:15px;right:15px;top:38px;font:10px ui-monospace,Consolas,monospace;color:#c5e6ed;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .paper-detail{position:absolute;z-index:4;right:clamp(310px,21vw,404px);bottom:26px;width:316px;box-sizing:border-box;padding:12px 14px;border:1px solid #8be9f5;background:rgba(4,20,37,.96);box-shadow:8px 8px 0 rgba(2,9,18,.55);pointer-events:none}
+.paper-detail[hidden]{display:none}
+
+  .paper-detail-head{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #326279;padding-bottom:6px;margin-bottom:7px}
+.paper-detail-head b{font-size:14px;letter-spacing:.1em}
+.paper-detail-head span{font:11px ui-monospace,Consolas,monospace;color:#7fd9e8}
+.paper-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;font:10px/1.5 ui-monospace,Consolas,monospace;color:#7fa8b7}
+.paper-detail-grid b{display:block;color:#d4edf3;font-weight:500;font-variant-numeric:tabular-nums}
+.paper-detail-foot{margin-top:7px;color:#e8b86a;font:9px ui-monospace,Consolas,monospace;letter-spacing:.08em}
+
+  @media(max-width:1500px){.paper-left{width:250px}
+.paper-right{width:270px}
+.paper-panel{padding:11px}
+.paper-metric b{font-size:18px}
+.paper-detail{right:294px;width:286px}
+.paper-title h1{font-size:20px}
+.paper-warning p{-webkit-line-clamp:1}
+.paper-warning{min-height:51px}
+}
+
+  @media(max-height:850px){.paper-head{top:68px;height:48px}
+.paper-left,.paper-right{top:128px;bottom:154px}
+.paper-title h1{font-size:19px;margin-bottom:4px}
+.paper-metrics{gap:0 9px}
+.paper-metric{padding:5px 0}
+.paper-metric b{font-size:17px}
+.paper-station-note{display:none}
+ .paper-extra{display:none}
+.paper-chart{bottom:18px;height:122px}
+.paper-detail{bottom:18px}
+.paper-warning{padding-top:6px;padding-bottom:6px}
+.paper-aqi{margin-top:7px;padding-top:7px}
+.paper-aqi-value{font-size:32px}
+}
+
+  @media(prefers-reduced-motion:reduce){.paper-btn,.paper-aqi-bar i{transition:none}}
+</style>
+<div class="paper-wrap">
+  <canvas class="paper-canvas" aria-label="湖南省十二站气象观测工程布线图"></canvas>
+  <header class="paper-head">
+    <div class="paper-title"><h1>湖南省气象观测网 · 工程布线总图</h1><small>OBSERVATION NETWORK / TECHNICAL DRAWING / WX-HF-01</small></div>
+    <div class="paper-head-right"><div class="paper-clock"><span data-env="date">--</span> <span data-env="week">--</span><br><span data-env="time">--:--</span> · UTC+8</div><button type="button" class="paper-btn" data-action="labels" aria-pressed="true">图层：站点标注</button></div>
+  </header>
+  <aside class="paper-panel paper-left"><h2 class="paper-section-title">实况标注 <small>FIELD NOTES</small></h2>
+    <div class="paper-metrics">
+      <div class="paper-metric"><label>温度 TEMP</label><b data-metric="temp">--</b><em>°C</em></div><div class="paper-metric"><label>体感 FEELS</label><b data-metric="feels">--</b><em>°C</em></div>
+      <div class="paper-metric"><label>湿度 RH</label><b data-metric="humidity">--</b><em>%</em></div><div class="paper-metric"><label>气压 PRES</label><b data-metric="pressure">--</b><em>hPa</em></div>
+      <div class="paper-metric wind"><label>风速 WIND</label><b data-metric="wind">--</b><em>m/s</em></div><div class="paper-metric"><label>阵风 GUST</label><b data-metric="gust">--</b><em>m/s</em></div>
+      <div class="paper-metric wide"><label>风向 DIR</label><b data-metric="windDir">--</b><em data-metric="windText">--</em></div><div class="paper-metric"><label>降水 RAIN</label><b data-metric="rain">--</b><em>mm/h</em></div>
+      <div class="paper-metric"><label>能见度 VIS</label><b data-metric="visibility">--</b><em>km</em></div><div class="paper-metric"><label>云量 CLOUD</label><b data-metric="cloud">--</b><em>%</em></div>
+      <div class="paper-metric"><label>露点 DEW</label><b data-metric="dew">--</b><em>°C</em></div><div class="paper-metric"><label>紫外线 UV</label><b data-metric="uv">--</b><em>INDEX</em></div>
+    </div>
+    <div class="paper-station-note"><strong data-location="station">长沙城市格点</strong><span data-location="coord">28.23°N / 112.93°E</span><br>湖南 12 城市格点 · <span data-mode-note>离线演示 · 模拟数据</span></div>
+    <div class="paper-extra" aria-label="实时补充观测"><div><span>日出 / 日落</span><b data-extra="sun">--</b></div><div><span>24h 变温</span><b data-extra="tempChange">--</b></div><div><span>3h 气压变化</span><b data-extra="pressureChange">--</b></div><div><span>风级 / 风向</span><b data-extra="windLevel">--</b></div></div>
+  </aside>
+  <aside class="paper-panel paper-right"><h2 class="paper-section-title">有效预警印章 <small>ACTIVE STAMPS</small></h2><div class="paper-warnings"></div>
+    <div class="paper-aqi"><div class="paper-aqi-value" data-aqi="value">--</div><div><div class="paper-aqi-label">空气质量 AQI / 工程卡</div><div class="paper-aqi-level" data-aqi="level">--</div></div><div class="paper-aqi-sub"><span>PM2.5 <b data-aqi="pm">--</b> μg/m³</span><span>量程 0—300</span></div><div class="paper-aqi-bar"><i></i></div></div>
+  </aside>
+  <section class="paper-panel paper-chart"><h2 class="paper-section-title">24H 降水量工程曲线 <small>PRECIPITATION / mm</small></h2><span class="paper-chart-legend" data-chart="summary">实线：小时雨量　虚线：概率参考</span></section>
+  <section class="paper-detail" hidden aria-live="polite"><div class="paper-detail-head"><b data-detail="name">--</b><span data-detail="id">--</span></div><div class="paper-detail-grid"><span>站型<b data-detail="type">--</b></span><span>状态<b data-detail="status">--</b></span><span>温度<b data-detail="temp">--</b></span><span>降水<b data-detail="rain">--</b></span><span>风速<b data-detail="wind">--</b></span><span>完整度<b data-detail="signal">--</b></span></div><div class="paper-detail-foot">CLICK 锁定读数 · 空白处 CLICK 收放布线 · L 标注</div></section>
+</div>
+</template>
+<script>
+(function(){
+'use strict';
+window.THEME_DATA_NOTES=window.THEME_DATA_NOTES||{}
+;
+window.THEME_DATA_NOTES['paper']={title:'纸面工程 · PAPER ENGINEERING',vars:['HF.sim.state.env / location（北京时间与格点位置）','HF.sim.state.current（Open-Meteo 实况）','HF.sim.state.hourly（Open-Meteo 逐时预报）','HF.sim.state.warnings / warningsTotal（NMC 湖南预警）','HF.sim.state.stations（Open-Meteo 湖南 12 城市格点）','HF.sim.state.meta（实时/离线演示与来源状态）'],advance:'HF.sim.step(dt)（由 api.createRuntime 每帧调用；live 下仅推进时钟）',replace:'替换 HF.data 中的 fetch/normalize 即可，渲染不用改；本主题读取 Open-Meteo current/hourly/stations 与 NMC warnings。',keys:'悬停站点查看工程读数；点击站点锁定/解锁，点击空白收放布线；「图层：站点标注」按钮或 L 键切换标签；数字键及外壳快捷键不占用。'}
+;
+window.mountPaper=function mountPaper(root,host,api){
+  const canvas=root.querySelector('.paper-canvas'),ctx=canvas.getContext('2d');
+  const detail=root.querySelector('.paper-detail'),warningBox=root.querySelector('.paper-warnings'),labelButton=root.querySelector('[data-action="labels"]'),chartSummary=root.querySelector('[data-chart="summary"]'),modeNote=root.querySelector('[data-mode-note]');
+  const metrics={}
+,envNodes={}
+,locationNodes={}
+,aqiNodes={}
+,detailNodes={}
+,extraNodes={}
+;
+  root.querySelectorAll('[data-metric]').forEach(n=>{metrics[n.dataset.metric]=n;}
+);
+  root.querySelectorAll('[data-env]').forEach(n=>{envNodes[n.dataset.env]=n;}
+);
+  root.querySelectorAll('[data-location]').forEach(n=>{locationNodes[n.dataset.location]=n;}
+);
+  root.querySelectorAll('[data-aqi]').forEach(n=>{aqiNodes[n.dataset.aqi]=n;}
+);
+  root.querySelectorAll('[data-detail]').forEach(n=>{detailNodes[n.dataset.detail]=n;}
+);
+ root.querySelectorAll('[data-extra]').forEach(n=>{extraNodes[n.dataset.extra]=n;}
+);
+  const U=api.util,TAU=Math.PI*2,bg=document.createElement('canvas'),bgCtx=bg.getContext('2d');
+  const aqiBar=root.querySelector('.paper-aqi-bar');
+  const metricKeys=['temp','feels','humidity','pressure','wind','gust','rain','visibility','cloud','dew','uv'];
+  const integerMetrics=new Set(['humidity','cloud','uv']),directions=['北','东北','东','东南','南','西南','西','西北'];
+  const points=[],mouse={x:-9999,y:-9999,inside:false}
+;
+  let W=0,H=0,labels=true,wiring=true,hoverIndex=-1,selectedIndex=-1,phase=0,warnSignature=null,lastDetailIndex=-2;
+  const colors={blue:'#4d9de0',yellow:'#e6c34a',orange:'#e89a48',red:'#ef6673',none:'#4e7486'}
+;
+  const statusText={online:'在线',degraded:'降级',offline:'离线'}
+;
+  function setText(node,value){if(node&&node.textContent!==value)node.textContent=value;}
+
+  function fmt(n,d){return Number(n).toFixed(d);}
+
+  function signed(n,d){return n==null||!Number.isFinite(Number(n))?'--':(Number(n)>0?'+':'')+Number(n).toFixed(d);}
+
+  function dayTime(v){const s=v==null||v===''?'--':String(v);return s.includes('T')?s.split('T')[1].slice(0,5):s;}
+
+  function aqiLevel(v){return v<=50?'优':v<=100?'良':v<=150?'轻度污染':v<=200?'中度污染':v<=300?'重度污染':'严重污染';}
+
+  function windText(v){return directions[Math.round(v/45)%8]+'风';}
+
+  function line(c,x1,y1,x2,y2){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
+
+  function arrow(c,x,y,angle,size){c.beginPath();c.moveTo(x,y);c.lineTo(x-Math.cos(angle-.48)*size,y-Math.sin(angle-.48)*size);c.moveTo(x,y);c.lineTo(x-Math.cos(angle+.48)*size,y-Math.sin(angle+.48)*size);c.stroke();}
+
+  function rebuildBackground(){
+    const d=Number(canvas.width)/W||1;bg.width=canvas.width;bg.height=canvas.height;bgCtx.setTransform(d,0,0,d,0,0);
+    const g=bgCtx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#071a33');g.addColorStop(.55,'#06172b');g.addColorStop(1,'#04101f');bgCtx.fillStyle=g;bgCtx.fillRect(0,0,W,H);
+    bgCtx.lineWidth=1;
+    for(let x=0;x<W;x+=24){bgCtx.strokeStyle=x%120===0?'rgba(69,137,163,.17)':'rgba(55,115,143,.075)';line(bgCtx,x+.5,0,x+.5,H);}
+
+    for(let y=0;y<H;y+=24){bgCtx.strokeStyle=y%120===0?'rgba(69,137,163,.17)':'rgba(55,115,143,.075)';line(bgCtx,0,y+.5,W,y+.5);}
+
+    bgCtx.strokeStyle='rgba(101,196,216,.5)';bgCtx.lineWidth=1;
+    [[18,72,1,1],[W-18,72,-1,1],[18,H-18,1,-1],[W-18,H-18,-1,-1]].forEach(p=>{line(bgCtx,p[0],p[1],p[0]+p[2]*28,p[1]);line(bgCtx,p[0],p[1],p[0],p[1]+p[3]*28);bgCtx.beginPath();bgCtx.arc(p[0]+p[2]*7,p[1]+p[3]*7,2,0,TAU);bgCtx.stroke();}
+);
+    bgCtx.font='9px ui-monospace,Consolas,monospace';bgCtx.fillStyle='rgba(112,163,180,.55)';bgCtx.textAlign='center';
+    for(let x=120;x<W;x+=120)bgCtx.fillText(String(x).padStart(4,'0'),x,68);
+    bgCtx.textAlign='left';for(let y=120;y<H;y+=120)bgCtx.fillText(String(y).padStart(4,'0'),5,y-5);
+  }
+
+  function diagramBounds(){const sideL=W>1500?Math.max(336,W*.175):250,sideR=W>1500?Math.max(356,W*.185):270;return{x:sideL+58,y:H<850?151:174,r:W-sideR-58,b:H-(H<850?172:196)}
+;}
+
+  function updatePoints(stations){const b=diagramBounds(),bw=Math.max(100,b.r-b.x),bh=Math.max(100,b.b-b.y);for(let i=0;i<stations.length;i++){const s=stations[i],p=points[i]||(points[i]={x:0,y:0}
+);p.x=b.x+s.x*bw;p.y=b.y+s.y*bh;}
+points.length=stations.length;}
+
+  function drawDimensions(stations){const b=diagramBounds();ctx.save();ctx.strokeStyle='rgba(90,177,199,.48)';ctx.fillStyle='#6f9faf';ctx.lineWidth=1;ctx.font='10px ui-monospace,Consolas,monospace';
+    line(ctx,b.x,b.y-22,b.r,b.y-22);arrow(ctx,b.x,b.y-22,Math.PI,8);arrow(ctx,b.r,b.y-22,0,8);ctx.textAlign='center';ctx.fillText('HN OBSERVATION ARRAY · '+stations.length+' NODES · 112—114°E', (b.x+b.r)/2,b.y-29);
+    line(ctx,b.x-23,b.y,b.x-23,b.b);arrow(ctx,b.x-23,b.y,-Math.PI/2,8);arrow(ctx,b.x-23,b.b,Math.PI/2,8);ctx.save();ctx.translate(b.x-34,(b.y+b.b)/2);ctx.rotate(-Math.PI/2);ctx.fillText('25—30°N / SCHEMATIC SCALE',0,0);ctx.restore();
+    ctx.setLineDash([3,5]);ctx.strokeStyle='rgba(90,177,199,.22)';line(ctx,b.x,b.y,b.r,b.y);line(ctx,b.x,b.b,b.r,b.b);line(ctx,b.x,b.y,b.x,b.b);line(ctx,b.r,b.y,b.r,b.b);ctx.restore();
+  }
+
+  function stampGeometry(){const b=diagramBounds();return{x:b.x+190,y:b.b-82,w:300,h:62,angle:-.12};}
+
+  function boxesOverlap(a,b,gap){return a.x-gap<b.x+b.w&&a.x+a.w+gap>b.x&&a.y-gap<b.y+b.h&&a.y+a.h+gap>b.y;}
+
+  function boxHitsNode(box,p,r){const nx=U.clamp(p.x,box.x,box.x+box.w),ny=U.clamp(p.y,box.y,box.y+box.h),dx=p.x-nx,dy=p.y-ny;return dx*dx+dy*dy<r*r;}
+
+  function computeLabels(ss,active){
+    const layouts=new Array(ss.length).fill(null);if(!labels&&active<0)return layouts;
+    const b=diagramBounds(),placed=[],order=[],stamp=stampGeometry(),stampBox={x:stamp.x-stamp.w*.56,y:stamp.y-stamp.h*.85,w:stamp.w*1.12,h:stamp.h*1.7};
+    for(let i=0;i<ss.length;i++)if(labels||i===active)order.push(i);
+    order.sort((a,c)=>{if(a===active)return-1;if(c===active)return 1;let da=0,dc=0;for(let j=0;j<ss.length;j++){if(j!==a){const dx=points[a].x-points[j].x,dy=points[a].y-points[j].y;if(dx*dx+dy*dy<180*180)da++;}if(j!==c){const dx=points[c].x-points[j].x,dy=points[c].y-points[j].y;if(dx*dx+dy*dy<180*180)dc++;}}return dc-da||a-c;});
+    for(let oi=0;oi<order.length;oi++){
+      const i=order[oi],s=ss[i],p=points[i],isActive=i===active,col=s.status==='offline'?'#ef6673':s.status==='degraded'?'#e8b86a':'#76d7e7',title=s.id+' · '+s.name,sub=s.type+' / '+(statusText[s.status]||s.status)+' / '+Math.round(s.signal)+'%';
+      ctx.font=(isActive?'600 ':'')+'11px Microsoft YaHei,sans-serif';const tw=ctx.measureText(title).width;ctx.font='9px ui-monospace,Consolas,monospace';const sw=ctx.measureText(sub).width,w=Math.ceil(Math.max(tw,sw))+16,h=38,candidates=[];
+      for(const d of[22,40,66,94,126]){
+        candidates.push({x:p.x+d,y:p.y-h/2},{x:p.x-d-w,y:p.y-h/2},{x:p.x-w/2,y:p.y-d-h},{x:p.x-w/2,y:p.y+d},{x:p.x+d*.72,y:p.y-d-h},{x:p.x-d*.72-w,y:p.y-d-h},{x:p.x+d*.72,y:p.y+d},{x:p.x-d*.72-w,y:p.y+d});
+      }
+      let best=null,bestScore=Infinity;
+      const consider=c=>{if(c.x<b.x+5||c.y<b.y+5||c.x+w>b.r-5||c.y+h>b.b-5)return;const test={x:c.x-3,y:c.y-3,w:w+6,h:h+6};for(let j=0;j<ss.length;j++)if(boxHitsNode(test,points[j],j===0?25:15))return;for(let j=0;j<placed.length;j++)if(boxesOverlap(test,placed[j],5))return;if(boxesOverlap(test,stampBox,0))return;const cx=c.x+w/2,cy=c.y+h/2,score=Math.hypot(cx-p.x,cy-p.y)+((p.x<(b.x+b.r)/2?c.x>=p.x:c.x+w<=p.x)?0:14);if(score<bestScore){bestScore=score;best={x:c.x,y:c.y,w,h,title,sub,col,active:isActive};}};
+      for(let ci=0;ci<candidates.length;ci++)consider(candidates[ci]);
+      if(!best){for(let y=b.y+8;y+h<b.b-8;y+=44)for(let x=b.x+8;x+w<b.r-8;x+=72)consider({x,y});}
+      if(best){layouts[i]=best;placed.push(best);}
+    }
+    return layouts;
+  }
+
+  function drawStation(s,p,i,q){const active=i===hoverIndex||i===selectedIndex,col=s.status==='offline'?'#ef6673':s.status==='degraded'?'#e8b86a':'#76d7e7';ctx.save();ctx.translate(p.x,p.y);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=active?2:1.2;
+    if(q.shadows&&active){ctx.shadowColor=col;ctx.shadowBlur=16;}
+    if(active){ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(0,0,17+Math.sin(phase*4)*2,0,TAU);ctx.fill();ctx.globalAlpha=1;}
+    ctx.beginPath();if(s.type==='基准站')ctx.arc(0,0,7,0,TAU);else if(s.type==='雷达站'){ctx.moveTo(0,-8);ctx.lineTo(8,7);ctx.lineTo(-8,7);ctx.closePath();}else if(s.type==='探空站'){ctx.arc(0,-2,6,0,TAU);ctx.moveTo(0,4);ctx.lineTo(0,11);}else{ctx.moveTo(0,-7);ctx.lineTo(7,0);ctx.lineTo(0,7);ctx.lineTo(-7,0);ctx.closePath();}ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,1.8,0,TAU);ctx.fill();ctx.shadowBlur=0;if(active){ctx.strokeStyle='rgba(130,224,239,.45)';ctx.setLineDash([2,4]);line(ctx,-24,0,24,0);line(ctx,0,-24,0,24);}ctx.restore();
+  }
+
+  function drawStationLabel(l,p,i){const tx=U.clamp(p.x,l.x,l.x+l.w),ty=U.clamp(p.y,l.y,l.y+l.h),dx=tx-p.x,dy=ty-p.y,len=Math.hypot(dx,dy)||1,r=i===0?22:12;ctx.save();ctx.strokeStyle='rgba(112,202,220,.52)';ctx.lineWidth=.8;ctx.setLineDash([2,3]);line(ctx,p.x+dx/len*r,p.y+dy/len*r,tx,ty);ctx.setLineDash([]);ctx.fillStyle='rgba(4,16,31,.94)';ctx.fillRect(l.x,l.y,l.w,l.h);ctx.globalAlpha=.52;ctx.strokeStyle=l.col;ctx.lineWidth=l.active?1.4:.8;ctx.strokeRect(l.x+.5,l.y+.5,l.w-1,l.h-1);ctx.globalAlpha=1;ctx.textAlign='left';ctx.textBaseline='top';ctx.font=(l.active?'600 ':'')+'11px Microsoft YaHei,sans-serif';ctx.fillStyle='#e2f5fa';ctx.fillText(l.title,l.x+8,l.y+5);ctx.font='9px ui-monospace,Consolas,monospace';ctx.fillStyle=l.col;ctx.fillText(l.sub,l.x+8,l.y+22);ctx.restore();}
+
+  function drawNetwork(state,q){const ss=state.stations;updatePoints(ss);drawDimensions(ss);if(!ss.length)return;const hub=points[0],active=hoverIndex>=0?hoverIndex:selectedIndex,labelLayouts=computeLabels(ss,active);ctx.save();ctx.lineWidth=1;
+    for(let i=1;i<ss.length;i++){const p=points[i];ctx.strokeStyle=ss[i].status==='offline'?'rgba(239,102,115,.22)':'rgba(84,183,204,.32)';line(ctx,hub.x,hub.y,p.x,p.y);if(wiring){const next=points[(i+1)%ss.length];if(next)line(ctx,p.x,p.y,next.x,next.y);}if(q.glow&&ss[i].status!=='offline'){const packets=Math.max(1,Math.round(q.particleScale));for(let k=0;k<packets;k++){const u=(phase*.12+i*.113+k/packets)%1,x=hub.x+(p.x-hub.x)*u,y=hub.y+(p.y-hub.y)*u;ctx.fillStyle='#a4f4fa';ctx.fillRect(x-1,y-1,2,2);}}}
+    ctx.strokeStyle='rgba(110,212,229,.5)';ctx.beginPath();ctx.arc(hub.x,hub.y,19,0,TAU);ctx.stroke();for(let i=0;i<ss.length;i++)drawStation(ss[i],points[i],i,q);for(let i=0;i<ss.length;i++)if(labelLayouts[i])drawStationLabel(labelLayouts[i],points[i],i);ctx.restore();
+  }
+
+  function drawChart(state,q){const cw=Math.max(360,Math.min(560,W*.29)),ch=H<850?122:150,x0=28,y0=H-(H<850?18:26)-ch,left=x0+46,right=x0+cw-18,top=y0+60,bottom=y0+ch-27,arr=state.hourly||[];let max=5,maxRain=0,maxIndex=0;for(let i=0;i<arr.length;i++){max=Math.max(max,arr[i].rain);if(arr[i].rain>maxRain){maxRain=arr[i].rain;maxIndex=i;}}max=Math.ceil(max/5)*5;setText(chartSummary,'当前 '+fmt(arr.length?arr[0].rain:0,1)+' mm/h · 峰值 '+fmt(maxRain,1)+' · 青=雨量 / 琥珀=概率');
+    ctx.save();ctx.fillStyle='#04101f';ctx.fillRect(x0,y0,cw,ch);ctx.font='10px ui-monospace,Consolas,monospace';ctx.textAlign='right';ctx.fillStyle='#b2d5df';ctx.strokeStyle='rgba(98,217,237,.22)';ctx.lineWidth=1;
+    for(let k=0;k<=4;k++){const y=top+(bottom-top)*k/4;line(ctx,left,y,right,y);ctx.fillText(String(Math.round(max*(1-k/4))),left-7,y+3);}
+    ctx.strokeStyle='rgba(160,225,238,.72)';ctx.lineWidth=1.2;line(ctx,left,top,left,bottom);line(ctx,left,bottom,right,bottom);ctx.textAlign='center';ctx.fillStyle='#b2d5df';
+    for(let i=0;i<arr.length;i+=3){const x=left+(right-left)*i/Math.max(1,arr.length-1);ctx.fillText(arr[i].hour,x,bottom+15);}
+    if(arr.length){
+      ctx.beginPath();for(let i=0;i<arr.length;i++){const x=left+(right-left)*i/Math.max(1,arr.length-1),y=bottom-(bottom-top)*arr[i].rain/max;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.lineTo(right,bottom);ctx.lineTo(left,bottom);ctx.closePath();ctx.fillStyle='rgba(57,246,255,.13)';ctx.fill();
+      ctx.save();if(q.glow){ctx.shadowColor='#39f6ff';ctx.shadowBlur=7;}ctx.strokeStyle='#55efff';ctx.lineWidth=2.6;ctx.beginPath();for(let i=0;i<arr.length;i++){const x=left+(right-left)*i/Math.max(1,arr.length-1),y=bottom-(bottom-top)*arr[i].rain/max;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();ctx.restore();
+      ctx.fillStyle='#d7fbff';for(let i=0;i<arr.length;i++){const x=left+(right-left)*i/Math.max(1,arr.length-1),y=bottom-(bottom-top)*arr[i].rain/max;ctx.fillRect(x-1.7,y-1.7,3.4,3.4);}
+      ctx.strokeStyle='rgba(255,181,71,.9)';ctx.lineWidth=1.7;ctx.setLineDash([4,4]);ctx.beginPath();for(let i=0;i<arr.length;i++){const x=left+(right-left)*i/Math.max(1,arr.length-1),y=bottom-(bottom-top)*arr[i].rainProb/100;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();ctx.setLineDash([]);
+      const mx=left+(right-left)*maxIndex/Math.max(1,arr.length-1),my=bottom-(bottom-top)*arr[maxIndex].rain/max;ctx.fillStyle='#ffcf83';ctx.beginPath();ctx.arc(mx,my,4,0,TAU);ctx.fill();ctx.strokeStyle='#fff2cf';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(mx,my,6.5,0,TAU);ctx.stroke();ctx.font='600 10px ui-monospace,Consolas,monospace';const label='MAX '+fmt(maxRain,1),lw=ctx.measureText(label).width,lx=U.clamp(mx+14,left+14,right-lw-6),ly=U.clamp(my-14,top+12,bottom-6);ctx.textAlign='left';ctx.fillStyle='rgba(4,16,31,.88)';ctx.fillRect(lx-3,ly-10,lw+6,13);ctx.fillStyle='#ffcf83';ctx.fillText(label,lx,ly);
+    }
+    ctx.restore();
+  }
+
+  function drawTitleBlock(state){const bw=Math.min(420,W*.29),bh=118,x=W-bw-28,y=H-bh-26;ctx.save();ctx.fillStyle='rgba(4,16,31,.9)';ctx.fillRect(x,y,bw,bh);ctx.strokeStyle='#4d8ca3';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,bw-1,bh-1);line(ctx,x,y+34,x+bw,y+34);line(ctx,x+bw*.48,y+34,x+bw*.48,y+bh);line(ctx,x,y+76,x+bw,y+76);ctx.fillStyle='#d4edf3';ctx.font='500 15px Microsoft YaHei,sans-serif';ctx.fillText('湖南气象观测网 · 布线总图',x+12,y+22);ctx.font='10px ui-monospace,Consolas,monospace';ctx.fillStyle='#83aebb';ctx.fillText('图号  WX-HF-01',x+12,y+55);ctx.fillText('比例  1:200',x+bw*.48+12,y+55);ctx.fillText('气象工程组',x+12,y+96);ctx.fillStyle='#e8b86a';ctx.fillText('审核  自动 · 日期  '+state.env.dateLabel,x+bw*.48+12,y+96);ctx.restore();
+  }
+
+  function drawStamp(state){const g=stampGeometry(),label=state.meta&&state.meta.mode==='live'?'实时数据 · Open-Meteo':'离线演示 · 模拟数据';ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.globalAlpha=.09;ctx.strokeStyle='#e8b86a';ctx.fillStyle='#e8b86a';ctx.lineWidth=2;ctx.strokeRect(-g.w/2,-g.h/2,g.w,g.h);ctx.font='700 26px ui-monospace,Consolas,monospace';ctx.textAlign='center';ctx.fillText(label,0,9);ctx.restore();}
+
+  function updateDetail(s,i){if(!s||i<0){detail.hidden=true;lastDetailIndex=-2;return;}
+detail.hidden=false;setText(detailNodes.name,s.name);setText(detailNodes.id,s.id);setText(detailNodes.type,s.type);setText(detailNodes.status,statusText[s.status]||s.status);setText(detailNodes.temp,fmt(s.temp,1)+' °C');setText(detailNodes.rain,fmt(s.rain,1)+' mm/h');setText(detailNodes.wind,fmt(s.wind,1)+' m/s');setText(detailNodes.signal,Math.round(s.signal)+'% / 新鲜度 '+Math.round(s.battery)+'%');lastDetailIndex=i;}
+
+  function renderWarnings(warnings){const sig=warnings.map(w=>w.id+w.level).join('|');if(sig===warnSignature)return;warnSignature=sig;warningBox.replaceChildren();if(!warnings.length){const empty=document.createElement('article'),title=document.createElement('strong'),desc=document.createElement('p');empty.className='paper-warning';empty.style.color=colors.none;title.textContent='当前无湖南生效预警';desc.textContent='中央气象台 · 当前无展示条目';empty.append(title,desc);warningBox.appendChild(empty);return;}warnings.slice(0,4).forEach(w=>{const card=document.createElement('article');card.className='paper-warning';card.style.color=colors[w.level]||colors.none;const title=document.createElement('strong'),meta=document.createElement('time'),desc=document.createElement('p');title.textContent=w.title+' · '+w.area;meta.textContent=w.issuedAt+' / '+w.id;desc.textContent=w.detail;card.append(title,meta,desc);warningBox.appendChild(card);}
+);}
+
+  function updateDom(state){const c=state.current;metricKeys.forEach(k=>{const d=integerMetrics.has(k)?0:1;setText(metrics[k],fmt(c[k],d));}
+);setText(metrics.windDir,Math.round(c.windDir)+'°');setText(metrics.windText,windText(c.windDir));setText(envNodes.date,state.env.dateLabel);setText(envNodes.week,state.env.weekday);setText(envNodes.time,state.env.timeLabel);setText(locationNodes.station,state.location.station);setText(locationNodes.coord,fmt(state.location.lat,2)+'°N / '+fmt(state.location.lon,2)+'°E');setText(aqiNodes.value,String(c.aqi));setText(aqiNodes.level,aqiLevel(c.aqi));setText(aqiNodes.pm,String(c.pm25));aqiBar.style.setProperty('--v',String(U.clamp(c.aqi/300,0,1)));setText(extraNodes.sun,dayTime(c.sunrise)+' / '+dayTime(c.sunset));setText(extraNodes.tempChange,signed(c.tempChange24h,1)+' °C');setText(extraNodes.pressureChange,signed(c.pressureChange3h,1)+' hPa');setText(extraNodes.windLevel,String(c.windLevel??'--')+' · '+(c.windDirText||windText(c.windDir)));setText(modeNote,state.meta&&state.meta.mode==='live'?'实时数据':'离线演示 · 模拟数据');renderWarnings(state.warnings||[]);}
+
+  function hitTest(){if(!mouse.inside)return-1;let best=-1,dist=22*22;for(let i=0;i<points.length;i++){const dx=points[i].x-mouse.x,dy=points[i].y-mouse.y,d=dx*dx+dy*dy;if(d<dist){dist=d;best=i;}
+}
+return best;}
+
+  function toggleLabels(){labels=!labels;labelButton.setAttribute('aria-pressed',String(labels));api.toast(labels?'站点标注：显示':'站点标注：隐藏');}
+
+  labelButton.addEventListener('click',toggleLabels);
+  canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.inside=true;}
+);
+  canvas.addEventListener('mouseleave',()=>{mouse.inside=false;hoverIndex=-1;}
+);
+  canvas.addEventListener('click',()=>{hoverIndex=hitTest();if(hoverIndex>=0){selectedIndex=selectedIndex===hoverIndex?-1:hoverIndex;api.toast(selectedIndex>=0?'站点读数已锁定':'站点读数已解锁');}
+else{wiring=!wiring;api.toast(wiring?'布线层：展开':'布线层：收束至长沙城市格点');}
+}
+);
+  api.createRuntime(host,{id:'paper',baseDpr:1,onResize(w,h,dpr,q){W=w;H=h;canvas.width=Math.round(w*q.dpr);canvas.height=Math.round(h*q.dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(q.dpr,0,0,q.dpr,0,0);rebuildBackground();}
+,onFrame(dt,t,state,q){const mdt=dt*q.motion;phase+=mdt;updatePoints(state.stations);hoverIndex=hitTest();canvas.style.cursor=hoverIndex>=0?'crosshair':'default';ctx.setTransform(q.dpr,0,0,q.dpr,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0,W,H);drawStamp(state);drawNetwork(state,q);drawChart(state,q);drawTitleBlock(state);updateDom(state);const active=hoverIndex>=0?hoverIndex:selectedIndex;updateDetail(active>=0?state.stations[active]:null,active);}
+,onKey(e){if(e.key&&e.key.toLowerCase()==='l')toggleLabels();}
+,onDowngrade(level,q){ctx.shadowBlur=0;}
+}
+);
+}
+;
+}
+)();
+</script>

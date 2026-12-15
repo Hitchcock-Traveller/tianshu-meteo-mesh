@@ -1,0 +1,45 @@
+TIANSHU_ACCEPTANCE round=1 file=file:///<repo>/index.html viewport=1920x1080 browser=Chromium-headless softwareWebGL=angle-swiftshader screenshotSettleMs=2800 liveSettleTimeoutMs=45000
+[PASS] C1 network whitelist, file:// execution, and clean runtime durationMs=703
+[PASS] C2 ten registered templates and open Shadow DOM mounts durationMs=4
+[PASS] C3 lazy mount and idempotent theme switching durationMs=1271
+[PASS] C4 native WebGL and non-blank 1920x1080 live rendering durationMs=60625
+[PASS] C5 real-data schema, array bounds, and domain content durationMs=8
+[PASS] C6 single simulation seam and honest live-data declarations durationMs=486
+[PASS] C7 three-strike FPS degradation, toast, warmup, and cap durationMs=39575
+[PASS] C8 host/document pause and bounded resume dt durationMs=8057
+[PASS] C9 reduced motion flags with continuing clock advancement durationMs=7165
+[PASS] C10 README/LICENSE/NOTICE and per-theme source notes durationMs=68
+[PASS] C11 hash/storage/keyboard and in-theme interactions durationMs=11055
+[PASS] C12 live source health and independent Open-Meteo integrity durationMs=2505
+[PASS] C13 offline demo and stale local-cache restoration durationMs=7496
+[PASS] C14 manual refresh throttle, cache key, and request budget durationMs=2709
+THEME paper mountOk=true mountMs=27 canvases=["1920x1080"] stats={"fps":60.98760574463897,"frames":169,"level":0,"visible":true,"hiddenSkips":0,"lastDt":0.01669999999999982,"hostId":"host-paper","id":"paper","themeId":"paper"} shellFps="61" warnings=0 contextLostWarnings=0 pixels={"path":"<repo>\\_work\\shots\\paper.png","width":1920,"height":1080,"uniqueColors":3839,"stddev":19.5596,"centerStddev":10.3141,"bytes":748669,"method":"PIL"}
+THEME spider mountOk=true mountMs=10 canvases=["1920x1080"] stats={"fps":60.98760574463897,"frames":181,"level":0,"visible":true,"hiddenSkips":0,"lastDt":0.01669999999999891,"hostId":"host-spider","id":"spider","themeId":"spider"} shellFps="61" warnings=0 contextLostWarnings=0 pixels={"path":"<repo>\\_work\\shots\\spider.png","width":1920,"height":1080,"uniqueColors":3335,"stddev":15.5055,"centerStddev":10.6475,"bytes":898115,"method":"PIL"}
+THEME neural mountOk=true mountMs=475 canvases=["1920x1080","1920x1080"] stats={"fps":41,"frames":114,"level":0,"visible":true,"hiddenSkips":725,"lastDt":0.033400000000001456,"hostId":"host-neural","id":"neural","themeId":"neural"} shellFps="41" warnings=0 contextLostWarnings=0 pixels={"path":"<repo>\\_work\\shots\\neural.png","width":1920,"height":1080,"uniqueColors":3131,"stddev":17.0206,"centerStddev":10.129,"bytes":476847,"method":"PIL"}
+THEME factory mountOk=true mountMs=50 canvases=["1920x1080","1920x1080"] stats={"fps":56.069250442652056,"frames":148,"level":0,"visible":true,"hiddenSkips":0,"lastDt":0.016700000000000728,"hostId":"host-factory","id":"factory","themeId":"factory"} shellFps="56" warnings=0 contextLostWarnings=0 pixels={"path":"<repo>\\_work\\shots\\factory.png","width":1920,"height":1080,"uniqueColors":6755,"stddev":27.5681,"centerStddev":34.3491,"bytes":483343,"method":"PIL"}
+THEME forge mountOk=true mountMs=90 canvases=["1152x648","1920x1080"] stats={"fps":60.98760574463886,"frames":154,"level":0,"visible":true,"hiddenSkips":0,"lastDt":0.016599999999998546,"hostId":"host-forge","id":"forge","themeId":"forge"} shellFps="61" warnings=0 contextLostWarnings=0 pixels={"path":"<repo>\\_work\\shots\\forge.png","width":1920,"height":1080,"uniqueColors":10357,"stddev":34.4983,"centerStddev":49.4821,"bytes":1202543,"method":"PIL"}
+THEME loom mountOk=true mountMs=72 canvases=["1920x1080","1920x1080"] stats={"fps":60.98760574463908,"frames":170,"level":0,"visible":true,"hiddenSkips":0,"lastDt":0.016600000000005822,"hostId":"host-loom","id":"loom","themeId":"loom"} shellFps="61" warnings=0 contextLostWarnings=0 pixels={"path":"<repo>\\_work\\shots\\loom.png","width":1920,"height":1080,"uniqueColors":3845,"stddev":18.197,"centerStddev":13.7583,"bytes":764130,"method":"PIL"}
+THEME ion mountOk=true mountMs=17 canvases=["1920x1080"] stats={"fps":61,"frames":169,"level":0,"visible":true,"hiddenSkips":0,"lastDt":0.016700000000004364,"hostId":"host-ion","id":"ion","themeId":"ion"} shellFps="61" warnings=0 contextLostWarnings=0 pixels={"path":"<repo>\\_work\\shots\\ion.png","width":1920,"height":1080,"uniqueColors":3268,"stddev":17.8484,"centerStddev":11.8796,"bytes":392974,"method":"PIL"}
+THEME park mountOk=true mountMs=23 canvases=["1920x1080"] stats={"fps":30.00096777315389,"frames":91,"level":0,"visible":true,"hiddenSkips":0,"lastDt":0.01669999999999709,"hostId":"host-park","id":"park","themeId":"park"} shellFps="30" warnings=0 contextLostWarnings=0 pixels={"path":"<repo>\\_work\\shots\\park.png","width":1920,"height":1080,"uniqueColors":5345,"stddev":30.3145,"centerStddev":37.6284,"bytes":410469,"method":"PIL"}
+THEME hq mountOk=true mountMs=98 canvases=["1920x1080","1920x1080","336x110"] stats={"fps":54,"frames":128,"level":0,"visible":true,"hiddenSkips":0,"lastDt":0.016599999999998546,"hostId":"host-hq","id":"hq","themeId":"hq"} shellFps="54" warnings=0 contextLostWarnings=0 pixels={"path":"<repo>\\_work\\shots\\hq.png","width":1920,"height":1080,"uniqueColors":7847,"stddev":43.6646,"centerStddev":54.0466,"bytes":545661,"method":"PIL"}
+THEME ops mountOk=true mountMs=9 canvases=["1920x1080"] stats={"fps":61,"frames":158,"level":0,"visible":true,"hiddenSkips":0,"lastDt":0.016700000000004364,"hostId":"host-ops","id":"ops","themeId":"ops"} shellFps="61" warnings=0 contextLostWarnings=0 pixels={"path":"<repo>\\_work\\shots\\ops.png","width":1920,"height":1080,"uniqueColors":3130,"stddev":21.7572,"centerStddev":18.1499,"bytes":390974,"method":"PIL"}
+WEBGL_RUNTIME forge {"visibleCanvasCount":1,"forgeCanvasVisible":true,"ionFallbackBannerVisible":null,"contextLostWarnings":[],"park":null,"hq":null}
+WEBGL_RUNTIME ion {"visibleCanvasCount":1,"forgeCanvasVisible":null,"ionFallbackBannerVisible":false,"contextLostWarnings":[],"park":null,"hq":null}
+WEBGL_RUNTIME park {"visibleCanvasCount":1,"forgeCanvasVisible":null,"ionFallbackBannerVisible":null,"contextLostWarnings":[],"park":{"noticeHidden":true,"noticeVisible":false,"canvasVisible":true,"webglActive":true,"contextLost":false},"hq":null}
+WEBGL_RUNTIME hq {"visibleCanvasCount":2,"forgeCanvasVisible":null,"ionFallbackBannerVisible":null,"contextLostWarnings":[],"park":null,"hq":{"notePresent":true,"noteHidden":true,"noteVisible":false,"fallbackDisplay":"none","glDisplay":"block","glVisible":true}}
+SCREENSHOT <repo>\_work\shots\paper.png bytes=748669 1920x1080
+SCREENSHOT <repo>\_work\shots\spider.png bytes=898115 1920x1080
+SCREENSHOT <repo>\_work\shots\neural.png bytes=476847 1920x1080
+SCREENSHOT <repo>\_work\shots\factory.png bytes=483343 1920x1080
+SCREENSHOT <repo>\_work\shots\forge.png bytes=1202543 1920x1080
+SCREENSHOT <repo>\_work\shots\loom.png bytes=764130 1920x1080
+SCREENSHOT <repo>\_work\shots\ion.png bytes=392974 1920x1080
+SCREENSHOT <repo>\_work\shots\park.png bytes=410469 1920x1080
+SCREENSHOT <repo>\_work\shots\hq.png bytes=545661 1920x1080
+SCREENSHOT <repo>\_work\shots\ops.png bytes=390974 1920x1080
+WEBGL_IDS ["neural","factory","forge","loom","ion","park","hq"]
+CONSOLE_ERRORS 0 PAGE_ERRORS 0 []
+CONSOLE_WARNINGS 0 []
+NON_FILE_REQUESTS 229 HOSTS {"api.open-meteo.com":66,"air-quality-api.open-meteo.com":44,"www.nmc.cn":22,"typhoon.nmc.cn":38,"api.rainviewer.com":22,"gibs.earthdata.nasa.gov":22,"tilecache.rainviewer.com":15} INVALID []
+README_PENDING false
+SUMMARY round=1 total=14 pass=14 fail=0 consoleErrors=0 consoleWarnings=0 pageErrors=0 nonFileRequests=229 externalHosts=7 screenshots=10 exitCode=0

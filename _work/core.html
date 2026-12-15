@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>天枢气象 · TIANSHU METEOROLOGICAL MESH</title>
+<style>
+/* =====================================================================
+   SHELL styles · scoped to #hf-* / .hf-* only (never styles theme internals)
+   system fonts only · dark sci-fi HUD
+   ===================================================================== */
+:root{
+  --hf-mono:ui-monospace,'Cascadia Mono',Consolas,'Courier New',monospace;
+  --hf-sans:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;
+  --hf-cyan:#39f6ff;--hf-magenta:#ff4bd8;--hf-amber:#ffb547;--hf-red:#ff3b5c;--hf-green:#4dff9a;
+}
+html,body{margin:0;height:100%;background:#04060c;overflow:hidden;}
+body{font-family:var(--hf-sans);color:#dfe9f5;-webkit-font-smoothing:antialiased;}
+[hidden]{display:none!important;}
+
+/* ---------- stage & theme hosts ---------- */
+#stage{position:fixed;inset:0;z-index:1;}
+#stage>.hf-host{position:absolute;inset:0;display:block;}
+
+/* ---------- top bar (52px) : container is click-through, controls are not ---------- */
+#hf-topbar{
+  position:fixed;top:0;left:0;right:0;height:52px;box-sizing:border-box;z-index:50;
+  display:flex;align-items:center;gap:14px;padding:0 12px 0 14px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,14,28,.97) 0%,rgba(4,9,18,.9) 100%);
+  border-bottom:1px solid rgba(57,246,255,.35);
+  box-shadow:0 0 18px rgba(57,246,255,.18),inset 0 1px 0 rgba(255,255,255,.04);
+}
+#hf-topbar::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(57,246,255,.045) 0 1px,transparent 1px 28px);}
+#hf-topbar::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(57,246,255,.9) 20%,rgba(255,75,216,.7) 50%,rgba(57,246,255,.9) 80%,transparent);}
+.hf-brand{display:flex;align-items:center;gap:10px;white-space:nowrap;position:relative;}
+.hf-logo{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;
+  border:1px solid rgba(57,246,255,.5);border-radius:3px;color:var(--hf-cyan);font:16px var(--hf-mono);
+  text-shadow:0 0 8px rgba(57,246,255,.8);box-shadow:inset 0 0 12px rgba(57,246,255,.25);}
+.hf-brand-text{display:flex;flex-direction:column;line-height:1.15;}
+.hf-brand-text strong{font:600 15px/1.15 var(--hf-sans);letter-spacing:.08em;color:#eaf7ff;text-shadow:0 0 10px rgba(57,246,255,.35);}
+.hf-brand-text small{font:10px var(--hf-mono);letter-spacing:.14em;color:rgba(57,246,255,.75);}
+.hf-themes{pointer-events:auto;display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow:hidden;position:relative;}
+.hf-tbtn{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;box-sizing:border-box;
+  font:12px var(--hf-mono);color:#9fb3c8;background:rgba(57,246,255,.04);border:1px solid rgba(57,246,255,.18);border-radius:3px;
+  cursor:pointer;letter-spacing:.02em;white-space:nowrap;transition:background .15s,color .15s,border-color .15s;}
+.hf-tbtn i{font-style:normal;color:var(--hf-amber);font-weight:700;min-width:1.2em;text-align:center;}
+.hf-tbtn:hover{color:#e8f6ff;border-color:rgba(57,246,255,.6);background:rgba(57,246,255,.1);}
+.hf-tbtn.on{color:#04121a;background:linear-gradient(180deg,#5ff7ff,#2ad7ea);border-color:#7ffaff;
+  box-shadow:0 0 14px rgba(57,246,255,.55),inset 0 0 8px rgba(255,255,255,.35);}
+.hf-tbtn.on i{color:#0a2a33;}
+.hf-right{pointer-events:auto;display:flex;align-items:center;gap:10px;white-space:nowrap;position:relative;}
+.hf-badge{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid rgba(255,181,71,.65);border-radius:3px;
+  color:var(--hf-amber);font:700 12px var(--hf-mono);letter-spacing:.06em;background:rgba(255,181,71,.08);
+  text-shadow:0 0 8px rgba(255,181,71,.6);box-shadow:0 0 14px rgba(255,181,71,.15);}
+.hf-badge.live{color:var(--hf-green);border-color:rgba(77,255,154,.6);background:rgba(77,255,154,.08);text-shadow:0 0 8px rgba(77,255,154,.55);}
+.hf-badge.loading{color:var(--hf-cyan);border-color:rgba(57,246,255,.55);background:rgba(57,246,255,.07);text-shadow:0 0 8px rgba(57,246,255,.5);}
+.hf-badge.demo,.hf-badge.stale{color:var(--hf-amber);}
+#hf-refresh.spinning{color:var(--hf-cyan);animation:hf-spin 1s linear infinite;}
+#hf-refresh:disabled{opacity:.55;cursor:wait;}
+@keyframes hf-spin{to{transform:rotate(360deg);}}
+#hf-attr{position:fixed;left:10px;bottom:2px;z-index:55;pointer-events:none;padding:1px 8px;border-radius:3px;
+  color:rgba(199,214,227,.82);background:rgba(4,9,18,.72);border:1px solid rgba(57,246,255,.16);font:10px/1.2 var(--hf-mono);letter-spacing:.01em;}
+#hf-attr a{pointer-events:auto;color:#9fefff;text-decoration:none;}#hf-attr a:hover{text-decoration:underline;color:#fff;}
+.hf-source-table{width:100%;border-collapse:collapse;table-layout:fixed;font:11px/1.5 var(--hf-mono);margin:6px 0 12px;}
+.hf-source-table th,.hf-source-table td{padding:5px 4px;border-bottom:1px solid rgba(57,246,255,.12);text-align:left;vertical-align:top;}
+.hf-source-table th{color:var(--hf-cyan);font-weight:600;}.hf-source-table td{color:#c7d6e3;overflow-wrap:break-word;word-break:normal;}
+.hf-source-table th:nth-child(3),.hf-source-table th:nth-child(4),.hf-source-table th:nth-child(5),
+.hf-source-table td:nth-child(3),.hf-source-table td:nth-child(4),.hf-source-table td:nth-child(5){white-space:nowrap;}
+.hf-source-table td:nth-child(2),.hf-source-table td:nth-child(6){text-wrap:pretty;}
+.hf-source-table a{color:#9fefff;}
+.hf-stat{font:12px var(--hf-mono);color:#8fb3c9;letter-spacing:.04em;display:inline-flex;align-items:center;gap:5px;}
+.hf-stat b{color:var(--hf-green);font-weight:600;min-width:2ch;display:inline-block;text-align:right;font-variant-numeric:tabular-nums;}
+.hf-stat b.warn{color:var(--hf-amber);}
+.hf-stat b.bad{color:var(--hf-red);}
+.hf-clock{font:600 15px var(--hf-mono);color:#eaf7ff;letter-spacing:.06em;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(57,246,255,.4);}
+.hf-btn{height:28px;padding:0 12px;border:1px solid rgba(57,246,255,.4);border-radius:3px;background:rgba(57,246,255,.06);
+  color:#cfeaf5;font:12px var(--hf-mono);letter-spacing:.06em;cursor:pointer;transition:all .15s;}
+.hf-btn:hover{background:rgba(57,246,255,.16);border-color:rgba(57,246,255,.8);color:#fff;box-shadow:0 0 12px rgba(57,246,255,.3);}
+@media (max-width:1700px){.hf-brand-text small{display:none;}}
+@media (max-width:1620px){.hf-brand-text{display:none;}}
+@media (max-width:1400px){.hf-tbtn span{display:none;}.hf-tbtn{padding:0 8px;}}
+@media (max-width:1000px){.hf-badge{font-size:11px;padding:0 7px;}.hf-clock{font-size:13px;}.hf-btn{padding:0 8px;}}
+
+/* ---------- toast ---------- */
+#hf-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;}
+.hf-toast-item{background:rgba(6,12,24,.94);border:1px solid rgba(57,246,255,.45);color:#dfe9f5;padding:8px 16px;border-radius:4px;
+  font:13px var(--hf-mono);letter-spacing:.04em;box-shadow:0 0 16px rgba(57,246,255,.25);white-space:nowrap;animation:hf-tin .2s ease-out;}
+.hf-toast-item.out{animation:hf-tout .3s ease-in forwards;}
+@keyframes hf-tin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+@keyframes hf-tout{to{opacity:0;transform:translateY(6px);}}
+
+/* ---------- info drawer ---------- */
+#hf-info{position:fixed;top:0;right:0;bottom:0;width:min(700px,94vw);z-index:70;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(6,12,24,.985),rgba(4,8,16,.985));border-left:1px solid rgba(57,246,255,.45);
+  box-shadow:-10px 0 40px rgba(0,0,0,.6),0 0 24px rgba(57,246,255,.12);animation:hf-slidein .25s ease-out;}
+@keyframes hf-slidein{from{transform:translateX(24px);opacity:0;}to{transform:none;opacity:1;}}
+.hf-info-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid rgba(57,246,255,.25);}
+.hf-info-head h2{margin:0;font:600 18px var(--hf-sans);letter-spacing:.08em;color:#eaf7ff;text-shadow:0 0 10px rgba(57,246,255,.4);}
+.hf-info-head small{display:block;font:10px var(--hf-mono);letter-spacing:.16em;color:rgba(57,246,255,.7);margin-top:4px;}
+.hf-info-body{flex:1;min-height:0;overflow-y:auto;padding:14px 20px 30px;font:13px/1.65 var(--hf-sans);color:#c7d6e3;
+  scrollbar-width:thin;scrollbar-color:rgba(57,246,255,.4) transparent;}
+.hf-info-body::-webkit-scrollbar{width:8px;}.hf-info-body::-webkit-scrollbar-thumb{background:rgba(57,246,255,.35);border-radius:4px;}
+.hf-info-body::-webkit-scrollbar-track{background:rgba(57,246,255,.04);}
+.hf-info-body p{text-wrap:balance;}
+.hf-wrap{display:block;text-wrap:balance;}
+#hf-info-scroll{position:absolute;right:4px;top:92px;bottom:12px;width:3px;z-index:3;pointer-events:none;border-radius:2px;background:rgba(57,246,255,.12);}
+#hf-info-scroll i{display:block;width:100%;min-height:24px;border-radius:2px;background:rgba(57,246,255,.72);box-shadow:0 0 6px rgba(57,246,255,.35);}
+.hf-info-body code{font:12px var(--hf-mono);color:#9fefff;background:rgba(57,246,255,.08);padding:0 4px;border-radius:2px;}
+.hf-declare{font-weight:700;color:var(--hf-amber);border:1px solid rgba(255,181,71,.5);background:rgba(255,181,71,.07);padding:10px 12px;border-radius:4px;margin:0 0 14px;letter-spacing:.02em;text-wrap:pretty;}
+.hf-sec{margin:0 0 18px;}
+.hf-sec h3{margin:0 0 8px;font:600 14px var(--hf-sans);letter-spacing:.08em;color:var(--hf-cyan);text-shadow:0 0 8px rgba(57,246,255,.35);border-left:3px solid var(--hf-cyan);padding-left:8px;}
+.hf-sec p{margin:0 0 8px;}
+.hf-code{font:12px/1.6 var(--hf-mono);background:rgba(57,246,255,.06);border:1px solid rgba(57,246,255,.18);border-radius:3px;padding:8px 10px;white-space:pre-wrap;word-break:break-all;color:#bfefff;margin:6px 0 10px;}
+.hf-note{border:1px solid rgba(57,246,255,.18);border-radius:4px;padding:10px 12px;margin:0 0 10px;background:rgba(57,246,255,.03);}
+.hf-note h4{margin:0 0 6px;font:600 13px var(--hf-sans);color:#eaf7ff;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.hf-note h4 em{font:10px var(--hf-mono);letter-spacing:.1em;color:rgba(57,246,255,.75);font-style:normal;}
+.hf-note dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;}
+.hf-note dt{color:rgba(57,246,255,.85);font:12px var(--hf-mono);white-space:nowrap;}
+.hf-note dd{margin:0;color:#c7d6e3;word-break:break-word;}
+.hf-tag{display:inline-block;font:11px var(--hf-mono);border:1px solid rgba(255,77,216,.4);color:#ff9be6;padding:0 6px;border-radius:2px;margin:1px 2px 1px 0;}
+.hf-status{font:11px var(--hf-mono);padding:0 6px;border-radius:2px;border:1px solid;}
+.hf-status.ok{color:var(--hf-green);border-color:rgba(77,255,154,.5);}
+.hf-status.idle{color:#8fb3c9;border-color:rgba(143,179,201,.4);}
+.hf-status.err{color:var(--hf-red);border-color:rgba(255,59,92,.5);}
+.hf-kbd{display:inline-block;min-width:22px;text-align:center;font:600 11px var(--hf-mono);color:#eaf7ff;border:1px solid rgba(57,246,255,.45);border-bottom-width:2px;border-radius:3px;padding:1px 5px;background:rgba(57,246,255,.08);margin-right:2px;font-style:normal;}
+.hf-keys{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;align-items:center;}
+.hf-missing{color:#8fb3c9;font-style:italic;margin:0;}
+</style>
+</head>
+<body>
+
+<div id="hf-topbar">
+  <div class="hf-brand">
+    <span class="hf-logo" aria-hidden="true">◈</span>
+    <span class="hf-brand-text">
+      <strong title="气象态势中枢">天枢气象</strong>
+      <small>TIANSHU METEOROLOGICAL MESH</small>
+    </span>
+  </div>
+  <nav class="hf-themes" id="hf-themes" aria-label="主题切换（数字键 1-9 / 0，← →）"></nav>
+  <div class="hf-right">
+    <span class="hf-badge loading" id="hf-badge" title="正在请求公开气象数据源">◌ 正在获取实时数据…</span>
+    <span class="hf-stat" title="当前主题真实帧率">FPS <b id="hf-fps">--</b></span>
+    <span class="hf-stat" title="质量档位（0 最高，自动降级 +1）">Q<b id="hf-q">-</b></span>
+    <span class="hf-clock" id="hf-clock" title="本机实时时钟（非模拟时间）">--:--:--</span>
+    <button type="button" class="hf-btn" id="hf-refresh" title="手动刷新真实数据（30 秒间隔）">↻ 刷新</button>
+    <button type="button" class="hf-btn" id="hf-btn-info" title="数据边界与数据来源说明 (I)">数据边界</button>
+    <button type="button" class="hf-btn" id="hf-btn-fs" title="全屏 / 退出全屏 (F)">全屏</button>
+  </div>
+</div>
+
+<div id="stage"></div>
+<div id="hf-toast" aria-live="polite"></div>
+<div id="hf-attr"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> · <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Weather data by RainViewer</a> · <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA EOSDIS GIBS</a> · <a href="https://www.nmc.cn/" target="_blank" rel="noopener">中央气象台</a></div>
+
+<div id="hf-info" hidden role="dialog" aria-label="数据边界与数据来源说明">
+  <div class="hf-info-head">
+    <div>
+      <h2>数据来源与边界</h2>
+      <small>LIVE SOURCES · LICENSE · LIMITS · THEME NOTES</small>
+    </div>
+    <button type="button" class="hf-btn" id="hf-info-close">关闭 Esc</button>
+  </div>
+  <div class="hf-info-body" id="hf-info-body"></div>
+  <div id="hf-info-scroll" aria-hidden="true"><i></i></div>
+</div>
+
+<!-- @@THEME_FRAGMENTS@@ -->
+
+<script>
+/* =====================================================================
+   TIANSHU core · window.HF
+   Shared shell + runtime + simulated data. Single file, zero dependencies.
+   Boots on DOMContentLoaded so theme fragments (inserted above) have
+   already registered window.mountXxx / window.THEME_DATA_NOTES.
+   ===================================================================== */
+(function () {
+'use strict';
+
+/* ============================ HF.util ============================ */
+const PI = Math.PI, TAU = PI * 2;
+function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function invLerp(a, b, x) { return b === a ? 0 : (x - a) / (b - a); }
+function smoothstep(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+function ease(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function fmt(n, d) {
+  if (d === undefined || d === null) d = 0;
+  const parts = Number(n).toFixed(d).split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.join('.');
+}
+function nowSec() { return (window.performance && performance.now) ? performance.now() / 1000 : Date.now() / 1000; }
+/* integer hash → [0,1) ; noise1 = smooth value noise in [-1,1] */
+function hashN(n) {
+  let h = Math.imul((n | 0) ^ 0x9e3779b9, 0x85ebca6b);
+  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function noise1(x) {
+  const i = Math.floor(x), f = x - i;
+  const a = hashN(i) * 2 - 1, b = hashN(i + 1) * 2 - 1;
+  const u = f * f * (3 - 2 * f);
+  return a + (b - a) * u;
+}
+function rand01(seed) { return hashN(Math.floor(seed) * 2654435761); }
+const util = { clamp, lerp, invLerp, smoothstep, ease, pad2, fmt, nowSec, noise1, rand01, PI, TAU };
+
+/* ============================ HF.sim ============================
+   Seeded (mulberry32) initial layout; step() uses continuous functions
+   (diurnal cosine + value noise) for smooth metrics, the PRNG only for
+   discrete events (lightning, status flips, log lines).            */
+const SIM_SEED = 20261215;
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let prng = mulberry32(SIM_SEED);
+const START_ABS_MIN = 9 * 60 + 41;                      // 2026-12-15 09:41 周二
+const BASE_DAY_MS = new Date(2026, 11, 15).getTime();
+const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const LEVEL_RANK = { none: 0, blue: 1, yellow: 2, orange: 3, red: 4 };
+const LEVEL_CN = { blue: '蓝色', yellow: '黄色', orange: '橙色', red: '红色' };
+const TY_LEVEL = ['TD', 'TS', 'STS', 'TY', 'STY', 'SuperTY'];
+const TY_CAT = ['热带低压级', '热带风暴级', '强热带风暴级', '台风级', '强台风级', '超强台风级'];
+function tyLevel(w) { return w >= 51 ? 5 : w >= 41.5 ? 4 : w >= 32.7 ? 3 : w >= 24.5 ? 2 : w >= 17.2 ? 1 : 0; }
+
+/* name, x, y, dT, windFactor, aqiFactor */
+const CITY_TABLE = [
+  ['长沙', 0.750, 0.340, 0.0, 1.00, 1.05], ['株洲', 0.787, 0.413, 0.6, 0.95, 0.92],
+  ['湘潭', 0.753, 0.413, 0.4, 1.00, 0.90], ['衡阳', 0.685, 0.585, 1.8, 0.85, 0.95],
+  ['常德', 0.525, 0.195, -0.8, 1.05, 0.98], ['岳阳', 0.787, 0.133, -1.2, 1.15, 0.90],
+  ['益阳', 0.647, 0.282, -0.3, 1.00, 0.90], ['郴州', 0.767, 0.787, 2.2, 0.80, 0.80],
+  ['永州', 0.511, 0.669, 1.6, 0.80, 0.75], ['怀化', 0.215, 0.460, -0.4, 0.90, 0.85]
+];
+/* id, name, type, x, y */
+const STATION_TABLE = [
+  ['HN01', '长沙', '基准站', 0.750, 0.340], ['HN02', '长沙雷达', '雷达站', 0.730, 0.320],
+  ['HN03', '株洲', '自动站', 0.787, 0.413], ['HN04', '湘潭', '自动站', 0.753, 0.413],
+  ['HN05', '衡阳', '探空站', 0.685, 0.585], ['HN06', '常德', '自动站', 0.525, 0.195],
+  ['HN07', '岳阳', '雷达站', 0.787, 0.133], ['HN08', '益阳', '自动站', 0.647, 0.282],
+  ['HN09', '郴州', '自动站', 0.767, 0.787], ['HN10', '永州', '自动站', 0.511, 0.669],
+  ['HN11', '怀化', '探空站', 0.215, 0.460], ['HN12', '张家界', '自动站', 0.360, 0.120]
+];
+/* name, code, type, lon, alt, status, latency, products */
+const SAT_TABLE = [
+  ['风云四号B', 'FY-4B', '静止轨道', 105, 35786, '正常', 1.2, ['红外云图', '水汽', '闪电']],
+  ['风云四号A', 'FY-4A', '静止轨道', 99.5, 35786, '降级', 1.6, ['红外云图', '水汽']],
+  ['风云三号G', 'FY-3G', '极轨轨道', 0, 836, '正常', 0.4, ['微波成像', '降水雷达']],
+  ['风云三号F', 'FY-3F', '极轨轨道', 0, 836, '正常', 0.3, ['红外高光谱', '微波温湿']],
+  ['风云二号H', 'FY-2H', '静止轨道', 79, 35786, '维护', 2.1, ['可见光', '红外云图']]
+];
+const LAYER_NAMES = ['L1 观测同化', 'L2 资料质控', 'L3 初值生成', 'L4 数值积分', 'L5 集合扰动', 'L6 后处理', 'L7 偏差订正', 'L8 产品分发'];
+const LINE_TABLE = [['探空仪线', 1.0], ['GPS 探空线', 0.8], ['地面传感器线', 1.2], ['气球组装线', 1.4]];
+const JOB_NAMES = ['探空仪 批次', 'GPS 探空仪 批次', '雨量传感器 批次', '百叶箱 批次', '风速计 批次', '辐射计 批次'];
+const CHANNEL_TABLE = [['地面站', 120], ['雷达网', 260], ['卫星下行', 420], ['探空', 60], ['自动站', 380], ['政务外网', 90], ['视频会商', 240], ['应急广播', 70]];
+const LOG_POOL = {
+  info: ['长沙站 心跳正常 往返 23ms', 'FY-4B 水汽通道 产品到达', '雷达组合反射率拼图完成 用时 1.8s', '探空数据上传成功 批次 12', '自动站资料入库 1,284 条', '模型推理完成 耗时 38ms', '主备链路切换演练完成', '视频会商通道就绪 1080P', '闪电定位 产品更新 06 分钟', '地面站 数据质检通过率 99.7%'],
+  warn: ['HN07 信号衰减 48% 已降级', '岳阳雷达 仰角 5° 噪声偏高', '消息队列深度 18 接近阈值', '卫星下行 丢包 0.6% 高于基线', '探空仪线 OEE 0.78 低于目标', '政务外网 延迟抖动 41ms', '常德站 电池电量 31%'],
+  alert: ['长沙雷达 回波强度 62 dBZ 强对流', '浏阳 闪电密度骤增 触发短临告警', '湘江长沙站 水位超警戒 0.3m', '宁乡站 数据中断 疑似离线', '短临预报：30 分钟内强降水 20mm', '寒潮冷锋过境 湖南北部 阵风 8 级']
+};
+const ALERT_POOL = {
+  info: [['雷达', '组合反射率拼图更新'], ['卫星', 'FY-4B 红外云图到达'], ['模型', 'v3.2 推理完成 38ms'], ['站点', '12 站在线率 100%'], ['工厂', '探空仪 批次 12 完成质检'], ['网络', '主链路正常 丢包 0.2%'], ['探空', '长沙站 施放准备就绪']],
+  warn: [['雷达', '岳阳雷达 噪声偏高'], ['站点', 'HN07 信号衰减'], ['网络', '队列深度 18'], ['工厂', 'GPS 探空线 OEE 下降'], ['卫星', 'FY-4A 降级运行'], ['模型', 'L4 数值积分 负载 0.91']],
+  alert: [['雷达', '强回波 62 dBZ 进入长沙'], ['闪电', '浏阳 闪电密集'], ['水文', '湘江水位超警戒'], ['站点', '宁乡站 离线'], ['模型', '30 分钟短临强降水'], ['网络', '应急广播 通道中断']]
+};
+/* type, level, area, detail */
+const WARN_POOL = [
+  ['暴雨', 'orange', '长沙市', '过去 3 小时降雨量已达 50 毫米，且降雨将持续'],
+  ['大风', 'yellow', '湘潭市', '预计未来 12 小时内陆平均风力 6 级以上'],
+  ['大雾', 'blue', '益阳市', '预计未来 12 小时将出现能见度小于 500 米的雾'],
+  ['山洪', 'red', '株洲市', '强降雨引发山洪可能性很大'],
+  ['雷电', 'yellow', '岳阳市', '预计未来 6 小时内有雷电活动'],
+  ['寒潮', 'blue', '常德市', '48 小时内最低气温将下降 8℃ 以上'],
+  ['地质灾害', 'orange', '怀化市', '强降雨诱发地质灾害风险高'],
+  ['道路结冰', 'blue', '张家界市', '路面温度低于 0℃ 易出现结冰'],
+  ['暴雨', 'red', '衡阳市', '过去 3 小时降雨量已达 100 毫米'],
+  ['大风', 'blue', '郴州市', '内陆平均风力 5 级以上'],
+  ['大雾', 'yellow', '永州市', '能见度小于 200 米的雾'],
+  ['雷电', 'orange', '邵阳市', '强雷电活动伴短时强降水']
+];
+
+let state = null;
+let simCtx = null;
+let STATION_PARAMS = [];
+function pickFrom(arr) { return arr[Math.floor(prng() * arr.length)]; }
+function pickLevel() { const r = prng(); return r < 0.68 ? 'info' : r < 0.9 ? 'warn' : 'alert'; }
+function pickAlert() { const lv = pickLevel(); const a = pickFrom(ALERT_POOL[lv]); return [a[0], a[1], lv]; }
+function diurnalAt(minute) { return 0.5 - 0.5 * Math.cos((((minute - 840) % 1440) + 1440) % 1440 / 1440 * TAU); }
+const DI0 = diurnalAt(START_ABS_MIN);
+function tempAtAbsMin(absMin) { return 11.8 + 5.2 * (diurnalAt(((absMin % 1440) + 1440) % 1440) - DI0); }
+function dateForDay(dayIndex) { return new Date(BASE_DAY_MS + dayIndex * 86400000); }
+function minuteLabel(sec) { const m = Math.floor(sec / 60); const mod = ((m % 1440) + 1440) % 1440; return pad2(Math.floor(mod / 60)) + ':' + pad2(mod % 60); }
+function clockLabel(sec) { return minuteLabel(sec) + ':' + pad2(((Math.floor(sec) % 60) + 60) % 60); }
+function makeWarning(idx, issuedAt, seq) {
+  const w = WARN_POOL[idx % WARN_POOL.length];
+  return { id: 'W-2612-' + pad2(seq), type: w[0], level: w[1], area: w[2], title: w[0] + LEVEL_CN[w[1]] + '预警', issuedAt, detail: w[3] };
+}
+function buildHourly(absHour, maxInt) {
+  const out = [];
+  for (let i = 0; i < 24; i++) {
+    const ah = absHour + i, h = ((ah % 24) + 24) % 24;
+    const temp = tempAtAbsMin(ah * 60 + 30) + (hashN(ah * 7 + 1) - 0.5) * 2.4;
+    const rp = Math.round(clamp(38 + (hashN(ah * 7 + 2) - 0.5) * 44 + 22 * maxInt, 0, 100));
+    let cond = rp < 25 ? '多云' : rp < 45 ? '阴' : rp < 62 ? '小雨' : rp < 78 ? '中雨' : rp < 90 ? '大雨' : '暴雨';
+    if (rp >= 60 && hashN(ah * 7 + 5) > 0.62) cond = '雷阵雨';
+    out.push({ h, hour: pad2(h) + ':00', temp: +temp.toFixed(1), rainProb: rp, rain: +Math.max(0, (rp - 38) / 9).toFixed(1), wind: +(2.4 + hashN(ah * 7 + 3) * 3.6).toFixed(1), windDir: Math.round(hashN(ah * 7 + 4) * 359), cond });
+  }
+  return out;
+}
+function buildDaily(dayIndex) {
+  const out = [];
+  for (let i = 1; i <= 7; i++) {
+    const ad = dayIndex + i, d = dateForDay(ad), mid = tempAtAbsMin(ad * 1440 + 840);
+    const rp = Math.round(clamp(40 + (hashN(ad * 13 + 3) - 0.5) * 70, 5, 100));
+    out.push({
+      day: WEEKDAYS[d.getDay()], date: pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()),
+      high: Math.round(mid + 1 + hashN(ad * 13 + 1) * 2), low: Math.round(mid - 5 - hashN(ad * 13 + 2) * 2),
+      rainProb: rp, wind: +(2 + hashN(ad * 13 + 4) * 5).toFixed(1),
+      cond: rp < 25 ? '多云' : rp < 45 ? '阴' : rp < 65 ? '小雨' : rp < 85 ? '中雨' : '大雨',
+      aqi: Math.round(clamp(58 + (hashN(ad * 13 + 5) - 0.5) * 50, 10, 250))
+    });
+  }
+  return out;
+}
+function buildTyphoon(lon, lat) {
+  const ty = { active: true, name: '海葵', code: '2625', category: '台风级', pressure: 955, wind: 42, lon, lat, moveDir: 315, moveSpeed: 22, track: [], forecast: [] };
+  const rad = ty.moveDir * PI / 180;
+  for (let i = 0; i < 12; i++) {
+    const th = -36 + i * 3, km = ty.moveSpeed * (-th), crv = Math.sin(th / 36 * PI) * 60;
+    const lat0 = ty.lat - km * Math.cos(rad) / 111 + crv * 0.5 / 111;
+    const lon0 = ty.lon - km * Math.sin(rad) / (111 * Math.cos(ty.lat * PI / 180)) - crv * 0.5 / (111 * Math.cos(lat0 * PI / 180));
+    const w0 = Math.round(28 + (i / 11) * 14), p0 = Math.round(990 - (i / 11) * 35);
+    ty.track.push({ lon: +lon0.toFixed(2), lat: +lat0.toFixed(2), t: th, wind: w0, pressure: p0, level: TY_LEVEL[tyLevel(w0)] });
+  }
+  ty.track.push({ lon, lat, t: 0, wind: ty.wind, pressure: ty.pressure, level: TY_LEVEL[tyLevel(ty.wind)] });
+  return ty;
+}
+function buildForecast(ty) {
+  const out = [];
+  let lon = ty.lon, lat = ty.lat, dir = ty.moveDir;
+  for (let k = 1; k <= 6; k++) {
+    const h = k * 12, rad = dir * PI / 180, km = ty.moveSpeed * h * 0.92;
+    lat += km * Math.cos(rad) / 111;
+    lon += km * Math.sin(rad) / (111 * Math.cos(lat * PI / 180));
+    dir = (dir + 6) % 360;
+    out.push({ lon: +lon.toFixed(2), lat: +lat.toFixed(2), h, wind: Math.round(Math.max(12, ty.wind * (1 - k * 0.09))), pressure: Math.round(ty.pressure + k * 9) });
+  }
+  return out;
+}
+function newCell(cell, i, anywhere) {
+  const r = 0.02 + prng() * 0.10;
+  cell.id = ++simCtx.cellSeq;
+  cell.r = +r.toFixed(3);
+  cell.x = anywhere ? +(prng() * 1.1 - 0.05).toFixed(3) : +(-r * 0.5 + prng() * 0.1).toFixed(3);
+  cell.y = +(0.05 + prng() * 0.9).toFixed(3);
+  cell.intensity = +(0.25 + prng() * 0.75).toFixed(3);
+  cell.vx = +(0.015 + prng() * 0.03).toFixed(4);
+  cell.vy = +(prng() * 0.025 - 0.015).toFixed(4);
+  simCtx.cellDecay[i] = 0.006 + prng() * 0.018;
+  return cell;
+}
+function spawnLightning(cells, initial) {
+  let cell = cells[Math.floor(prng() * cells.length)];
+  if (prng() < 0.5) { for (const c of cells) if (c.intensity > cell.intensity) cell = c; }
+  return { id: ++simCtx.lid, x: +clamp(cell.x + (prng() - 0.5) * cell.r * 3, 0, 1).toFixed(3), y: +clamp(cell.y + (prng() - 0.5) * cell.r * 3, 0, 1).toFixed(3), age: initial ? +(prng() * 2).toFixed(2) : 0, strength: +(0.35 + prng() * 0.65).toFixed(2) };
+}
+function rainField(x, y) {
+  let v = 0;
+  const cells = state.radar.cells;
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i], s = c.r * 2.4, dx = c.x - x, dy = c.y - y;
+    v += c.intensity * Math.exp(-(dx * dx + dy * dy) / (2 * s * s));
+  }
+  return v;
+}
+function refreshCityLevels(st) {
+  for (const ct of st.cities) {
+    let rank = 0;
+    for (const w of st.warnings) if (w.area.indexOf(ct.name) === 0 && LEVEL_RANK[w.level] > rank) rank = LEVEL_RANK[w.level];
+    ct.level = rank === 4 ? 'red' : rank === 3 ? 'orange' : rank === 2 ? 'yellow' : rank === 1 ? 'blue' : 'none';
+  }
+}
+function buildState() {
+  simCtx = { lastHour: Math.floor(START_ABS_MIN / 60), lastDay: 0, maxIntensity: 0.6, rainCenter: 0, cellSeq: 0, cellDecay: [], lid: 0,
+    trackTimer: 0, warnTimer: 10, warnIdx: 4, warnSeq: 4, jobSeq: 1204, lineUntil: [0, 0, 0, 0], chUntil: [0, 0, 0, 0, 0, 0, 0, 0], satTimer: 90, logTimer: 2.5, alertTimer: 3.2 };
+  STATION_PARAMS = [];
+  const st = {
+    t: 0, meta: freshMeta(), warningsTotal: 4,
+    env: { hour: 9, minute: 41, minuteOfDay: START_ABS_MIN, dayIndex: 0, timeLabel: '09:41', dateLabel: '12-15', weekday: '周二', diurnal: DI0 },
+    location: { city: '长沙', province: '湖南', station: '长沙国家基准气候站', lat: 28.23, lon: 112.93, tz: 'UTC+8' },
+    current: { temp: 11.8, feels: 9.9, humidity: 68, pressure: 1008.4, wind: 3.4, windDir: 185, gust: 7.2, rain: 0.6, precip24: 12.4, visibility: 9.2, aqi: 58, pm25: 31, uv: 3, cloud: 72, dew: 6.2 },
+    hourly: buildHourly(simCtx.lastHour, 0.6), daily: buildDaily(0), warnings: [], cities: [], typhoon: null,
+    radar: { cells: [], reflectivity: 42, echoTop: 9.2, maxRain: 38.6 }, lightning: [], satellites: [], stations: [], model: null, factory: null, ops: null, alerts: []
+  };
+  const issued = ['09:20', '08:55', '07:40', '06:30'];
+  for (let i = 0; i < 4; i++) st.warnings.push(makeWarning(i, issued[i], i + 1));
+  for (const c of CITY_TABLE) st.cities.push({ name: c[0], temp: +(11.8 + c[3]).toFixed(1), rain: 0.5, wind: 3.4, aqi: 58, level: 'none', x: c[1], y: c[2] });
+  refreshCityLevels(st);
+  st.typhoon = buildTyphoon(118.6, 20.4);
+  st.typhoon.forecast = buildForecast(st.typhoon);
+  for (let i = 0; i < 18; i++) st.radar.cells.push(newCell({}, i, true));
+  for (let i = 0; i < 5; i++) st.lightning.push(spawnLightning(st.radar.cells, true));
+  for (const r of SAT_TABLE) st.satellites.push({ name: r[0], code: r[1], type: r[2], lon: r[3], alt: r[4], status: r[5], latency: r[6], products: r[7].slice() });
+  STATION_TABLE.forEach((r, i) => {
+    const degraded = i === 6;
+    st.stations.push({ id: r[0], name: r[1], type: r[2], status: degraded ? 'degraded' : 'online', signal: Math.round(degraded ? 48 : 88 + prng() * 11), battery: Math.round(55 + prng() * 45), temp: 11.8, rain: 0.6, wind: 3.4, x: r[3], y: r[4] });
+    STATION_PARAMS.push({ k: i * 3.7 + 1, dT: (prng() - 0.5) * 1.6, until: 90, drain: 0.6 + prng() * 0.9 });
+  });
+  st.model = { name: '湘江气象大模型', version: 'v3.2', status: 'running', acc: 0.92, latencyMs: 38, tasks: 128,
+    layers: LAYER_NAMES.map(name => ({ name, load: +(0.62 + (prng() - 0.5) * 0.3).toFixed(2), acc: +(0.95 + (prng() - 0.5) * 0.05).toFixed(2) })) };
+  st.factory = { produced: 128, target: 200, yieldRate: 0.96,
+    lines: LINE_TABLE.map(l => ({ name: l[0], status: 'running', oee: +(0.86 + prng() * 0.1).toFixed(2), speed: l[1] })),
+    jobs: [0.4, 0.72, 0.15, 0.9].map((p, i) => ({ id: 'J-' + (1201 + i), name: JOB_NAMES[i] + ' ' + pad2(12 - i * 4), progress: p })) };
+  st.ops = { ingestRate: 1280, latencyMs: 24, packetLoss: 0.002, queueDepth: 12, uptime: 99.98,
+    channels: CHANNEL_TABLE.map(c => ({ name: c[0], status: 'ok', rate: c[1], load: +(0.3 + prng() * 0.3).toFixed(2) })), logs: [] };
+  const startSec = START_ABS_MIN * 60;
+  for (let k = 29; k >= 0; k--) { const lv = pickLevel(); st.ops.logs.push({ t: clockLabel(startSec - (k * 9 + 3)), level: lv, text: pickFrom(LOG_POOL[lv]) }); }
+  for (let k = 29; k >= 0; k--) { const a = pickAlert(); st.alerts.push({ t: minuteLabel(startSec - (k * 37 + 5)), level: a[2], src: a[0], text: a[1] }); }
+  return st;
+}
+
+/* The SINGLE advance seam. 1 real second = 2 simulated minutes. */
+function step(dt) {
+  if (!(dt > 0)) return;
+  if (dt > 1) dt = 1;
+  const s = state, ctx = simCtx, c = s.current, env = s.env;
+  s.t += dt;
+  if (s.meta && s.meta.mode === 'live') { updateRealEnv(s); return; }
+  const absSec = START_ABS_MIN * 60 + s.t * 120;
+  const absMin = absSec / 60;
+  const dayIndex = Math.floor(absMin / 1440);
+  const mod = absMin - dayIndex * 1440;
+  env.dayIndex = dayIndex; env.minuteOfDay = Math.floor(mod); env.hour = Math.floor(mod / 60); env.minute = Math.floor(mod) % 60;
+  env.timeLabel = pad2(env.hour) + ':' + pad2(env.minute);
+  env.diurnal = diurnalAt(mod);
+  if (dayIndex !== ctx.lastDay) {
+    ctx.lastDay = dayIndex;
+    const d = dateForDay(dayIndex);
+    env.dateLabel = pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); env.weekday = WEEKDAYS[d.getDay()];
+    s.daily = buildDaily(dayIndex);
+  }
+  const absHour = Math.floor(absMin / 60);
+  if (absHour !== ctx.lastHour) { ctx.lastHour = absHour; s.hourly = buildHourly(absHour, ctx.maxIntensity); }
+  const nz = (f, o) => noise1(s.t * f + o);
+
+  /* radar: advection + decay + respawn */
+  let maxI = 0;
+  const cells = s.radar.cells;
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i];
+    cell.x = +(cell.x + cell.vx * dt).toFixed(4); cell.y = +(cell.y + cell.vy * dt).toFixed(4);
+    cell.intensity = +(cell.intensity - ctx.cellDecay[i] * dt).toFixed(4);
+    if (cell.intensity < 0.04 || cell.x > 1.15 || cell.y < -0.15 || cell.y > 1.15) newCell(cell, i, false);
+    if (cell.intensity > maxI) maxI = cell.intensity;
+  }
+  ctx.maxIntensity = maxI;
+  s.radar.reflectivity = +(14 + 58 * maxI + 2 * nz(0.05, 20.2)).toFixed(1);
+  s.radar.echoTop = +(7.5 + 5 * maxI + 1.2 * nz(0.02, 21.3)).toFixed(1);
+  s.radar.maxRain = +(8 + 48 * maxI + 4 * nz(0.02, 22.4)).toFixed(1);
+  const rainCenter = Math.min(1, rainField(0.5, 0.5) / 1.6);
+  ctx.rainCenter = rainCenter;
+
+  /* lightning: age / spawn (event-based, seeded) */
+  const bolts = s.lightning;
+  for (let i = bolts.length - 1; i >= 0; i--) { bolts[i].age = +(bolts[i].age + dt).toFixed(3); if (bolts[i].age > 2.5) bolts.splice(i, 1); }
+  if (bolts.length < 20 && prng() < Math.min(0.5, (0.6 + 3.5 * maxI) * dt)) bolts.push(spawnLightning(cells, false));
+
+  /* current: diurnal + smooth noise, humidity/wind/rain coupled */
+  c.temp = +(11.8 + 5.2 * (env.diurnal - DI0) + 0.9 * nz(0.03, 11.7)).toFixed(1);
+  c.humidity = Math.round(clamp(68 - 2.2 * (c.temp - 11.8) + 22 * rainCenter + 3 * nz(0.02, 5.1), 25, 100));
+  c.pressure = +(1008.4 + 1.6 * nz(0.015, 3.3) - 1.5 * rainCenter).toFixed(1);
+  c.wind = +clamp(3.4 + 1.4 * nz(0.04, 8.8) + 4 * rainCenter, 0.2, 32).toFixed(1);
+  c.windDir = Math.round((185 + 28 * nz(0.01, 2.2) + 360) % 360);
+  c.gust = +(c.wind * (2.0 + 0.3 * nz(0.05, 4.4)) + 0.4).toFixed(1);
+  c.rain = +clamp(0.6 + 0.5 * nz(0.03, 7.7) + 26 * rainCenter, 0, 80).toFixed(1);
+  c.precip24 = +(c.precip24 + c.rain * dt * 0.004).toFixed(1);
+  c.visibility = +clamp(9.2 - c.rain * 0.18 - (c.humidity - 68) * 0.05 + 0.5 * nz(0.02, 9.9), 0.2, 30).toFixed(1);
+  c.aqi = Math.round(clamp(58 + 9 * nz(0.01, 1.1) - 2.5 * (c.wind - 3.4), 5, 300));
+  c.pm25 = Math.round(c.aqi * 0.535);
+  c.cloud = Math.round(clamp(72 + 10 * nz(0.02, 6.6) + 18 * rainCenter, 0, 100));
+  c.uv = Math.round(clamp(env.diurnal * 7 * (1 - c.cloud / 160), 0, 11));
+  c.dew = +(c.temp - (100 - c.humidity) / 5.5).toFixed(1);
+  c.feels = +(c.temp - 0.38 * c.wind - (c.rain > 0.2 ? 0.6 : 0)).toFixed(1);
+
+  /* typhoon: slow drift along moveDir, intensity wobble, track/forecast */
+  const ty = s.typhoon, hours = dt * 2 / 60;
+  ty.moveDir = (315 + 12 * nz(0.01, 34.4) + 360) % 360;
+  ty.moveSpeed = +(22 + 4 * nz(0.02, 35.5)).toFixed(1);
+  const rad = ty.moveDir * PI / 180, km = ty.moveSpeed * hours;
+  ty.lat = +(ty.lat + km * Math.cos(rad) / 111).toFixed(3);
+  ty.lon = +(ty.lon + km * Math.sin(rad) / (111 * Math.cos(ty.lat * PI / 180))).toFixed(3);
+  if (ty.lat > 36 || ty.lon < 100 || ty.lat < 5) { const fresh = buildTyphoon(+(124 + prng() * 6).toFixed(1), +(15 + prng() * 4).toFixed(1)); Object.assign(ty, fresh); }
+  ty.wind = +clamp(42 + 5 * nz(0.02, 31.1) + 2.5 * nz(0.07, 32.2), 12, 68).toFixed(1);
+  ty.pressure = Math.round(955 + (42 - ty.wind) * 1.5 + 1.2 * nz(0.05, 33.3));
+  const lv = tyLevel(ty.wind);
+  ty.category = TY_CAT[lv];
+  const last = ty.track[ty.track.length - 1];
+  last.lon = ty.lon; last.lat = ty.lat; last.wind = Math.round(ty.wind); last.pressure = ty.pressure; last.level = TY_LEVEL[lv];
+  ctx.trackTimer += hours;
+  if (ctx.trackTimer >= 3) {
+    ctx.trackTimer -= 3;
+    ty.track.push({ lon: last.lon, lat: last.lat, t: 0, wind: last.wind, pressure: last.pressure, level: last.level });
+    if (ty.track.length > 36) ty.track.shift();
+    for (let i = 0; i < ty.track.length; i++) ty.track[i].t = -3 * (ty.track.length - 1 - i);
+  }
+  ty.forecast = buildForecast(ty);
+
+  /* warnings: periodic rotation so blue/yellow/orange/red all cycle into view */
+  ctx.warnTimer -= dt * 2;
+  if (ctx.warnTimer <= 0) {
+    ctx.warnTimer = 8 + prng() * 8;
+    if (s.warnings.length) s.warnings.shift();
+    if (s.warnings.length < 4 && (s.warnings.length < 1 || prng() > 0.25)) s.warnings.push(makeWarning(ctx.warnIdx++, env.timeLabel, ++ctx.warnSeq));
+    refreshCityLevels(s);
+  }
+
+  /* cities coupled to current + radar field */
+  s.cities.forEach((ct, i) => {
+    const p = CITY_TABLE[i];
+    ct.temp = +(c.temp + p[3] + 0.8 * noise1(s.t * 0.02 + i * 11.3)).toFixed(1);
+    ct.rain = +clamp(rainField(ct.x, ct.y) * 22 + 0.3 * noise1(s.t * 0.05 + i * 5.1), 0, 80).toFixed(1);
+    ct.wind = +clamp(c.wind * p[4] + 1.2 * noise1(s.t * 0.06 + i * 7.7), 0, 32).toFixed(1);
+    ct.aqi = Math.round(clamp(c.aqi * p[5] + 6 * noise1(s.t * 0.015 + i * 3.3), 5, 300));
+  });
+
+  /* stations: occasional status flips (seeded events) + smooth signal */
+  s.stations.forEach((stn, i) => {
+    const p = STATION_PARAMS[i];
+    if (stn.status === 'online') {
+      if (prng() < 0.0004 * dt) { stn.status = 'offline'; p.until = s.t + 30 + prng() * 60; }
+      else if (prng() < 0.003 * dt) { stn.status = 'degraded'; p.until = s.t + 40 + prng() * 80; }
+    } else if (s.t >= p.until) { stn.status = stn.status === 'offline' ? 'degraded' : 'online'; p.until = s.t + 30 + prng() * 40; }
+    const base = stn.status === 'online' ? 91 : stn.status === 'degraded' ? 44 : 0;
+    stn.signal = +clamp(stn.signal + (clamp(base + 7 * noise1(s.t * 0.12 + p.k), 0, 100) - stn.signal) * Math.min(1, dt * 2.5), 0, 100).toFixed(1);
+    stn.battery = +(stn.battery - 0.003 * dt * p.drain).toFixed(2); if (stn.battery < 22) stn.battery = 100;
+    stn.temp = +(c.temp + p.dT + 0.5 * noise1(s.t * 0.03 + p.k * 2)).toFixed(1);
+    stn.rain = +clamp(rainField(stn.x, stn.y) * 22 + 0.3 * noise1(s.t * 0.05 + p.k), 0, 80).toFixed(1);
+    stn.wind = +clamp(c.wind * (0.8 + 0.4 * hashN(i + 3)) + 0.8 * noise1(s.t * 0.06 + p.k * 3), 0, 32).toFixed(1);
+  });
+
+  /* satellites */
+  s.satellites.forEach((sat, i) => {
+    if (SAT_TABLE[i][2] === '极轨轨道') sat.lon = +(((s.t * 0.9 + i * 137) % 360) - 180).toFixed(1);
+    sat.latency = +(SAT_TABLE[i][6] + 0.12 * nz(0.08, 160 + i * 11) + (sat.status === '降级' ? 0.4 : 0) + (sat.status === '维护' ? 1.2 : 0)).toFixed(2);
+  });
+  ctx.satTimer -= dt;
+  if (ctx.satTimer <= 0) {
+    ctx.satTimer = 60 + prng() * 90;
+    const sat = pickFrom(s.satellites);
+    if (sat.status !== '维护') {
+      sat.status = sat.status === '正常' ? '降级' : '正常';
+      s.alerts.push({ t: env.timeLabel, level: 'warn', src: '卫星', text: sat.code + (sat.status === '降级' ? ' 切换降级模式' : ' 恢复正常模式') });
+      if (s.alerts.length > 40) s.alerts.shift();
+    }
+  }
+
+  /* model */
+  const m = s.model; let accSum = 0;
+  m.layers.forEach((L, i) => { L.load = +clamp(0.62 + 0.22 * nz(0.05, 50 + i * 13.1), 0.05, 1).toFixed(2); L.acc = +clamp(0.95 + 0.03 * nz(0.02, 60 + i * 7.3), 0.5, 1).toFixed(2); accSum += L.acc; });
+  m.acc = +(accSum / m.layers.length).toFixed(3);
+  m.latencyMs = Math.round(30 + 14 * (0.5 + 0.5 * nz(0.08, 70.7)));
+  m.tasks = Math.round(128 + 40 * nz(0.03, 80.1));
+
+  /* factory */
+  const f = s.factory;
+  f.lines.forEach((L, i) => {
+    if (L.status === 'running') { if (prng() < 0.0012 * dt) { L.status = 'maintenance'; ctx.lineUntil[i] = s.t + 25 + prng() * 30; } }
+    else if (s.t >= ctx.lineUntil[i]) L.status = 'running';
+    const run = L.status === 'running' ? 1 : 0.1;
+    L.speed = +clamp((0.9 + 0.3 * (0.5 + 0.5 * nz(0.03, 90 + i * 5))) * run, 0, 1.4).toFixed(2);
+    L.oee = +clamp(0.88 + 0.08 * nz(0.02, 100 + i * 9) - (run < 1 ? 0.4 : 0), 0.3, 0.99).toFixed(2);
+    const job = f.jobs[i];
+    if (job) {
+      job.progress = +Math.min(1, job.progress + L.speed * 0.012 * dt * LINE_TABLE[i][1]).toFixed(3);
+      if (job.progress >= 1) {
+        job.progress = 0; job.id = 'J-' + (++ctx.jobSeq); job.name = pickFrom(JOB_NAMES) + ' ' + pad2(1 + Math.floor(prng() * 30));
+        f.produced++;
+        if (f.produced >= f.target) { f.produced = 0; f.target = 150 + Math.round(prng() * 150); }
+      }
+    }
+  });
+  f.yieldRate = +clamp(0.96 + 0.015 * nz(0.02, 110.5), 0.85, 0.995).toFixed(3);
+
+  /* ops */
+  const o = s.ops; let warnCount = 0;
+  o.channels.forEach((ch, i) => {
+    if (ch.status === 'ok') {
+      if (prng() < 0.0004 * dt) { ch.status = 'down'; ctx.chUntil[i] = s.t + 15 + prng() * 30; }
+      else if (prng() < 0.0025 * dt) { ch.status = 'warn'; ctx.chUntil[i] = s.t + 30 + prng() * 60; }
+    } else if (s.t >= ctx.chUntil[i]) {
+      if (ch.status === 'down') { ch.status = 'warn'; ctx.chUntil[i] = s.t + 20 + prng() * 20; } else ch.status = 'ok';
+    }
+    const factor = ch.status === 'down' ? 0.05 : ch.status === 'warn' ? 0.6 : 1;
+    ch.rate = Math.round(CHANNEL_TABLE[i][1] * factor * (1 + 0.18 * nz(0.05, 130 + i * 3)));
+    ch.load = +clamp(0.4 + 0.25 * nz(0.04, 140 + i * 17) + (ch.status === 'warn' ? 0.3 : 0), 0.02, 0.98).toFixed(2);
+    if (ch.status !== 'ok') warnCount++;
+  });
+  o.ingestRate = Math.round(1280 + 140 * nz(0.05, 150.1) + 60 * nz(0.2, 151.2) - warnCount * 120);
+  o.latencyMs = Math.round(20 + 8 * (0.5 + 0.5 * nz(0.1, 152.3)) + warnCount * 9);
+  o.packetLoss = +clamp(0.002 + 0.004 * (0.5 + 0.5 * nz(0.03, 153.4)) + warnCount * 0.004, 0, 0.2).toFixed(4);
+  o.queueDepth = Math.round(clamp(12 + 10 * nz(0.07, 154.5) + warnCount * 14, 0, 99));
+  o.uptime = +(99.98 + Math.min(0.019, s.t * 1e-6)).toFixed(3);
+  ctx.logTimer -= dt;
+  if (ctx.logTimer <= 0) {
+    ctx.logTimer = 2 + prng() * 1.8;
+    const lv = pickLevel();
+    o.logs.push({ t: clockLabel(absSec), level: lv, text: pickFrom(LOG_POOL[lv]) });
+    if (o.logs.length > 40) o.logs.shift();
+  }
+  ctx.alertTimer -= dt;
+  if (ctx.alertTimer <= 0) {
+    ctx.alertTimer = 2.5 + prng() * 2.5;
+    const a = pickAlert();
+    s.alerts.push({ t: env.timeLabel, level: a[2], src: a[0], text: a[1] });
+    if (s.alerts.length > 40) s.alerts.shift();
+  }
+}
+const sim = { seed: SIM_SEED, get state() { return state; }, step, reset() {
+  prng = mulberry32(SIM_SEED); state = buildState();
+  state.meta.mode = 'demo'; state.meta.origin = 'demo'; state.meta.loading = false; state.meta.updatedAt = null; state.meta.updatedLabel = '--:--:--';
+  state.meta.sources = makeSourceStates(); liveParts = {}; liveEventsSeeded = false; updateBadge();
+} };
+state = buildState();
+
+/* ============================ THEMES ============================ */
+const THEMES = [
+  { id: 'paper',   name: '纸面工程', en: 'PAPER ENGINEERING',   tpl: 'tpl-paper',   mount: 'mountPaper' },
+  { id: 'spider',  name: '蛛网作战室', en: 'SPIDER WAR ROOM',  tpl: 'tpl-spider',  mount: 'mountSpider' },
+  { id: 'neural',  name: '3D 神经星环', en: 'NEURAL RING 3D', tpl: 'tpl-neural',  mount: 'mountNeural' },
+  { id: 'factory', name: '数据装配车间', en: 'DATA ASSEMBLY', tpl: 'tpl-factory', mount: 'mountFactory' },
+  { id: 'forge',   name: '黑洞熔炉', en: 'BLACK HOLE FORGE',   tpl: 'tpl-forge',   mount: 'mountForge' },
+  { id: 'loom',    name: '机械织造', en: 'MECHANICAL LOOM',     tpl: 'tpl-loom',    mount: 'mountLoom' },
+  { id: 'ion',     name: '离子电路', en: 'ION CIRCUIT',         tpl: 'tpl-ion',     mount: 'mountIon' },
+  { id: 'park',    name: '微缩园区', en: 'MINIATURE PARK',      tpl: 'tpl-park',    mount: 'mountPark' },
+  { id: 'hq',      name: '回字形总部', en: 'HQ COURTYARD',     tpl: 'tpl-hq',      mount: 'mountHq' },
+  { id: 'ops',     name: '调度台 OPS', en: 'OPS DISPATCH',     tpl: 'tpl-ops',     mount: 'mountOps' }
+];
+THEMES.forEach((t, i) => { t.index = i; t.key = String((i + 1) % 10); });
+const themeList = THEMES.map(t => ({ id: t.id, name: t.name, en: t.en, tpl: t.tpl, mount: t.mount, index: t.index, key: t.key }));
+const mountedMeta = {};
+THEMES.forEach(t => { mountedMeta[t.id] = { id: t.id, name: t.name, en: t.en, tpl: t.tpl, mount: t.mount, mounted: false, ok: null, error: null, mountMs: 0, notes: false }; });
+
+/* ============================ runtime ============================ */
+const DEFAULT_LEVELS = [
+  { dpr: 1,    particleScale: 1,   glow: true,  shadows: true,  label: null },
+  { dpr: 0.75, particleScale: 1,   glow: true,  shadows: true,  label: '已自动降清晰度 (DPR 0.75)' },
+  { dpr: 0.75, particleScale: 0.5, glow: true,  shadows: true,  label: '粒子规模已减半' },
+  { dpr: 0.6,  particleScale: 0.5, glow: false, shadows: false, label: '已关闭辉光/阴影' }
+];
+const RESERVED_KEYS = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'ArrowLeft', 'ArrowRight', 'f', 'i', 'Escape']);
+const rtByHost = new Map();
+const runtimes = new Set();
+let errLogs = 0;
+function errMsg(err) { return err && err.message ? String(err.message) : String(err); }
+function isReserved(e) { const k = e.key; return k.length === 1 ? (k >= '0' && k <= '9') || k === 'f' || k === 'F' || k === 'i' || k === 'I' : RESERVED_KEYS.has(k); }
+function logError(where, err, id) { if (++errLogs <= 5 || errLogs % 200 === 0) console.error('[tianshu] ' + where + ' error in "' + id + '":', err); }
+
+function createRuntime(host, cfg) {
+  cfg = cfg || {};
+  const levels = (Array.isArray(cfg.levels) && cfg.levels.length >= 2)
+    ? cfg.levels.map(l => Object.assign({ dpr: 1, particleScale: 1, glow: true, shadows: true, label: null }, l))
+    : DEFAULT_LEVELS.map(l => Object.assign({}, l));
+  const baseDpr = cfg.baseDpr > 0 ? cfg.baseDpr : 1;
+  const simScale = cfg.simScale == null ? 1 : cfg.simScale;
+  const id = cfg.id || String(host.id || '').replace(/^host-/, '') || 'theme';
+  const q = { level: 0, dpr: baseDpr * levels[0].dpr, particleScale: levels[0].particleScale, glow: !!levels[0].glow, shadows: !!levels[0].shadows,
+    reducedMotion: HF.reducedMotion, motion: HF.reducedMotion ? 0.35 : 1, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2) };
+  let lastNow = nowMs(), rafId = 0, winOpen = false, winStart = 0, winFrames = 0, lowStreak = 0, warmup = 1.5, destroyed = false, ro = null;
+  const waiters = [];
+
+  const rt = {
+    id, hostId: host.id, host, levels, level: 0, q, baseDpr, simScale,
+    frames: 0, fps: 0, hiddenSkips: 0, lastDt: 0, visible: !host.hidden, resizeCount: 0, w: 0, h: 0, errors: 0,
+    forceFps(fps) { assess(Number(fps) || 0); return rt.level; },
+    getStats() { return { fps: rt.fps, frames: rt.frames, level: rt.level, visible: rt.visible, hiddenSkips: rt.hiddenSkips, lastDt: rt.lastDt, hostId: host.id, id, themeId: id }; },
+    whenResized(ms) {
+      if (rt.resizeCount > 0) return Promise.resolve(true);
+      return new Promise(res => { waiters.push(res); if (ms) setTimeout(() => res(false), ms); });
+    },
+    _pause() { lastNow = nowMs(); winOpen = false; winFrames = 0; setVisible(false, false); },
+    _resume() { lastNow = nowMs(); warmup = 1.5; winOpen = false; winFrames = 0; rt.fps = 0; },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect(); else window.removeEventListener('resize', onResize);
+      window.removeEventListener('keydown', onKey);
+      runtimes.delete(rt); rtByHost.delete(host.id);
+      if (HF.activeRuntime === rt) HF.activeRuntime = null;
+      const ws = waiters.splice(0); for (const r of ws) r(false);
+    }
+  };
+  function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function applyQ() { const L = levels[rt.level]; q.level = rt.level; q.dpr = baseDpr * L.dpr; q.particleScale = L.particleScale; q.glow = !!L.glow; q.shadows = !!L.shadows; }
+  function frameQ() { q.reducedMotion = HF.reducedMotion; q.motion = HF.reducedMotion ? 0.35 : 1; }
+  function onResize(force) {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!(w > 0 && h > 0)) return;
+    if (!force && rt.resizeCount > 0 && w === rt.w && h === rt.h && q.dpr === rt.lastDpr) return;
+    if (typeof cfg.onResize === 'function') {
+      try { cfg.onResize(w, h, q.dpr, q); } catch (err) { logError('onResize', err, id); return; }
+    }
+    rt.w = w; rt.h = h; rt.lastDpr = q.dpr; rt.resizeCount++;
+    if (waiters.length) { const ws = waiters.splice(0); for (const r of ws) r(true); }
+  }
+  /* FPS state machine — shared by real windows and rt.forceFps() */
+  function assess(fps) {
+    rt.fps = fps;
+    if (fps < 30) lowStreak++; else lowStreak = 0;
+    if (lowStreak >= 3 && rt.level < levels.length - 1) {
+      rt.level++; lowStreak = 0;
+      applyQ();
+      onResize(true);
+      if (typeof cfg.onDowngrade === 'function') { try { cfg.onDowngrade(rt.level, q); } catch (err) { logError('onDowngrade', err, id); } }
+      const label = levels[rt.level].label;
+      if (label) toast(label);
+    }
+  }
+  function setVisible(v, byHost) {
+    if (rt.visible === v) return;
+    rt.visible = v;
+    if (v) HF.activeRuntime = rt; else if (byHost && HF.activeRuntime === rt) HF.activeRuntime = null;
+    if (typeof cfg.onVisible === 'function') { try { cfg.onVisible(v); } catch (err) { logError('onVisible', err, id); } }
+  }
+  function frame(now) {
+    if (destroyed) return;
+    rafId = requestAnimationFrame(frame);
+    /* dual-layer pause: hidden host OR hidden document → no sim.step, no onFrame, frames unchanged */
+    if (host.hidden || document.hidden) { lastNow = now; rt.hiddenSkips++; setVisible(false, !!host.hidden); return; }
+    const rawDt = (now - lastNow) / 1000;
+    lastNow = now;
+    /* Visibility transition is captured BEFORE setVisible(true): returning from host.hidden OR document.hidden
+       restarts the 1.5s warmup with a closed FPS window and a cleared readout, so no window ever spans the
+       hidden gap (otherwise the first post-return sample would be a false low-fps strike). */
+    const wasHidden = !rt.visible;
+    if (wasHidden) setVisible(true, true);
+    if (wasHidden || rt.frames === 0) { warmup = 1.5; winOpen = false; winFrames = 0; rt.fps = 0; }
+    const dt = clamp(rawDt, 0, 0.05);
+    rt.lastDt = dt;
+    sim.step(dt * simScale * (HF.reducedMotion ? 0.5 : 1));
+    frameQ();
+    if (typeof cfg.onFrame === 'function') { try { cfg.onFrame(dt, now / 1000, sim.state, q); } catch (err) { rt.errors++; logError('onFrame', err, id); } }
+    rt.frames++;
+    if (warmup > 0) { warmup -= Math.min(rawDt, 0.1); winOpen = false; winFrames = 0; return; }
+    if (!winOpen) { winOpen = true; winStart = now; winFrames = 0; }
+    winFrames++;
+    if (now - winStart >= 1000) { const fps = winFrames * 1000 / (now - winStart); winOpen = false; winFrames = 0; assess(fps); }
+  }
+  function onKey(e) {
+    if (!rt.visible || host.hidden || document.hidden || isReserved(e)) return;
+    if (typeof cfg.onKey === 'function') { try { cfg.onKey(e); } catch (err) { logError('onKey', err, id); } }
+  }
+  window.addEventListener('keydown', onKey);
+  if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => onResize(false)); ro.observe(host); }
+  else window.addEventListener('resize', onResize);
+  applyQ();
+  onResize(false);                        /* synchronous first resize (host is visible at mount) */
+  runtimes.add(rt); rtByHost.set(host.id, rt);
+  if (rt.visible) HF.activeRuntime = rt;
+  rafId = requestAnimationFrame(frame);
+  return rt;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) runtimes.forEach(r => r._pause()); else runtimes.forEach(r => r._resume()); });
+
+/* ============================ HF (public) ============================ */
+const HF = {
+  version: '1.0.0',
+  util, math: util, sim, createRuntime, toast, themeList, switchTheme,
+  mountedIds() { return THEMES.filter(t => mountedMeta[t.id].mounted).map(t => t.id); },
+  activeThemeId: null, activeRuntime: null, mountedMeta,
+  reducedMotion: false, ready: false,
+  levels: DEFAULT_LEVELS.map(l => Object.assign({}, l)),
+  api: null
+};
+window.HF = HF;
+const api = { HF, util, sim, createRuntime, toast, DEFAULT_LEVELS: HF.levels, get reducedMotion() { return HF.reducedMotion; } };
+HF.api = api;
+
+/* ============================ HF.data · real public data ============================
+   Nine independently settled sources. The simulator remains the honest offline
+   fallback; once a normalized forecast exists, live fields come only from these
+   responses or their direct unit conversions. No theme performs network I/O. */
+const CACHE_KEY = 'hf.weather.livecache.v2';
+const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast?latitude=28.23&longitude=112.93&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,visibility,uv_index,dew_point_2m,surface_pressure&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,sunrise,sunset&timezone=Asia%2FShanghai&forecast_days=7&past_days=1&wind_speed_unit=ms';
+const AIR_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.23&longitude=112.93&current=us_aqi,pm10,pm2_5,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide&timezone=Asia%2FShanghai';
+const CITY_POINTS = [
+  { name: '长沙', lat: 28.23, lon: 112.93 }, { name: '株洲', lat: 27.83, lon: 113.13 },
+  { name: '湘潭', lat: 27.85, lon: 112.90 }, { name: '衡阳', lat: 26.89, lon: 112.57 },
+  { name: '邵阳', lat: 27.24, lon: 111.47 }, { name: '岳阳', lat: 29.36, lon: 113.13 },
+  { name: '常德', lat: 29.03, lon: 111.70 }, { name: '张家界', lat: 29.12, lon: 110.48 },
+  { name: '益阳', lat: 28.55, lon: 112.36 }, { name: '郴州', lat: 25.77, lon: 113.01 },
+  { name: '永州', lat: 26.42, lon: 111.61 }, { name: '怀化', lat: 27.55, lon: 109.99 }
+];
+const CITY_COORDS = 'latitude=' + CITY_POINTS.map(p => p.lat).join(',') + '&longitude=' + CITY_POINTS.map(p => p.lon).join(',');
+const CITIES_FORECAST_URL = 'https://api.open-meteo.com/v1/forecast?' + CITY_COORDS + '&current=temperature_2m,precipitation,wind_speed_10m,weather_code&timezone=Asia%2FShanghai&wind_speed_unit=ms';
+const CITIES_AIR_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality?' + CITY_COORDS + '&current=us_aqi&timezone=Asia%2FShanghai';
+const GRID_POINTS = [];
+[30.2, 28.4, 26.6, 24.8].forEach(lat => [108.8, 110.6, 112.4, 114.2].forEach(lon => GRID_POINTS.push({ lat, lon })));
+const GRID_URL = 'https://api.open-meteo.com/v1/forecast?latitude=' + GRID_POINTS.map(p => p.lat).join(',') + '&longitude=' + GRID_POINTS.map(p => p.lon).join(',') + '&current=precipitation&timezone=Asia%2FShanghai';
+const ALARM_URL = 'https://www.nmc.cn/rest/findAlarm?pageNo=1&pageSize=1500&signalType=&signalLevel=&order=1';
+const RAINVIEWER_URL = 'https://api.rainviewer.com/public/weather-maps.json';
+const GIBS_URL = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Himawari_AHI_Band13_Clean_Infrared/default/GoogleMapsCompatible_Level6/5/13/26.png';
+const SOURCE_DEFS = [
+  { id: 'forecast', name: '长沙预报', provider: 'Open-Meteo', url: FORECAST_URL, used: '实况/24小时/7日 · 能见度/UV/露点', license: 'CC BY 4.0', licenseUrl: 'https://open-meteo.com/en/license' },
+  { id: 'air', name: '长沙空气质量', provider: 'Open-Meteo / CAMS', url: AIR_URL, used: 'US AQI、PM2.5、PM10、O3、NO2、SO2、CO', license: 'CC BY 4.0', licenseUrl: 'https://open-meteo.com/en/license' },
+  { id: 'citiesForecast', name: '12 城市预报', provider: 'Open-Meteo', url: CITIES_FORECAST_URL, used: '10 城与 12 城市格点温度/降水/风', license: 'CC BY 4.0', licenseUrl: 'https://open-meteo.com/en/license' },
+  { id: 'citiesAir', name: '12 城市空气', provider: 'Open-Meteo / CAMS', url: CITIES_AIR_URL, used: '10 城 US AQI', license: 'CC BY 4.0', licenseUrl: 'https://open-meteo.com/en/license' },
+  { id: 'grid', name: '4×4 降水格点', provider: 'Open-Meteo', url: GRID_URL, used: 'radar.cells 格点降水推算（非雷达实测）', license: 'CC BY 4.0', licenseUrl: 'https://open-meteo.com/en/license' },
+  { id: 'nmcAlarm', name: '预警信号', provider: '中央气象台 NMC', url: ALARM_URL, used: '全国计数、湖南预警、城市级别', license: '公开页面数据 · 非官方 API', licenseUrl: 'https://www.nmc.cn/' },
+  { id: 'nmcTyphoon', name: '台风路径', provider: '中央气象台 NMC', url: 'https://typhoon.nmc.cn/weatherservice/typhoon/jsons/list_default', used: '最新/活跃台风、历史路径、预报点', license: '公开页面数据 · 非官方 API', licenseUrl: 'https://typhoon.nmc.cn/' },
+  { id: 'rainviewer', name: '雷达帧与瓦片', provider: 'RainViewer', url: RAINVIEWER_URL, used: '真实雷达帧索引 + 单张可用性探测', license: '个人/教育免费 · 须署名', licenseUrl: 'https://www.rainviewer.com/api.html' },
+  { id: 'gibs', name: '向日葵-9 云图', provider: 'NASA EOSDIS GIBS', url: GIBS_URL, used: 'Band13 红外云图单瓦片探测', license: 'NASA 公开数据 · 署名', licenseUrl: 'https://earthdata.nasa.gov/gibs' }
+];
+const WMO = { 0: '晴', 1: '晴间多云', 2: '多云', 3: '阴', 45: '雾', 48: '雾凇', 51: '小毛毛雨', 53: '毛毛雨', 55: '大毛毛雨', 56: '冻毛毛雨', 57: '强冻毛毛雨', 61: '小雨', 63: '中雨', 65: '大雨', 66: '冻雨', 67: '强冻雨', 71: '小雪', 73: '中雪', 75: '大雪', 77: '米雪', 80: '小阵雨', 81: '阵雨', 82: '强阵雨', 85: '小阵雪', 86: '强阵雪', 95: '雷暴', 96: '雷暴伴冰雹', 99: '强雷暴伴冰雹' };
+const DIRS16 = ['北', '北东北', '东北', '东东北', '东', '东东南', '东南', '南东南', '南', '南西南', '西南', '西西南', '西', '西西北', '西北', '北西北'];
+const COMPASS_DEG = { N: 0, NNE: 22.5, NE: 45, ENE: 67.5, E: 90, ESE: 112.5, SE: 135, SSE: 157.5, S: 180, SSW: 202.5, SW: 225, WSW: 247.5, W: 270, WNW: 292.5, NW: 315, NNW: 337.5 };
+const HUNAN_RE = /湖南|长沙|株洲|湘潭|衡阳|邵阳|岳阳|常德|张家界|益阳|郴州|永州|怀化|娄底|湘西/;
+const WARN_LEVEL = { 红色: 'red', 橙色: 'orange', 黄色: 'yellow', 蓝色: 'blue' };
+const BJ_FORMAT = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', hourCycle: 'h23' });
+let liveParts = {}, liveEventsSeeded = false, dataStarted = false, dataInFlight = null;
+let lastManualAt = 0, lastSuccessAt = 0, lastFailureAt = 0, firstSettledResolve;
+const warningAlertIds = new Set();
+const firstSettledPromise = new Promise(resolve => { firstSettledResolve = resolve; });
+
+function freshMeta() {
+  return {
+    mode: 'demo', origin: 'demo', loading: true, updatedAt: null, lastAttemptAt: null, updatedLabel: '--:--:--', stale: false, staleReason: '',
+    refreshSec: 300, dataTimezone: 'Asia/Shanghai', aqiStandard: 'US EPA (Open-Meteo/CAMS)',
+    radarNote: 'radar.cells 由 Open-Meteo 多格点降水推算，非雷达实测', sources: [],
+    unavailable: { lightning: '暂无公开免密钥雷电定位源（未接入）' },
+    attribution: [
+      { text: 'Weather data by Open-Meteo.com', url: 'https://open-meteo.com/' },
+      { text: 'Weather data by RainViewer', url: 'https://www.rainviewer.com/' },
+      { text: 'NASA EOSDIS GIBS', url: 'https://earthdata.nasa.gov/gibs' },
+      { text: '中央气象台', url: 'https://www.nmc.cn/' }
+    ],
+    counts: { nationalWarnings: 0, hunanWarnings: 0, typhoonActive: 0, records: 0, fieldsFilled: 0, fieldsTotal: 0 }
+  };
+}
+function makeSourceStates() {
+  return SOURCE_DEFS.map(d => ({ id: d.id, name: d.name, provider: d.provider, url: d.url, ok: null, status: 'idle', latencyMs: null, bytes: 0, updatedAt: null, error: '' }));
+}
+state.meta.sources = makeSourceStates();
+function finite(v) { return typeof v === 'number' && Number.isFinite(v) ? v : null; }
+function rounded(v, d) { const n = finite(v); return n == null ? null : +n.toFixed(d == null ? 1 : d); }
+function ratio(ok, total) { return total ? clamp(ok / total, 0, 1) : 0; }
+function filledRatio(values) { const a = values.filter(v => v !== null && v !== undefined && v !== ''); return ratio(a.length, values.length); }
+function weatherText(code) { return WMO[code] || '未知'; }
+function beaufort(v) {
+  if (finite(v) == null) return null;
+  const cuts = [0.3, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7, 37.0, 41.5, 46.2, 51.0, 56.1, 61.3];
+  let n = 0; while (n < cuts.length && v >= cuts[n]) n++; return Math.min(17, n);
+}
+function directionText(deg) { return finite(deg) == null ? null : DIRS16[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16]; }
+function uvLevel(uv) { return finite(uv) == null ? null : uv >= 11 ? 5 : uv >= 8 ? 4 : uv >= 6 ? 3 : uv >= 3 ? 2 : 1; }
+function bjParts(ms) {
+  const out = {}; BJ_FORMAT.formatToParts(new Date(ms == null ? Date.now() : ms)).forEach(p => { if (p.type !== 'literal') out[p.type] = p.value; });
+  if (out.hour === '24') out.hour = '00'; return out;
+}
+function bjTime(ms, withSeconds) { const p = bjParts(ms); return p.hour + ':' + p.minute + (withSeconds === false ? '' : ':' + p.second); }
+function updateRealEnv(st, at) {
+  const ms = at == null ? Date.now() : at, p = bjParts(ms), e = st.env;
+  e.hour = +p.hour; e.minute = +p.minute; e.minuteOfDay = e.hour * 60 + e.minute;
+  e.dayIndex = Math.floor(Date.UTC(+p.year, +p.month - 1, +p.day) / 86400000);
+  e.timeLabel = p.hour + ':' + p.minute; e.dateLabel = p.month + '-' + p.day; e.weekday = p.weekday;
+  e.diurnal = diurnalAt(e.minuteOfDay);
+}
+function normalizeForecast(raw) {
+  const c = raw && raw.current, h = raw && raw.hourly, d = raw && raw.daily;
+  if (!c || !h || !Array.isArray(h.time)) throw new Error('forecast 响应缺少 current/hourly');
+  const hourKey = String(c.time).slice(0, 13);
+  let idx = h.time.findIndex(t => String(t).slice(0, 13) === hourKey);
+  if (idx < 0) idx = Math.max(0, h.time.findIndex(t => String(t) >= String(c.time).slice(0, 13)));
+  if (idx < 0) idx = Math.min(24, Math.max(0, h.time.length - 24));
+  const at = (arr, i) => Array.isArray(arr) ? finite(arr[i]) : null;
+  const hourly = h.time.slice(idx, idx + 24).map((time, j) => {
+    const i = idx + j, wind = at(h.wind_speed_10m, i), dir = at(h.wind_direction_10m, i), code = at(h.weather_code, i);
+    return { h: +String(time).slice(11, 13), hour: String(time).slice(11, 13) + ':00', temp: at(h.temperature_2m, i), rainProb: at(h.precipitation_probability, i), rain: at(h.precipitation, i), wind, windDir: dir, cond: weatherText(code), code, windLevel: beaufort(wind), windDirText: directionText(dir) };
+  });
+  const previous24 = Array.isArray(h.precipitation) ? h.precipitation.slice(Math.max(0, idx - 24), idx) : [];
+  const precip24 = previous24.length ? previous24.reduce((a, v) => a + (finite(v) || 0), 0) : null;
+  const tempNow = at(h.temperature_2m, idx), tempPrev = at(h.temperature_2m, idx - 24), pressureNow = at(h.surface_pressure, idx), pressurePrev = at(h.surface_pressure, idx - 3);
+  const uv = at(h.uv_index, idx), vis = at(h.visibility, idx), wind = finite(c.wind_speed_10m), dir = finite(c.wind_direction_10m), code = finite(c.weather_code);
+  const current = {
+    temp: finite(c.temperature_2m), feels: finite(c.apparent_temperature), humidity: finite(c.relative_humidity_2m), pressure: finite(c.surface_pressure),
+    wind, windDir: dir, gust: finite(c.wind_gusts_10m), rain: finite(c.precipitation), precip24: rounded(precip24, 1), visibility: vis == null ? null : rounded(vis / 1000, 1),
+    aqi: null, pm25: null, uv, cloud: finite(c.cloud_cover), dew: at(h.dew_point_2m, idx), pm10: null, o3: null, no2: null, so2: null, co: null,
+    weatherCode: code, weatherText: weatherText(code), windLevel: beaufort(wind), windDirText: directionText(dir), uvLevel: uvLevel(uv),
+    tempChange24h: tempNow == null || tempPrev == null ? null : rounded(tempNow - tempPrev, 1), pressureChange3h: pressureNow == null || pressurePrev == null ? null : rounded(pressureNow - pressurePrev, 1),
+    sunrise: null, sunset: null
+  };
+  const today = String(c.time).slice(0, 10), daily = [];
+  if (d && Array.isArray(d.time)) d.time.forEach((date, i) => {
+    if (date < today || daily.length >= 7) return;
+    const wcode = Array.isArray(d.weather_code) ? d.weather_code[i] : null;
+    daily.push({ day: WEEKDAYS[new Date(date + 'T00:00:00Z').getUTCDay()], date: date.slice(5), high: at(d.temperature_2m_max, i), low: at(d.temperature_2m_min, i), rainProb: at(d.precipitation_probability_max, i), wind: at(d.wind_speed_10m_max, i), cond: weatherText(wcode), aqi: null, precipSum: at(d.precipitation_sum, i), sunrise: d.sunrise && d.sunrise[i] ? String(d.sunrise[i]).slice(11, 16) : null, sunset: d.sunset && d.sunset[i] ? String(d.sunset[i]).slice(11, 16) : null, code: wcode });
+  });
+  if (daily.length) { current.sunrise = daily[0].sunrise; current.sunset = daily[0].sunset; }
+  return { current, hourly, daily };
+}
+function normalizeAir(raw) {
+  const c = raw && raw.current; if (!c) throw new Error('air 响应缺少 current');
+  return { aqi: finite(c.us_aqi), pm25: finite(c.pm2_5), pm10: finite(c.pm10), o3: finite(c.ozone), no2: finite(c.nitrogen_dioxide), so2: finite(c.sulphur_dioxide), co: finite(c.carbon_monoxide) };
+}
+function normalizeCitiesForecast(raw) {
+  const rows = Array.isArray(raw) ? raw : [raw];
+  return CITY_POINTS.map((p, i) => { const c = rows[i] && rows[i].current; return { name: p.name, lat: p.lat, lon: p.lon, temp: c ? finite(c.temperature_2m) : null, rain: c ? finite(c.precipitation) : null, wind: c ? finite(c.wind_speed_10m) : null, code: c ? finite(c.weather_code) : null }; });
+}
+function normalizeCitiesAir(raw) {
+  const rows = Array.isArray(raw) ? raw : [raw];
+  return CITY_POINTS.map((p, i) => ({ name: p.name, aqi: rows[i] && rows[i].current ? finite(rows[i].current.us_aqi) : null }));
+}
+function normalizeGrid(raw) {
+  const rows = Array.isArray(raw) ? raw : [raw], cells = [];
+  let maxP = 0;
+  GRID_POINTS.forEach((p, i) => {
+    const precip = rows[i] && rows[i].current ? finite(rows[i].current.precipitation) : null;
+    if (precip != null && precip > maxP) maxP = precip;
+    if (precip != null && precip >= 0.1) cells.push({ id: 'RC' + pad2(i + 1), x: +((p.lon - 108.8) / 5.4).toFixed(4), y: +((30.2 - p.lat) / 5.4).toFixed(4), r: +(0.05 + Math.min(0.09, precip / 40)).toFixed(4), intensity: +clamp(precip / 12, 0.08, 0.99).toFixed(3), vx: 0, vy: 0 });
+  });
+  return { cells, maxRain: rounded(maxP, 1), reflectivity: maxP > 0 ? rounded(10 * Math.log10(200 * Math.pow(maxP, 1.6)), 1) : 5, echoTop: null };
+}
+function warningEpoch(text) { const m = String(text || '').match(/(\d{4})\/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 8, +m[5]) : 0; }
+function normalizeAlarm(raw) {
+  const page = raw && raw.data && raw.data.page, list = page && Array.isArray(page.list) ? page.list : [], all = [];
+  list.forEach(item => {
+    const title = String(item.title || ''); if (!HUNAN_RE.test(title)) return;
+    const m = title.match(/^(.+?)气象台发布(.+?)(红色|橙色|黄色|蓝色)预警(?:信号)?$/); if (!m) return;
+    const level = WARN_LEVEL[m[3]], issued = String(item.issuetime || ''), dm = issued.match(/(\d{4})\/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})/);
+    all.push({ id: String(item.alertid || ''), type: m[2], level, area: m[1].replace(/^[^省]+省/, ''), title, issuedAt: dm ? dm[4] + ':' + dm[5] : '--:--', date: dm ? dm[1] + '-' + dm[2] + '-' + dm[3] : '', detail: title, source: 'NMC', _epoch: warningEpoch(issued) });
+  });
+  all.sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level] || b._epoch - a._epoch);
+  const warnings = all.slice(0, 4).map(w => { const c = Object.assign({}, w); delete c._epoch; return c; });
+  return { all, warnings, warningsTotal: all.length, nationalWarnings: page && finite(page.count) != null ? page.count : list.length };
+}
+function cityWarningLevel(name, alarm) {
+  let rank = 0; if (!alarm || !Array.isArray(alarm.all)) return 'none';
+  alarm.all.forEach(w => { if ((w.area + w.title).includes(name)) rank = Math.max(rank, LEVEL_RANK[w.level] || 0); });
+  return Object.keys(LEVEL_RANK).find(k => LEVEL_RANK[k] === rank) || 'none';
+}
+function parseJsonp(text) { const a = String(text).indexOf('{'), b = String(text).lastIndexOf('}'); if (a < 0 || b < a) throw new Error('NMC JSONP 无法解析'); return JSON.parse(String(text).slice(a, b + 1)); }
+function normalizeWindCircles(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(Array.isArray).map(row => ({ code: String(row[0] || ''), quad: [1, 2, 3, 4].map(i => finite(row[i])) })).filter(circle => circle.code);
+}
+function emptyTyphoon() {
+  return { active: false, name: '—', nameEn: null, code: '--', category: null, pressure: null, wind: null, lon: null, lat: null, moveDir: null, moveSpeed: null, status: null, agency: 'BABJ', updatedAtLabel: '--', source: 'NMC', track: [], forecast: [], windCircles: [] };
+}
+function normalizeTyphoon(listText, detailText, selectedId) {
+  if (!selectedId || !detailText) return emptyTyphoon();
+  const root = parseJsonp(detailText), ty = root.typhoon;
+  if (!Array.isArray(ty) || !ty.length) return emptyTyphoon();
+  const points = Array.isArray(ty[8]) ? ty[8] : []; if (!points.length) return emptyTyphoon();
+  const last = points[points.length - 1], lastTs = finite(last[2]) || 0, wind = finite(last[7]), level = last[3] || TY_LEVEL[tyLevel(wind || 0)];
+  const track = points.map(p => ({ lon: finite(p[4]), lat: finite(p[5]), t: Math.min(0, rounded(((finite(p[2]) || 0) - lastTs) / 3600000, 1)), wind: finite(p[7]), pressure: finite(p[6]), level: p[3] || null, time: p[1] || null, windCircles: normalizeWindCircles(p[10]) }));
+  const fobj = last[11] && typeof last[11] === 'object' ? last[11] : {}, agency = fobj.BABJ ? 'BABJ' : (Object.keys(fobj)[0] || 'BABJ');
+  const forecast = Array.isArray(fobj[agency]) ? fobj[agency].map(p => ({ lon: finite(p[2]), lat: finite(p[3]), h: finite(p[0]), wind: finite(p[5]), pressure: finite(p[4]), level: p[7] || null })) : [];
+  const ts = String(last[1] || ''), updatedAtLabel = ts.length >= 12 ? ts.slice(4, 6) + '-' + ts.slice(6, 8) + ' ' + ts.slice(8, 10) + ':' + ts.slice(10, 12) : '--';
+  const listRoot = parseJsonp(listText), list = Array.isArray(listRoot.typhoonList) ? listRoot.typhoonList : [], meta = list.find(x => String(x[0]) === String(selectedId)) || ty;
+  return { active: meta[7] !== 'stop', name: meta[2] || ty[2] || '—', nameEn: meta[1] || ty[1] || null, code: meta[3] || ty[3] || '--', category: TY_CAT[TY_LEVEL.indexOf(level)] || TY_CAT[tyLevel(wind || 0)], pressure: finite(last[6]), wind, lon: finite(last[4]), lat: finite(last[5]), moveDir: COMPASS_DEG[last[8]] == null ? null : COMPASS_DEG[last[8]], moveSpeed: finite(last[9]), status: meta[7] || ty[7] || null, agency, updatedAtLabel, source: 'NMC', track, forecast, windCircles: normalizeWindCircles(last[10]) };
+}
+function normalizeRainviewer(raw, tile) {
+  const radar = raw && raw.radar ? raw.radar : {}, past = Array.isArray(radar.past) ? radar.past.slice(-13).map(f => ({ time: f.time, path: f.path })) : [], nowcast = Array.isArray(radar.nowcast) ? radar.nowcast.map(f => ({ time: f.time, path: f.path })) : [];
+  const latest = past[past.length - 1], host = raw.host || '', path = latest ? latest.path : null, tileUrl = host && path ? host + path + '/256/5/26/13/2/1_1.png' : null;
+  return { frames: { past, nowcast, host, path, tileUrl }, tileUrl, tile };
+}
+function emptyRadarFrames() { return { past: [], nowcast: [], host: '', path: null, tileUrl: null }; }
+function satelliteState(gibs) {
+  const ok = !!(gibs && gibs.ok), latency = ok ? rounded(gibs.latencyMs / 1000, 2) : null;
+  return [
+    { name: '向日葵-9号', code: 'HIMAWARI-9', type: '静止轨道 · NASA GIBS', lon: 140.7, alt: 35786, status: ok ? '正常' : '降级', latency, products: ['Band13 红外云图'] },
+    { name: '风云四号B', code: 'FY-4B', type: '静止轨道 · CMA', lon: 105, alt: 35786, status: '未接入', latency: null, products: [] },
+    { name: '风云四号A', code: 'FY-4A', type: '静止轨道 · CMA', lon: 99.5, alt: 35786, status: '未接入', latency: null, products: [] },
+    { name: '风云三号G', code: 'FY-3G', type: '极轨轨道 · CMA', lon: 0, alt: 836, status: '未接入', latency: null, products: [] },
+    { name: '风云三号F', code: 'FY-3F', type: '极轨轨道 · CMA', lon: 0, alt: 836, status: '未接入', latency: null, products: [] }
+  ];
+}
+async function fetchOne(url, binary) {
+  let lastError, lastLatencyMs = 0;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const started = performance.now();
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(12000), cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status + ' · ' + url);
+      const declared = +(response.headers.get('content-length') || 0);
+      if (binary) { const buffer = await response.arrayBuffer(); return { buffer, bytes: declared || buffer.byteLength, latencyMs: Math.round(performance.now() - started) }; }
+      const text = await response.text(); return { text, bytes: declared || new TextEncoder().encode(text).length, latencyMs: Math.round(performance.now() - started) };
+    } catch (error) {
+      lastError = error; lastLatencyMs = Math.round(performance.now() - started);
+      if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 500));
+    }
+  }
+  if (lastError && typeof lastError === 'object') lastError.hfAttemptMs = lastLatencyMs;
+  throw lastError;
+}
+async function runSource(def) {
+  let bytes = 0, requests = 0, tile = null, lastLatencyMs = 0;
+  async function get(url, binary) { requests++; const r = await fetchOne(url, binary); bytes += r.bytes; lastLatencyMs = r.latencyMs; return r; }
+  let data;
+  if (def.id === 'forecast') data = normalizeForecast(JSON.parse((await get(def.url)).text));
+  else if (def.id === 'air') data = normalizeAir(JSON.parse((await get(def.url)).text));
+  else if (def.id === 'citiesForecast') data = normalizeCitiesForecast(JSON.parse((await get(def.url)).text));
+  else if (def.id === 'citiesAir') data = normalizeCitiesAir(JSON.parse((await get(def.url)).text));
+  else if (def.id === 'grid') data = normalizeGrid(JSON.parse((await get(def.url)).text));
+  else if (def.id === 'nmcAlarm') data = normalizeAlarm(JSON.parse((await get(def.url)).text));
+  else if (def.id === 'nmcTyphoon') {
+    const listText = (await get(def.url + '?t=' + Date.now())).text, root = parseJsonp(listText), list = Array.isArray(root.typhoonList) ? root.typhoonList : [];
+    const selected = list.find(x => x[7] !== 'stop') || list[0], id = selected && selected[0];
+    const detailText = id ? (await get('https://typhoon.nmc.cn/weatherservice/typhoon/jsons/view_' + id + '?t=' + Date.now())).text : '';
+    data = normalizeTyphoon(listText, detailText, id);
+  } else if (def.id === 'rainviewer') {
+    const raw = JSON.parse((await get(def.url)).text), normalized = normalizeRainviewer(raw, null);
+    if (normalized.tileUrl) { const r = await get(normalized.tileUrl, true); tile = { ok: true, bytes: r.bytes, latencyMs: r.latencyMs, url: normalized.tileUrl }; }
+    data = normalizeRainviewer(raw, tile);
+  } else if (def.id === 'gibs') {
+    const r = await get(def.url, true); data = { url: def.url, layer: 'Himawari_AHI_Band13_Clean_Infrared', title: '向日葵-9号 Band13 红外云图', source: 'NASA EOSDIS GIBS', ok: true, fetchedAt: Date.now(), bytes: r.bytes, latencyMs: r.latencyMs };
+  }
+  return { data, bytes, requests, latencyMs: lastLatencyMs };
+}
+async function runSourceTimed(def) {
+  const started = performance.now();
+  try { return await runSource(def); }
+  catch (error) { error.hfLatencyMs = typeof error.hfAttemptMs === 'number' ? error.hfAttemptMs : Math.round(performance.now() - started); throw error; }
+}
+function sourceEntry(id) { return state.meta.sources.find(s => s.id === id) || { ok: false, latencyMs: null, bytes: 0 }; }
+function addLiveLog(level, text, src) {
+  const t = bjTime(Date.now()); state.ops.logs.push({ t, level, text }); if (state.ops.logs.length > 40) state.ops.logs.shift();
+  if (src) { state.alerts.push({ t, level, src, text }); if (state.alerts.length > 40) state.alerts.shift(); }
+}
+function recordLiveEvents(parts, failures) {
+  if (parts.forecast) { const c = parts.forecast.current; addLiveLog('info', 'Open-Meteo 预报更新 · 长沙 ' + (c.temp == null ? '--' : c.temp) + '℃ ' + c.weatherText, '数据'); }
+  if (parts.nmcAlarm) addLiveLog('info', 'NMC 湖南预警 ' + parts.nmcAlarm.warningsTotal + ' 条（全国 ' + parts.nmcAlarm.nationalWarnings + '）', '数据');
+  if (parts.nmcTyphoon) { const ty = parts.nmcTyphoon; addLiveLog('info', 'NMC 台风 ' + (ty.active ? '活跃' : '最近已停编') + '：' + ty.name, '台风'); }
+  if (parts.rainviewer) addLiveLog('info', 'RainViewer 雷达帧 ' + parts.rainviewer.frames.past.length + '+' + parts.rainviewer.frames.nowcast.length, '雷达');
+  if (parts.gibs) addLiveLog('info', 'NASA GIBS 云图 ' + parts.gibs.bytes + 'B ' + parts.gibs.latencyMs + 'ms', '卫星');
+  failures.forEach(id => addLiveLog('warn', SOURCE_DEFS.find(d => d.id === id).name + ' 获取失败 · 保留上次真实值', '数据'));
+  if (parts.nmcAlarm) parts.nmcAlarm.warnings.forEach(w => {
+    if (warningAlertIds.has(w.id)) return; warningAlertIds.add(w.id);
+    state.alerts.push({ t: w.issuedAt, level: w.level === 'red' || w.level === 'orange' ? 'alert' : 'warn', src: '预警', text: w.title });
+  });
+  while (state.alerts.length > 40) state.alerts.shift();
+}
+function updatePipeline(totalMs) {
+  const s = state, m = s.meta, sources = m.sources, okCount = sources.filter(x => x.ok).length, bytes = sources.reduce((a, x) => a + (x.bytes || 0), 0);
+  const age = m.updatedAt ? Math.max(0, Date.now() - m.updatedAt) : 43200000, freshness = clamp(1 - age / 43200000, 0, 1);
+  const cityValues = s.cities.flatMap(c => [c.temp, c.rain, c.wind, c.aqi]), stationValues = s.stations.flatMap(c => [c.temp, c.rain, c.wind]);
+  const currentValues = Object.values(s.current), allValues = currentValues.concat(cityValues, stationValues);
+  const fieldsFilled = allValues.filter(v => v !== null && v !== undefined).length, fieldsTotal = allValues.length;
+  const records = s.hourly.length + s.daily.length + s.cities.length + s.stations.length + s.warningsTotal + s.typhoon.track.length + s.radar.cells.length + s.radar.frames.past.length + s.radar.frames.nowcast.length;
+  m.counts = { nationalWarnings: liveParts.nmcAlarm ? liveParts.nmcAlarm.nationalWarnings : 0, hunanWarnings: s.warningsTotal, typhoonActive: s.typhoon.active ? 1 : 0, records, fieldsFilled, fieldsTotal };
+  const definitions = [
+    ['实况观测', ['forecast'], filledRatio([s.current.temp, s.current.humidity, s.current.pressure, s.current.wind])],
+    ['逐时预报', ['forecast'], filledRatio(s.hourly.flatMap(h => [h.temp, h.rainProb, h.rain, h.wind]))],
+    ['7日预报', ['forecast'], filledRatio(s.daily.flatMap(d => [d.high, d.low, d.rainProb, d.wind]))],
+    ['空气质量', ['air', 'citiesAir'], filledRatio([s.current.aqi, s.current.pm25, s.current.pm10, s.current.o3])],
+    ['城市格点', ['citiesForecast', 'grid'], filledRatio(cityValues.concat(stationValues))],
+    ['预警信号', ['nmcAlarm'], sourceEntry('nmcAlarm').ok ? 1 : 0],
+    ['台风路径', ['nmcTyphoon'], sourceEntry('nmcTyphoon').ok ? 1 : 0],
+    ['卫星/雷达', ['gibs', 'rainviewer'], ratio(['gibs', 'rainviewer'].filter(id => sourceEntry(id).ok).length, 2)]
+  ];
+  s.model = { name: 'Open-Meteo 数据管线', version: 'best_match', status: 'running', acc: +ratio(definitions.reduce((a, d) => a + d[2], 0), definitions.length).toFixed(3), latencyMs: Math.round(totalMs), tasks: records,
+    layers: definitions.map(d => ({ name: d[0], load: +((d[1].some(id => sourceEntry(id).ok) ? freshness : 0).toFixed(3)), acc: +d[2].toFixed(3) })) };
+  const lineDefs = [['预报线', ['forecast']], ['空气质量线', ['air', 'citiesAir']], ['城市线', ['citiesForecast', 'grid']], ['监测线', ['nmcAlarm', 'nmcTyphoon', 'rainviewer', 'gibs']]];
+  const speed = +(records / Math.max(0.001, totalMs / 1000)).toFixed(2);
+  s.factory = { produced: fieldsFilled, target: fieldsTotal, yieldRate: +filledRatio(allValues).toFixed(3),
+    lines: lineDefs.map(l => { const good = l[1].filter(id => sourceEntry(id).ok).length, oee = ratio(good, l[1].length); return { name: l[0], status: oee === 1 ? 'running' : oee > 0 ? 'warn' : 'down', oee: +oee.toFixed(3), speed }; }),
+    jobs: ['Open-Meteo 预报', '空气质量', 'NMC 预警/台风', '雷达/云图'].map((name, i) => ({ id: 'J-' + pad2(i + 1), name, progress: lineDefs[i][1].filter(id => sourceEntry(id).ok).length / lineDefs[i][1].length })) };
+  const groups = [['Open-Meteo 预报', ['forecast']], ['空气质量', ['air']], ['城市格点', ['citiesForecast', 'citiesAir', 'grid']], ['NMC 预警', ['nmcAlarm']], ['NMC 台风', ['nmcTyphoon']], ['RainViewer', ['rainviewer']], ['NASA GIBS', ['gibs']]];
+  const channels = groups.map(g => { const entries = g[1].map(sourceEntry), good = entries.filter(e => e.ok).length, latencyMs = Math.round(entries.reduce((a, e) => a + (e.latencyMs || 0), 0) / entries.length); return { name: g[0], status: good === entries.length ? 'ok' : good ? 'warn' : 'down', rate: latencyMs, load: +clamp(latencyMs / 12000, 0, 1).toFixed(3), latencyMs, bytes: entries.reduce((a, e) => a + (e.bytes || 0), 0), ok: good === entries.length }; });
+  channels.push({ name: '本地缓存', status: m.origin === 'cache' ? 'warn' : 'ok', rate: m.origin === 'cache' ? 1 : 0, load: +freshness.toFixed(3), latencyMs: 0, bytes: 0, ok: true });
+  s.ops.ingestRate = bytes; s.ops.latencyMs = Math.round(totalMs); s.ops.packetLoss = +ratio(sources.length - okCount, sources.length).toFixed(3); s.ops.queueDepth = dataInFlight ? 1 : 0; s.ops.uptime = +(ratio(okCount, sources.length) * 100).toFixed(1); s.ops.channels = channels;
+}
+function applyLive(parts, origin, updatedAt, options) {
+  options = options || {}; const s = state;
+  liveParts = parts;
+  if (!liveEventsSeeded) { s.ops.logs = []; s.alerts = []; warningAlertIds.clear(); liveEventsSeeded = true; }
+  updateRealEnv(s, Date.now());
+  s.location = { city: '长沙', province: '湖南', station: '长沙 28.23°N, 112.93°E（格点）', lat: 28.23, lon: 112.93, tz: 'UTC+8' };
+  if (parts.forecast) { s.current = Object.assign({}, parts.forecast.current); s.hourly = parts.forecast.hourly; s.daily = parts.forecast.daily; }
+  if (parts.air) Object.assign(s.current, parts.air);
+  if (parts.nmcAlarm) { s.warnings = parts.nmcAlarm.warnings; s.warningsTotal = parts.nmcAlarm.warningsTotal; }
+  if (parts.citiesForecast) {
+    const airRows = parts.citiesAir || [];
+    s.cities = CITY_TABLE.map(layout => { const row = parts.citiesForecast.find(p => p.name === layout[0]) || {}, air = airRows.find(p => p.name === layout[0]); return { name: layout[0], temp: row.temp == null ? null : row.temp, rain: row.rain == null ? null : row.rain, wind: row.wind == null ? null : row.wind, aqi: air ? air.aqi : null, level: cityWarningLevel(layout[0], parts.nmcAlarm), x: layout[1], y: layout[2] }; });
+    s.stations = CITY_POINTS.map((p, i) => { const row = parts.citiesForecast[i] || {}, values = [row.temp, row.rain, row.wind], complete = values.filter(v => v != null).length; return { id: 'HN' + pad2(i + 1), name: p.name, type: '城市格点', status: complete === 3 ? 'online' : 'offline', signal: Math.round(complete / 3 * 100), battery: Math.round(clamp(1 - (updatedAt ? Date.now() - updatedAt : 43200000) / 43200000, 0, 1) * 100), temp: row.temp == null ? null : row.temp, rain: row.rain == null ? null : row.rain, wind: row.wind == null ? null : row.wind, x: +((p.lon - 108.5) / 6).toFixed(4), y: +((30.5 - p.lat) / 6).toFixed(4), lat: p.lat, lon: p.lon }; });
+  }
+  if (parts.nmcTyphoon) s.typhoon = parts.nmcTyphoon;
+  if (parts.grid) { s.radar.cells = parts.grid.cells; s.radar.reflectivity = parts.grid.reflectivity; s.radar.echoTop = null; s.radar.maxRain = parts.grid.maxRain; }
+  const frames = parts.rainviewer ? parts.rainviewer.frames : emptyRadarFrames(); s.radar.frames = frames; s.radar.tileUrl = parts.rainviewer ? parts.rainviewer.tileUrl : null; s.radar.source = 'Open-Meteo 格点降水推算';
+  s.lightning = []; s.satellites = satelliteState(parts.gibs);
+  s.satImagery = parts.gibs ? { url: parts.gibs.url, layer: parts.gibs.layer, title: parts.gibs.title, source: 'NASA EOSDIS GIBS', ok: parts.gibs.ok, fetchedAt: parts.gibs.fetchedAt } : { url: null, layer: 'Himawari_AHI_Band13_Clean_Infrared', source: 'NASA EOSDIS GIBS', ok: false, fetchedAt: null };
+  s.meta.mode = 'live'; s.meta.origin = origin; s.meta.loading = !!options.loading; s.meta.updatedAt = updatedAt; s.meta.updatedLabel = updatedAt == null ? '--:--:--' : bjTime(updatedAt);
+  const failed = options.failed || []; s.meta.stale = origin === 'cache' || failed.length > 0; s.meta.staleReason = failed.length ? '异常源：' + failed.join('、') : origin === 'cache' ? '本地缓存，等待网络更新' : '';
+  updatePipeline(options.totalMs == null ? 0 : options.totalMs);
+  if (options.events) recordLiveEvents(parts, failed);
+  updateBadge(); if (infoOpen) renderInfo();
+}
+function updateBadge() {
+  const el = document.getElementById('hf-badge'); if (!el || !state || !state.meta) return;
+  const m = state.meta, failed = m.sources.filter(s => s.ok === false).length;
+  el.className = 'hf-badge';
+  if (m.mode !== 'live') { el.textContent = m.loading ? '◌ 正在获取实时数据…' : '● 离线演示 · 模拟数据 DEMO'; el.classList.add(m.loading ? 'loading' : 'demo'); }
+  else if (m.origin === 'cache') { el.textContent = '● 真实数据（缓存 ' + bjTime(m.updatedAt, false) + '）' + (m.loading ? ' · 更新中' : failed ? ' · 部分源异常' : ''); el.classList.add('stale'); }
+  else { el.textContent = '● 真实数据 LIVE' + (failed ? ' · 部分源异常' : ''); el.classList.add('live'); if (failed) el.classList.add('stale'); }
+  el.title = '模式：' + m.mode + ' / ' + m.origin + '\n更新：' + m.updatedLabel + (m.staleReason ? '\n' + m.staleReason : '') + '\n来源：' + m.sources.map(s => s.name + (s.ok ? '✓' : s.ok === false ? '✗' : '…')).join('、');
+  const button = document.getElementById('hf-refresh'); if (button) { button.disabled = !!dataInFlight; button.classList.toggle('spinning', !!dataInFlight); }
+}
+async function refresh(force) {
+  if (dataInFlight) { if (force) toast('刷新进行中，请稍候'); return dataInFlight; }
+  const now = Date.now();
+  if (force && now - lastManualAt < 30000) { const reason = '刷新过于频繁（30 秒间隔）'; toast(reason); return { ok: false, status: 'throttled', reason }; }
+  if (!force && lastSuccessAt && now - lastSuccessAt < 300000) return { ok: true, status: 'throttled', reason: '自动刷新间隔 300 秒' };
+  if (!force && lastFailureAt && now - lastFailureAt < 60000) return { ok: false, status: 'backoff', reason: '失败后 60 秒退避' };
+  if (force) lastManualAt = now;
+  const started = performance.now();
+  state.meta.lastAttemptAt = Date.now();
+  dataInFlight = (async () => {
+    state.meta.loading = true; updateBadge();
+    const previousSources = state.meta.sources.slice(), wasLive = state.meta.mode === 'live', previousOrigin = state.meta.origin, previousUpdated = state.meta.updatedAt;
+    let settled;
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (offline) settled = SOURCE_DEFS.map(() => ({ status: 'rejected', reason: new Error('offline') }));
+    else settled = await Promise.allSettled(SOURCE_DEFS.map(runSourceTimed));
+    const nextParts = Object.assign({}, liveParts), succeeded = [], failed = [];
+    state.meta.sources = SOURCE_DEFS.map((def, i) => {
+      const result = settled[i], old = previousSources.find(s => s.id === def.id) || {};
+      if (result.status === 'fulfilled') { succeeded.push(def.id); nextParts[def.id] = result.value.data; return { id: def.id, name: def.name, provider: def.provider, url: def.url, ok: true, status: 'ok', latencyMs: result.value.latencyMs, bytes: result.value.bytes, updatedAt: Date.now(), error: '' }; }
+      failed.push(def.id); return { id: def.id, name: def.name, provider: def.provider, url: def.url, ok: false, status: offline ? 'offline' : 'error', latencyMs: result.reason && typeof result.reason.hfLatencyMs === 'number' ? result.reason.hfLatencyMs : null, bytes: old.bytes || 0, updatedAt: old.updatedAt || null, error: offline ? 'offline' : errMsg(result.reason) };
+    });
+    const totalMs = performance.now() - started, hasLive = !!nextParts.forecast, anySuccess = succeeded.length > 0;
+    const primaryApplied = succeeded.includes('forecast') && succeeded.includes('air');
+    if (hasLive) {
+      const origin = anySuccess ? 'network' : wasLive ? previousOrigin : 'demo', updatedAt = primaryApplied ? Date.now() : previousUpdated;
+      applyLive(nextParts, origin, updatedAt, { loading: false, failed, totalMs, events: true });
+      if (anySuccess) {
+        lastSuccessAt = Date.now(); lastFailureAt = 0;
+        if (state.meta.updatedAt != null) try { localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: state.meta.updatedAt, snapshot: nextParts })); } catch (err) { addLiveLog('warn', '本地缓存写入失败：' + errMsg(err), null); }
+      } else lastFailureAt = Date.now();
+    } else {
+      state.meta.mode = 'demo'; state.meta.origin = 'demo'; state.meta.loading = false; state.meta.updatedAt = null; state.meta.updatedLabel = '--:--:--'; state.meta.stale = true; state.meta.staleReason = '关键源 forecast 不可用：' + failed.join('、');
+      lastFailureAt = Date.now(); updateBadge();
+    }
+    state.meta.loading = false;
+    if (!HF.data.firstSettled) { HF.data.firstSettled = true; HF.dataReady = true; firstSettledResolve(HF.data.status()); }
+    updateBadge(); if (infoOpen) renderInfo();
+    const status = !anySuccess ? 'error' : failed.length ? 'partial' : 'ok';
+    return { ok: anySuccess && hasLive, status, reason: failed.length ? '异常源：' + failed.join('、') : '', updatedAt: state.meta.updatedAt, sources: state.meta.sources };
+  })();
+  try { return await dataInFlight; } finally { dataInFlight = null; if (state.meta.mode === 'live') state.ops.queueDepth = 0; updateBadge(); }
+}
+function startData() {
+  if (dataStarted) return dataInFlight || Promise.resolve(HF.data.status()); dataStarted = true;
+  try {
+    const raw = localStorage.getItem(CACHE_KEY); if (raw) {
+      const cached = JSON.parse(raw), age = Date.now() - cached.savedAt;
+      if (cached.snapshot && cached.snapshot.forecast && age >= 0 && age < 43200000) {
+        state.meta.sources = makeSourceStates().map(s => cached.snapshot[s.id] ? Object.assign(s, { ok: true, status: 'cached', updatedAt: cached.savedAt }) : s);
+        applyLive(cached.snapshot, 'cache', cached.savedAt, { loading: true, failed: [], totalMs: 0, events: false });
+        addLiveLog('info', '本地缓存 载入 · ' + bjTime(cached.savedAt), null);
+      }
+    }
+  } catch (err) { addLiveLog('warn', '本地缓存读取失败：' + errMsg(err), null); }
+  const p = refresh(false); return p;
+}
+const data = {
+  start: startData, refresh, CACHE_KEY, firstSettled: false, firstSettledPromise,
+  status() { return JSON.parse(JSON.stringify(state.meta)); },
+  get sources() { return state.meta.sources; }
+};
+HF.data = data; HF.dataReady = false;
+setInterval(() => { if (!document.hidden) refresh(false); }, 300000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && lastSuccessAt && Date.now() - lastSuccessAt > 300000) refresh(false); });
+window.addEventListener('online', () => { try { HF.data.refresh(); } catch (e) {} });
+
+try {
+  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  HF.reducedMotion = !!mq.matches;
+  const onChange = e => { HF.reducedMotion = !!e.matches; };
+  if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+} catch (err) { HF.reducedMotion = false; }
+
+/* ============================ toast ============================ */
+function toast(msg) {
+  const c = document.getElementById('hf-toast');
+  if (!c) return;
+  const text = msg == null ? '' : String(msg);
+  for (const el of Array.from(c.children)) {
+    if (el.__hfMsg === text) { clearTimeout(el.__hfT); el.__hfT = setTimeout(() => dismissToast(el), 2600); return; }
+  }
+  const el = document.createElement('div');
+  el.className = 'hf-toast-item'; el.textContent = text; el.__hfMsg = text;
+  c.appendChild(el);
+  while (c.children.length > 5) c.removeChild(c.firstChild);
+  el.__hfT = setTimeout(() => dismissToast(el), 2600);
+}
+function dismissToast(el) { clearTimeout(el.__hfT); el.classList.add('out'); setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 320); }
+
+/* ============================ shell ============================ */
+const hosts = {};
+let infoOpen = false, booted = false;
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+function isValidTheme(id) { return THEMES.some(t => t.id === id); }
+function buildHosts() {
+  const stage = document.getElementById('stage');
+  THEMES.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'hf-host'; d.id = 'host-' + t.id; d.hidden = true; d.setAttribute('data-theme', t.id);
+    stage.appendChild(d); hosts[t.id] = d;
+  });
+}
+function buildTopbar() {
+  const nav = document.getElementById('hf-themes');
+  THEMES.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'hf-tbtn'; b.id = 'hf-btn-' + t.id; b.dataset.theme = t.id;
+    b.innerHTML = '<i>' + t.key + '</i><span>' + esc(t.name) + '</span>';
+    b.title = t.key + ' · ' + t.name + ' · ' + t.en;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => { switchTheme(t.id); });
+    nav.appendChild(b);
+  });
+}
+function updateButtons() {
+  THEMES.forEach(t => {
+    const b = document.getElementById('hf-btn-' + t.id);
+    if (!b) return;
+    const on = t.id === HF.activeThemeId;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function loadPref() { try { const v = localStorage.getItem('hf.weather.theme'); return isValidTheme(v) ? v : null; } catch (err) { return null; } }
+function savePref(id) { try { localStorage.setItem('hf.weather.theme', id); } catch (err) { /* storage unavailable (ignored) */ } }
+function syncHash(id) {
+  try { if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); }
+  catch (err) { try { location.hash = id; } catch (err2) { /* ignored */ } }
+}
+function mountTheme(theme, host) {
+  const tpl = document.getElementById(theme.tpl);
+  if (!tpl) throw new Error('缺少 <template id="' + theme.tpl + '">：主题片段尚未装配');
+  const fn = window[theme.mount];
+  if (typeof fn !== 'function') throw new Error('挂载函数 window.' + theme.mount + ' 未定义：主题片段尚未装配');
+  const root = host.attachShadow({ mode: 'open' });
+  root.appendChild(tpl.content.cloneNode(true));
+  fn(root, host, api);
+}
+function showError(host, theme, err) {
+  const html = '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;box-sizing:border-box;text-align:center;'
+    + 'background:radial-gradient(ellipse at center,rgba(255,59,92,.14),#04060c 70%);color:#dfe9f5;font-family:\'Microsoft YaHei\',\'PingFang SC\',sans-serif;">'
+    + '<div style="font:700 22px/1.3 \'Microsoft YaHei\',sans-serif;color:#ff3b5c;text-shadow:0 0 14px rgba(255,59,92,.6);letter-spacing:.08em;">◈ 主题「' + esc(theme.name) + '」挂载失败</div>'
+    + '<div style="font:13px/1.6 Consolas,monospace;color:#ffb547;max-width:720px;word-break:break-all;">' + esc(errMsg(err)) + '</div>'
+    + '<div style="font:12px/1.6 \'Microsoft YaHei\',sans-serif;color:#8fb3c9;">其它主题不受影响：按数字键 1-9 / 0 或点击顶栏切换。</div></div>';
+  try { (host.shadowRoot || host.attachShadow({ mode: 'open' })).innerHTML = html; } catch (e) { host.innerHTML = html; }
+}
+function resolved(v) { const p = Promise.resolve(v); p.__sync = true; return p; }
+function switchTheme(id) {
+  const theme = THEMES.find(t => t.id === id);
+  if (!theme) { toast('未知主题：' + id); return resolved(false); }
+  const host = hosts[id], meta = mountedMeta[id];
+  if (!meta.mounted) {                     /* lazy mount: first activation only */
+    host.hidden = false;                   /* visible BEFORE mount so sizes are valid */
+    meta.mounted = true;
+    const t0 = nowSec();
+    try { mountTheme(theme, host); meta.ok = true; meta.error = null; }
+    catch (err) {
+      meta.ok = false; meta.error = errMsg(err);
+      const rt = rtByHost.get(host.id); if (rt) rt.destroy();
+      showError(host, theme, err);
+      console.error('[tianshu] theme "' + id + '" mount failed:', err);
+    }
+    meta.mountMs = Math.round((nowSec() - t0) * 1000);
+  }
+  THEMES.forEach(t => { if (t.id !== id && !hosts[t.id].hidden) hosts[t.id].hidden = true; });
+  host.hidden = false;
+  HF.activeThemeId = id;
+  const rt = rtByHost.get(host.id) || null;
+  HF.activeRuntime = rt;                   /* updated synchronously on switch; loops keep it fresh on visibility */
+  updateButtons(); savePref(id); syncHash(id); tickReadout();   /* refresh FPS/Q immediately so the previous theme's number never lingers */
+  if (!meta.ok) return resolved(false);
+  if (rt && rt.resizeCount === 0) return rt.whenResized(1500).then(() => true);
+  return resolved(true);
+}
+function pickInitialTheme() {
+  const h = String(location.hash || '').slice(1);
+  if (isValidTheme(h)) return h;
+  const p = loadPref();
+  if (p) return p;
+  return 'neural';
+}
+function isTypingTarget(e) {
+  const el = (e.composedPath && e.composedPath()[0]) || e.target;
+  const tag = el && el.tagName ? String(el.tagName).toUpperCase() : '';
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!(el && el.isContentEditable);
+}
+function toggleFullscreen() {
+  try {
+    const doc = document, root = doc.documentElement;
+    if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (req) { const r = req.call(root); if (r && r.catch) r.catch(() => {}); }
+    } else {
+      const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (exit) { const r = exit.call(doc); if (r && r.catch) r.catch(() => {}); }
+    }
+  } catch (err) { toast('全屏不可用：' + errMsg(err)); }
+}
+function updateFsLabel() {
+  const b = document.getElementById('hf-btn-fs');
+  if (b) b.textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '退出全屏' : '全屏';
+}
+function openInfo() { const el = document.getElementById('hf-info'); if (!el) return; renderInfo(); el.hidden = false; infoOpen = true; syncInfoScroll(); }
+function closeInfo() { const el = document.getElementById('hf-info'); if (el) el.hidden = true; infoOpen = false; }
+function toggleInfo() { if (infoOpen) closeInfo(); else openInfo(); }
+function renderInfo() {
+  const body = document.getElementById('hf-info-body');
+  if (!body) return;
+  const notes = window.THEME_DATA_NOTES || {};
+  const out = [];
+  out.push('<p class="hf-declare">本页面气象数据来自 Open-Meteo（CC BY 4.0）、中央气象台公开页面、RainViewer、NASA EOSDIS GIBS 等公开接口，实时拉取后本地渲染；非官方发布渠道，不得用于预警发布、防灾决策或航海/航空等安全关键用途。雷电定位无公开免密源，未接入；AQI 为 US EPA 标准；降水回波为格点降水推算。</p>');
+  out.push('<section class="hf-sec"><h3>逐源状态 · LIVE SOURCE STATUS</h3>'
+    + '<p>当前模式：<code>' + esc(state.meta.mode + ' / ' + state.meta.origin) + '</code>；更新：<code>' + esc(state.meta.updatedLabel) + '</code>；自动刷新 300 秒，逐源超时 12 秒。</p><p>延迟与字节数来自本轮真实请求。</p>'
+    + '<table class="hf-source-table"><colgroup><col style="width:15%"><col style="width:30%"><col style="width:9%"><col style="width:12%"><col style="width:11%"><col style="width:23%"></colgroup><thead><tr><th>来源 / Provider</th><th>使用的数据</th><th>状态</th><th>延迟</th><th>更新</th><th>许可 / 链接</th></tr></thead><tbody>'
+    + SOURCE_DEFS.map(def => { const src = state.meta.sources.find(x => x.id === def.id) || {}; return '<tr><td>' + esc(def.name) + '<br>' + esc(def.provider) + '</td><td><span class="hf-wrap">' + esc(def.used) + '</span></td><td>' + (src.ok === true ? '✓ ' + esc(src.status) : src.ok === false ? '✗ 异常<br>' + esc(src.error || '') : '… 等待') + '</td><td>' + (src.latencyMs == null ? '--' : esc(src.latencyMs + ' ms') + '<br>' + esc((src.bytes || 0) + ' B')) + '</td><td>' + esc(src.updatedAt ? bjTime(src.updatedAt) : '--:--:--') + '</td><td><a href="' + esc(def.licenseUrl) + '" target="_blank" rel="noopener"><span class="hf-wrap">' + esc(def.license) + '</span></a></td></tr>'; }).join('')
+    + '</tbody></table></section>');
+  out.push('<section class="hf-sec"><h3>署名 · ATTRIBUTION</h3><p>'
+    + state.meta.attribution.map(item => '<a href="' + esc(item.url) + '" target="_blank" rel="noopener">' + esc(item.text) + '</a>').join(' · ')
+    + '</p></section>');
+  out.push('<section class="hf-sec"><h3>口径与局限 · LIMITS</h3>'
+    + '<p>AQI 使用 <b>US EPA（Open-Meteo / CAMS）</b>，不是中国 HJ 633。<code>radar.cells</code> 由 Open-Meteo 4×4 格点降水推算，不是雷达实测；RainViewer 提供真实雷达帧索引与瓦片。NASA GIBS 瓦片为向日葵-9 Band13 红外云图。中央气象台预警/台风来自公开页面端点，并非官方开放 API，可能调整。雷电定位暂无公开免密钥实时源，保持 <code>[]</code> 并标记未接入。12 站为城市格点，不是气象站实测；信号=字段完整度，电池=数据新鲜度。</p>'
+    + '<p>离线或关键源全部失败时，页面明确降级为「离线演示 · 模拟数据 DEMO」；已有真实数据后单源失败会保留上次真实值并标记 stale，不会冒充新观测。缓存仅使用 12 小时内的归一化快照。</p></section>');
+  out.push('<section class="hf-sec"><h3>统一数据接缝 · HF.data / HF.sim</h3>'
+    + '<p><code>HF.data</code> 负责拉取、归一化、缓存和逐源状态；所有主题仍读取 <code>HF.sim.state</code>。live 下 <code>HF.sim.step(dt)</code> 只推进秒数与真实北京时钟，不再模拟演化；demo 下沿用原模拟器。主题隐藏或页面不可见时不新增请求。</p></section>');
+  out.push('<section class="hf-sec"><h3>逐主题数据说明 · THEME NOTES</h3>');
+  THEMES.forEach(t => {
+    const m = mountedMeta[t.id], n = notes[t.id];
+    m.notes = !!n;
+    const status = m.mounted ? (m.ok ? '<span class="hf-status ok">已挂载</span>' : '<span class="hf-status err">挂载失败</span>') : '<span class="hf-status idle">未挂载</span>';
+    out.push('<div class="hf-note"><h4><i class="hf-kbd">' + t.key + '</i>' + esc(t.name) + ' <em>' + esc(t.en) + '</em>' + status + '</h4>');
+    if (n) {
+      out.push('<dl>' + (n.title ? '<dt>title</dt><dd>' + esc(n.title) + '</dd>' : '')
+        + (Array.isArray(n.vars) ? '<dt>vars</dt><dd>' + n.vars.map(v => '<span class="hf-tag">' + esc(v) + '</span>').join('') + '</dd>' : '')
+        + (n.advance ? '<dt>advance</dt><dd>' + esc(n.advance) + '</dd>' : '')
+        + (n.replace ? '<dt>replace</dt><dd>' + esc(n.replace) + '</dd>' : '')
+        + (n.keys ? '<dt>keys</dt><dd>' + esc(n.keys) + '</dd>' : '') + '</dl>');
+    } else {
+      out.push('<p class="hf-missing">该主题未提供 THEME_DATA_NOTES[\'' + t.id + '\']（占位：请由主题片段补充 title / vars / advance / replace / keys）。</p>');
+    }
+    if (m.error) out.push('<p class="hf-missing">挂载错误：' + esc(m.error) + '</p>');
+    out.push('</div>');
+  });
+  out.push('</section>');
+  out.push('<section class="hf-sec"><h3>快捷键 · SHORTCUTS</h3><div class="hf-keys">'
+    + '<span><i class="hf-kbd">1</i>…<i class="hf-kbd">9</i><i class="hf-kbd">0</i></span><span>切换主题（纸面工程 → 调度台 OPS）</span>'
+    + '<span><i class="hf-kbd">←</i><i class="hf-kbd">→</i></span><span>上一个 / 下一个主题</span>'
+    + '<span><i class="hf-kbd">F</i></span><span>全屏 / 退出全屏</span>'
+    + '<span><i class="hf-kbd">I</i></span><span>打开 / 关闭本面板</span>'
+    + '<span><i class="hf-kbd">Esc</i></span><span>关闭本面板</span></div></section>');
+  body.innerHTML = out.join('');
+  syncInfoScroll();
+}
+function syncInfoScroll() {
+  const body = document.getElementById('hf-info-body'), rail = document.getElementById('hf-info-scroll');
+  if (!body || !rail) return;
+  const range = body.scrollHeight - body.clientHeight;
+  rail.hidden = range <= 1;
+  if (range <= 1) return;
+  const track = rail.clientHeight, thumb = Math.max(24, Math.round(track * body.clientHeight / body.scrollHeight));
+  const travel = Math.max(0, track - thumb), top = Math.round(travel * body.scrollTop / range);
+  rail.firstElementChild.style.height = thumb + 'px';
+  rail.firstElementChild.style.transform = 'translateY(' + top + 'px)';
+}
+function bindShell() {
+  document.getElementById('hf-btn-info').addEventListener('click', toggleInfo);
+  document.getElementById('hf-refresh').addEventListener('click', async () => {
+    const result = await HF.data.refresh(true);
+    if (result.status === 'throttled') return;
+    if (result.ok) toast('实时数据已更新 · ' + state.meta.updatedLabel);
+    else toast('刷新失败：' + (result.reason || '所有数据源不可用'));
+  });
+  document.getElementById('hf-info-close').addEventListener('click', closeInfo);
+  document.getElementById('hf-info-body').addEventListener('scroll', syncInfoScroll, { passive: true });
+  window.addEventListener('resize', syncInfoScroll);
+  document.getElementById('hf-btn-fs').addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', updateFsLabel);
+  document.addEventListener('webkitfullscreenchange', updateFsLabel);
+  window.addEventListener('hashchange', () => {
+    const id = String(location.hash || '').slice(1);
+    if (isValidTheme(id) && id !== HF.activeThemeId) switchTheme(id);
+  });
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isTypingTarget(e)) return;
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      e.preventDefault();
+      const n = THEMES.length, cur = THEMES.findIndex(t => t.id === HF.activeThemeId);
+      switchTheme(THEMES[(cur < 0 ? 0 : cur + (k === 'ArrowRight' ? 1 : n - 1)) % n].id);
+      return;
+    }
+    if (k.length === 1 && k >= '0' && k <= '9') {
+      const t = THEMES.find(t => t.key === k);
+      if (t) { e.preventDefault(); switchTheme(t.id); }
+      return;
+    }
+    const lk = k.length === 1 ? k.toLowerCase() : k;
+    if (lk === 'f') { e.preventDefault(); toggleFullscreen(); return; }
+    if (lk === 'i') { e.preventDefault(); toggleInfo(); return; }
+    if (k === 'Escape') closeInfo();
+  });
+  tickClock(); setInterval(tickClock, 1000);
+  tickReadout(); setInterval(tickReadout, 500);
+}
+function tickClock() {
+  const el = document.getElementById('hf-clock');
+  if (el) el.textContent = bjTime(Date.now());
+}
+function tickReadout() {
+  const f = document.getElementById('hf-fps'), qEl = document.getElementById('hf-q');
+  const rt = HF.activeRuntime;
+  const st = rt && rt.getStats ? rt.getStats() : null;
+  if (f) {
+    f.textContent = st && st.fps > 0 ? String(Math.round(st.fps)) : '--';
+    f.className = !st || !(st.fps > 0) ? '' : st.fps >= 50 ? '' : st.fps >= 30 ? 'warn' : 'bad';
+  }
+  if (qEl) qEl.textContent = st ? String(st.level) : '-';
+}
+function boot() {
+  if (booted) return;
+  booted = true;
+  buildHosts();
+  buildTopbar();
+  bindShell();
+  /* ready = true only AFTER the initial theme is mounted and its first onResize ran (sync when possible) */
+  const p = switchTheme(pickInitialTheme());
+  const readyAndStart = () => { HF.ready = true; HF.data.start(); };
+  if (p.__sync) readyAndStart(); else p.then(readyAndStart, readyAndStart);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+else boot();
+})();
+</script>
+</body>
+</html>

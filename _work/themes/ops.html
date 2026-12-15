@@ -1,0 +1,449 @@
+<!-- ==================== ops : 调度台 OPS ==================== -->
+<template id="tpl-ops">
+<style>
+:host{
+  display:block;
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  background:#050807;
+  color:#d8eadf;
+  font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+.ops-wrap{position:absolute;inset:0;background:radial-gradient(ellipse at 42% 45%,#0d1c17 0,#050807 70%)}
+.ops-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ops-scan{
+  position:absolute;
+  inset:58px 0 0;
+  pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(99,255,172,.025) 4px 5px);
+}
+.ops-head{
+  position:absolute;
+  top:68px;
+  left:22px;
+  right:22px;
+  height:66px;
+  display:flex;
+  align-items:center;
+  gap:20px;
+  padding:0 16px;
+  border:1px solid rgba(102,255,170,.24);
+  border-left:3px solid #63ffa9;
+  background:rgba(6,17,13,.92);
+  z-index:3;
+}
+.ops-title{min-width:340px}
+.ops-title h1{margin:0;font-size:22px;letter-spacing:.13em;color:#e4fff0;text-shadow:0 0 16px rgba(90,255,163,.35)}
+.ops-title small{display:block;margin-top:6px;font:9px ui-monospace,Consolas,monospace;letter-spacing:.25em;color:#5baf83}
+.ops-head-kpis{display:flex;gap:24px;margin-left:auto;font:10px ui-monospace,Consolas,monospace;color:#568c70}
+.ops-head-kpis b{display:block;margin-top:4px;font-size:16px;color:#7cffb4;font-weight:500}
+.ops-clock{text-align:right;font:11px ui-monospace,Consolas,monospace;color:#6a9c7f;white-space:nowrap}
+.ops-clock b{display:block;font-size:18px;color:#d8ffe7;letter-spacing:.1em;margin-bottom:4px}
+.ops-right{
+  position:absolute;
+  top:148px;
+  right:22px;
+  bottom:54px;
+  width:29%;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+}
+.ops-box{
+  min-height:0;
+  padding:11px 12px;
+  border:1px solid rgba(92,220,143,.2);
+  background:linear-gradient(150deg,rgba(7,20,14,.95),rgba(5,13,10,.9));
+  position:relative;
+  overflow:hidden;
+}
+.ops-box:before{content:'';position:absolute;left:0;top:0;width:34px;height:2px;background:#63ffa9;box-shadow:0 0 9px #63ffa9}
+.ops-box h2{margin:0 0 9px;font-size:11px;font-weight:500;letter-spacing:.14em;color:#8ed9aa;display:flex;justify-content:space-between;gap:8px}
+.ops-box h2 span{font:9px ui-monospace,Consolas,monospace;color:#426b52;letter-spacing:.08em}
+.ops-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.ops-kpi{padding:7px 8px;background:rgba(80,255,145,.035);border-bottom:1px solid rgba(80,255,145,.12);min-width:0}
+.ops-kpi label{display:block;font-size:9px;color:#628e73;white-space:nowrap}
+.ops-kpi b{display:block;margin-top:4px;font:17px ui-monospace,Consolas,monospace;color:#a0ffc2;font-weight:500;white-space:nowrap}
+.ops-kpi small{font:8px ui-monospace,Consolas,monospace;color:#4f775f;margin-left:3px}
+.ops-kpi.wide{grid-column:span 2}
+.ops-sats{display:flex;flex-direction:column;gap:3px}
+.ops-sat{display:grid;grid-template-columns:57px 1fr 45px 44px;gap:6px;align-items:center;font:9px ui-monospace,Consolas,monospace;padding:3px 0;border-bottom:1px solid rgba(100,220,145,.07)}
+.ops-sat b{color:#9fd5b1;font-weight:500}.ops-sat span{color:#527c62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ops-sat em{font-style:normal;text-align:right;color:#70d996}.ops-sat output{text-align:right;color:#71917c}
+.ops-sat.degraded em,.ops-sat.降级 em{color:#ffc364}.ops-sat.维护 em{color:#ff7d84}
+.ops-logbox{flex:1;display:flex;flex-direction:column;min-height:140px}
+.ops-filters{display:flex;gap:4px;margin-bottom:7px}
+.ops-filters button{flex:1;height:25px;border:1px solid #284b35;background:#091810;color:#68987a;font:10px 'Microsoft YaHei',sans-serif;cursor:pointer}
+.ops-filters button.on{color:#07140c;background:#71f5a5;border-color:#9affc1}
+.ops-selected{font:9px ui-monospace,Consolas,monospace;color:#d0ae5e;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ops-logs{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#285a39 transparent;border-top:1px solid rgba(90,220,140,.1)}
+.ops-log{display:grid;grid-template-columns:61px 35px 1fr;gap:5px;padding:4px 0;border-bottom:1px solid rgba(80,160,105,.07);font:9px/1.35 ui-monospace,Consolas,monospace}
+.ops-log time{color:#476d54}.ops-log em{font-style:normal;color:#69be88}.ops-log p{margin:0;color:#8eae99;word-break:break-all}
+.ops-log.warn p,.ops-log.warn em{color:#ffc46b}.ops-log.alert p,.ops-log.alert em{color:#ff7883}
+.ops-empty{padding:20px 0;text-align:center;color:#4e755b;font-size:10px}
+.ops-log-foot{margin-top:8px;padding:8px 0 2px;border-top:1px solid rgba(90,220,140,.14);display:grid;gap:4px;font:9px/1.4 ui-monospace,Consolas,monospace;color:#557d62}
+.ops-log-foot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ops-log-foot b{color:#79c99a;font-weight:500}
+.ops-source-detail{margin-top:8px;padding-top:5px;border-top:1px solid rgba(90,220,140,.14)}
+.ops-source-detail h3{margin:0 0 4px;font:9px ui-monospace,Consolas,monospace;color:#75a887;display:flex;justify-content:space-between}.ops-source-detail h3 span{color:#416a4e;font-size:8px}
+.ops-channel{display:grid;grid-template-columns:minmax(0,1fr) 36px 58px 72px 36px;gap:5px;align-items:center;font:8px/1.8 ui-monospace,Consolas,monospace;border-bottom:1px solid rgba(80,160,105,.055)}
+.ops-channel>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#87ad92}.ops-channel em{font-style:normal;text-align:right;color:#70d996}.ops-channel em.warn{color:#ffc364}.ops-channel em.down{color:#ff7d84}.ops-channel output{text-align:right;color:#75947f}.ops-channel b{text-align:right;color:#8fd9a8;font-weight:500}
+.ops-weather{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}
+.ops-weather div{padding:5px 2px;background:rgba(90,255,150,.035)}
+.ops-weather label{display:block;font-size:8px;color:#5f8a6d}.ops-weather b{display:block;margin-top:4px;font:14px ui-monospace,Consolas,monospace;color:#a5f8bf;font-weight:500}
+.ops-tip{
+  position:absolute;
+  z-index:6;
+  display:none;
+  width:228px;
+  padding:9px 11px;
+  pointer-events:none;
+  border:1px solid rgba(112,255,168,.5);
+  background:rgba(4,15,10,.96);
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  font:10px/1.65 ui-monospace,Consolas,monospace;
+  color:#a4d9b5;
+}
+.ops-tip b{display:block;color:#78ffa9;font-size:12px;letter-spacing:.08em}
+.ops-ticker{
+  position:absolute;
+  left:22px;
+  right:22px;
+  bottom:14px;
+  height:30px;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  border-left:3px solid #ffb64d;
+  background:rgba(8,20,13,.94);
+}
+.ops-ticker> b{flex:0 0 auto;padding:0 13px;font-size:10px;color:#ffc56a;letter-spacing:.1em}
+.ops-ticker-track{white-space:nowrap;font:10px ui-monospace,Consolas,monospace;color:#81ac8e;will-change:transform}
+.ops-ticker-track span{margin-right:46px}.ops-ticker-track .warn{color:#ffc46b}.ops-ticker-track .alert{color:#ff7883}
+@media(max-width:1450px){
+  .ops-head-kpis{gap:12px}.ops-title{min-width:270px}.ops-title h1{font-size:18px}
+  .ops-right{width:30%}.ops-box{padding:8px}.ops-kpi b{font-size:14px}.ops-log{grid-template-columns:54px 30px 1fr;font-size:8px}
+}
+@media(max-height:800px){
+  .ops-right{gap:5px}.ops-box{padding:7px 9px}.ops-box h2{margin-bottom:5px}
+  .ops-kpi{padding:4px 6px}.ops-sat{padding:2px 0}.ops-log{padding:3px 0}.ops-weather div{padding:3px 1px}
+}
+</style>
+<div class="ops-wrap">
+<canvas class="ops-canvas" aria-label="城市格点拓扑、数据源瀑布与波形"></canvas>
+<div class="ops-scan"></div>
+<header class="ops-head">
+  <div class="ops-title"><h1>调度台 OPS · 气象数据链路网管</h1><small>NETWORK OPERATIONS / DISPATCH CONSOLE</small></div>
+  <div class="ops-head-kpis"><span>本轮数据量<b data-head-rate>----</b></span><span>总延迟<b data-head-latency>--</b></span><span>在线格点<b data-head-nodes>--</b></span></div>
+  <div class="ops-clock"><b data-env>--:--</b><span data-date>--</span></div>
+</header>
+<aside class="ops-right">
+  <section class="ops-box"><h2>数据源健康 · KPI <span>SOURCE HEALTH</span></h2><div class="ops-kpis">
+    <div class="ops-kpi"><label>本轮数据量</label><b data-kpi="ingestRate">--</b></div>
+    <div class="ops-kpi"><label>总延迟 ms</label><b data-kpi="latencyMs">--</b></div>
+    <div class="ops-kpi"><label>失败率</label><b data-kpi="packetLoss">--</b></div>
+    <div class="ops-kpi"><label>进行中</label><b data-kpi="queueDepth">--</b></div>
+    <div class="ops-kpi wide"><label>本轮成功率 %</label><b data-kpi="uptime">--</b></div>
+  </div></section>
+  <section class="ops-box"><h2>卫星数据源 · 5 路 <span>SATELLITE SOURCES</span></h2><div class="ops-sats" data-satellites></div></section>
+  <section class="ops-box ops-logbox"><h2>数据获取日志 <span>LOG / T 切换</span></h2>
+    <div class="ops-filters"><button data-filter="0" class="on">全部日志</button><button data-filter="1">warn+</button><button data-filter="2">选中站点</button></div>
+    <div class="ops-selected" data-selected>当前：全部站点 · 点击左侧节点筛选</div><div class="ops-logs" data-logs></div><div class="ops-source-detail"><h3>数据源明细 <span>STATUS · MS · B · LOAD</span></h3><div data-channel-detail></div></div><div class="ops-log-foot"><span data-log-count>仅记录真实获取事件</span><span data-next-refresh>下一轮刷新 · 等待数据</span></div>
+  </section>
+  <section class="ops-box"><h2>当前天气 MINI <span data-station>长沙 · 城市格点</span></h2><div class="ops-weather">
+    <div><label>温度</label><b data-weather="temp">--</b></div><div><label>降雨</label><b data-weather="rain">--</b></div>
+    <div><label>AQI</label><b data-weather="aqi">--</b></div><div><label>能见度</label><b data-weather="visibility">--</b></div>
+  </div></section>
+</aside>
+<div class="ops-tip" data-tip></div>
+<div class="ops-ticker"><b>ALERTS / 告警滚动</b><div class="ops-ticker-track" data-ticker></div></div>
+</div>
+</template>
+<script>
+(function(){
+'use strict';
+window.THEME_DATA_NOTES=window.THEME_DATA_NOTES||{};
+window.THEME_DATA_NOTES['ops']={
+  title:'调度台 OPS · OPS DISPATCH',
+  vars:['current / stations（Open-Meteo 实况与湖南城市格点）','ops.channels（Open-Meteo 预报/空气质量/城市格点、NMC 预警/台风、RainViewer、NASA GIBS、本地缓存）','ops.logs / alerts（真实获取结果与预警事件）','satellites（NASA GIBS；FY 系列未接入）','meta（实时/离线演示与逐源状态）'],
+  advance:'HF.sim.step(dt)（由 API.createRuntime 每帧调用；live 仅推进时钟）',
+  replace:'替换 HF.data 中的 fetch/normalize 即可，渲染不用改；ingestRate=本轮字节数，packetLoss=失败率，signal=完整度，battery=新鲜度。',
+  keys:'悬停站点查看详情，点击站点筛选；悬停波形查看采样；日志按钮或 T 切换全部/warn+/选中站点。'
+};
+const GREEN='#64ffa6',AMBER='#ffc15c',RED='#ff6878',CYAN='#5bd9e8';
+const DASH=[5,9],NODASH=[],N=240;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const has=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
+const num=(v,fallback=0)=>has(v)?Number(v):fallback;
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.mountOps=function mountOps(root,host,api){
+  const $=s=>root.querySelector(s),canvas=$('.ops-canvas'),ctx=canvas.getContext('2d'),tip=$('[data-tip]');
+  const fmt=(v,d=0)=>has(v)?api.util.fmt(Number(v),d):'--',unit=(v,d,u)=>has(v)?api.util.fmt(Number(v),d)+u:'--';
+  const filterButtons=Array.from(root.querySelectorAll('[data-filter]'));
+  const kpis={};root.querySelectorAll('[data-kpi]').forEach(el=>{kpis[el.dataset.kpi]=el;});
+  const weather={};root.querySelectorAll('[data-weather]').forEach(el=>{weather[el.dataset.weather]=el;});
+  const wfCanvas=canvas.cloneNode(false),wfCtx=wfCanvas.getContext('2d');
+  wfCanvas.width=160;wfCanvas.height=48;
+  const wfImage=wfCtx.createImageData(160,48),pixels=wfImage.data;
+  const latency=new Float32Array(N),ingest=new Float32Array(N);
+  latency.fill(0);ingest.fill(0);
+  for(let i=0;i<pixels.length;i+=4){pixels[i]=2;pixels[i+1]=10;pixels[i+2]=7;pixels[i+3]=255;}
+  let W=1,H=1,D=1,anim=0,sampleAcc=0,wfAcc=0,filterMode=0,selectedId='',hover=null,mouseX=0,mouseY=0,useGlow=true,useShadows=true;
+  let lastLogs='',lastAlerts='',lastSat='',lastChannels='',waterfallLive=false,tickerShift=0,tickerClock=0;
+  let L={x:22,y:150,w:400,h:500},C={x:440,y:150,w:600,h:500},wave={x:450,y:450,w:580,h:150};
+  function layout(){
+    L={x:22,y:150,w:W*.265,h:H-218};
+    C={x:W*.30,y:150,w:W*.375,h:H-218};
+    wave={x:C.x+18,y:C.y+C.h*.51,w:C.w-36,h:C.h*.20};
+  }
+  function statusColor(s){return s==='online'?GREEN:s==='degraded'?AMBER:RED;}
+  function panel(r,title,sub){
+    ctx.fillStyle='rgba(5,17,11,.82)';ctx.fillRect(r.x,r.y,r.w,r.h);
+    ctx.strokeStyle='rgba(93,225,143,.22)';ctx.lineWidth=1;ctx.shadowColor='rgba(80,255,145,.18)';ctx.shadowBlur=useShadows?7:0;ctx.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(99,255,166,.7)';ctx.fillRect(r.x,r.y,42,2);
+    ctx.fillStyle='#85cba0';ctx.font='11px Microsoft YaHei';ctx.fillText(title,r.x+13,r.y+21);
+    ctx.fillStyle='#3e6d50';ctx.font='8px Consolas';ctx.textAlign='right';ctx.fillText(sub,r.x+r.w-12,r.y+20);ctx.textAlign='left';
+    ctx.strokeStyle='rgba(80,180,115,.1)';ctx.beginPath();ctx.moveTo(r.x+12,r.y+31);ctx.lineTo(r.x+r.w-12,r.y+31);ctx.stroke();
+  }
+  function stationPos(s){
+    return {x:L.x+28+s.x*(L.w-56),y:L.y+48+s.y*(L.h-82)};
+  }
+  function labelRectFree(r,placed,points){
+    if(r.x<L.x+8||r.y<L.y+38||r.x+r.w>L.x+L.w-8||r.y+r.h>L.y+L.h-28)return false;
+    for(const p of placed)if(r.x<p.x+p.w+3&&r.x+r.w+3>p.x&&r.y<p.y+p.h+3&&r.y+r.h+3>p.y)return false;
+    for(const p of points)if(r.x<p.x+10&&r.x+r.w>p.x-10&&r.y<p.y+10&&r.y+r.h>p.y-10)return false;
+    return true;
+  }
+  function findStationLabel(st,p,placed,points,withId){
+    ctx.font='9px Microsoft YaHei';const nameW=ctx.measureText(st.name).width;
+    ctx.font='8px Consolas';const idW=withId?ctx.measureText(st.id).width:0;
+    const w=Math.ceil(Math.max(nameW,idW))+5,h=withId?27:15,candidates=[];
+    for(const dx of [12,26,42])for(const dy of [-19,-38,14,2,-52,28]){
+      candidates.push({x:p.x+dx,y:p.y+dy},{x:p.x-dx-w,y:p.y+dy});
+    }
+    candidates.push({x:p.x-w/2,y:p.y-38},{x:p.x-w/2,y:p.y+15},{x:p.x-w/2,y:p.y-54},{x:p.x-w/2,y:p.y+31});
+    for(const c of candidates){const r={x:Math.round(c.x),y:Math.round(c.y),w,h};if(labelRectFree(r,placed,points))return r;}
+    return null;
+  }
+  function placeStationLabels(stations,core){
+    const points=stations.map(stationPos),placed=[{x:core.x-28,y:core.y-23,w:56,h:60}],labels=[];
+    for(let i=0;i<stations.length;i++){
+      const st=stations[i],p=points[i];let r=findStationLabel(st,p,placed,points,true),withId=true;
+      if(!r){r=findStationLabel(st,p,placed,points,false);withId=false;}
+      if(!r)continue;
+      const label={x:r.x,y:r.y,w:r.w,h:r.h,name:st.name,id:withId?st.id:'',node:p};placed.push(r);labels.push(label);
+    }
+    return labels;
+  }
+  function drawTopology(s,q){
+    panel(L,'城市格点拓扑 / 12 GRIDS','TOPOLOGY · CLICK TO FILTER');
+    ctx.strokeStyle='rgba(77,155,101,.09)';ctx.lineWidth=1;
+    for(let i=1;i<8;i++){const x=L.x+i*L.w/8;ctx.beginPath();ctx.moveTo(x,L.y+34);ctx.lineTo(x,L.y+L.h-12);ctx.stroke();}
+    for(let i=1;i<10;i++){const y=L.y+34+i*(L.h-46)/10;ctx.beginPath();ctx.moveTo(L.x+12,y);ctx.lineTo(L.x+L.w-12,y);ctx.stroke();}
+    const stations=s.stations||[],core={x:L.x+L.w*.48,y:L.y+L.h*.52};
+    ctx.setLineDash(DASH);ctx.lineDashOffset=-anim*22;
+    for(let i=0;i<stations.length;i++){
+      const st=stations[i],p=stationPos(st);ctx.strokeStyle=st.status==='offline'?'rgba(255,90,105,.18)':'rgba(90,225,140,.19)';
+      ctx.beginPath();ctx.moveTo(core.x,core.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+    }
+    ctx.setLineDash(NODASH);
+    for(let i=0;i<stations.length;i++){
+      const st=stations[i],p=stationPos(st),phase=(anim*.22+i*.137)%1;
+      if(q.particleScale<.7&&i%2)continue;
+      const px=core.x+(p.x-core.x)*phase,py=core.y+(p.y-core.y)*phase;
+      ctx.fillStyle=st.status==='offline'?RED:CYAN;ctx.globalAlpha=.45+.5*phase;ctx.fillRect(px-2,py-2,4,4);
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#0b2a19';ctx.strokeStyle=GREEN;ctx.lineWidth=2;ctx.beginPath();ctx.arc(core.x,core.y,17,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#9effbc';ctx.font='bold 9px Consolas';ctx.textAlign='center';ctx.fillText('CORE',core.x,core.y+3);
+    ctx.font='8px Microsoft YaHei';ctx.fillText('省级汇聚',core.x,core.y+31);ctx.textAlign='left';
+    const labels=placeStationLabels(stations,core);
+    ctx.lineWidth=1;
+    for(const label of labels){
+      const cx=clamp(label.node.x,label.x,label.x+label.w),cy=clamp(label.node.y,label.y,label.y+label.h);
+      ctx.strokeStyle='rgba(100,210,145,.24)';ctx.beginPath();ctx.moveTo(label.node.x,label.node.y);ctx.lineTo(cx,cy);ctx.stroke();
+    }
+    for(const st of stations){
+      const p=stationPos(st),color=statusColor(st.status),sel=st.id===selectedId,hot=hover&&hover.kind==='station'&&hover.st.id===st.id;
+      if(sel||hot){ctx.strokeStyle=sel?'#e4ff8a':CYAN;ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,14+Math.sin(anim*4)*2,0,Math.PI*2);ctx.stroke();}
+      ctx.fillStyle='#07130d';ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle=color;ctx.globalAlpha=.35+.5*clamp(num(st.signal),0,100)/100;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    }
+    for(const label of labels){
+      const sel=label.name===((stations.find(v=>v.id===selectedId)||{}).name);
+      ctx.fillStyle=sel?'#e9ffb5':'#82af90';ctx.font='9px Microsoft YaHei';ctx.fillText(label.name,label.x+2,label.y+11);
+      if(label.id){ctx.fillStyle='#567d60';ctx.font='8px Consolas';ctx.fillText(label.id,label.x+2,label.y+22);}
+    }
+    const onlineCount=stations.filter(v=>v.status==='online').length;
+    ctx.fillStyle='#527f61';ctx.font='8px Microsoft YaHei';ctx.fillText('在线 '+onlineCount+'/'+stations.length+' · 完整度=字段 · 新鲜度=时间',L.x+14,L.y+L.h-33);
+    ctx.fillStyle='#416c4e';ctx.font='8px Consolas';ctx.fillText('CITY GRID LINKS · REAL FETCH STATUS',L.x+14,L.y+L.h-13);
+  }
+  function updateWaterfall(s){
+    const width=160,rowBytes=width*4,step=3,channels=s.ops&&Array.isArray(s.ops.channels)?s.ops.channels:[],live=!!(s.meta&&s.meta.mode==='live');
+    if(live&&!waterfallLive){for(let i=0;i<pixels.length;i+=4){pixels[i]=2;pixels[i+1]=10;pixels[i+2]=7;pixels[i+3]=255;}waterfallLive=true;}
+    if(!live)waterfallLive=false;
+    for(let row=0;row<8;row++){
+      const start=row*rowBytes;pixels.copyWithin(start,start+step*4,start+rowBytes);
+      const ch=channels[row],raw=clamp(num(ch&&ch.load),0,1),load=ch?(ch.status==='down'?Math.max(.20,raw*.3):Math.max(.30,Math.pow(raw,.35))):0;
+      for(let py=0;py<6;py++)for(let dx=0;dx<step;dx++){
+        const o=(row*6+py)*rowBytes+(width-1-dx)*4;
+        pixels[o]=Math.round(12+load*45);pixels[o+1]=Math.round(18+load*205);pixels[o+2]=Math.round(28+load*125);pixels[o+3]=255;
+        if(load>.82){pixels[o]=180;pixels[o+1]=245;pixels[o+2]=160;}
+      }
+    }
+    wfCtx.putImageData(wfImage,0,0);
+  }
+  function drawCenter(s,q){
+    panel(C,'数据源历史 / 延迟 · 新鲜度','8 SOURCES · TIME →');
+    const wx=C.x+104,wy=C.y+42,ww=C.w-120,wh=C.h*.34;
+    ctx.fillStyle='#020905';ctx.fillRect(C.x+16,wy,C.w-32,wh);
+    ctx.imageSmoothingEnabled=false;ctx.drawImage(wfCanvas,wx,wy,ww-58,wh);ctx.imageSmoothingEnabled=true;
+    const sourceChannels=s.ops&&Array.isArray(s.ops.channels)?s.ops.channels:[],sourceNames=['预报','空气质量','城市格点','NMC 预警','NMC 台风','RainViewer','NASA GIBS','本地缓存'];
+    ctx.lineWidth=1;
+    for(let i=0;i<=8;i++){
+      const y=wy+i*wh/8;ctx.strokeStyle=i===0||i===8?'rgba(92,255,150,.22)':'rgba(92,255,150,.10)';ctx.beginPath();ctx.moveTo(C.x+16,y);ctx.lineTo(C.x+C.w-16,y);ctx.stroke();
+    }
+    for(let i=0;i<8;i++){
+      const ch=sourceChannels[i],label=String(ch&&ch.name||sourceNames[i]).replace(/^Open-Meteo\s*/,'');
+      ctx.fillStyle=!ch?'#52745d':ch.status==='down'?'#c36b70':ch.status==='warn'?'#c5a45f':'#79ad8a';ctx.font='8px Microsoft YaHei';ctx.fillText(label,C.x+20,wy+(i+.5)*wh/8+3);
+      const raw=clamp(num(ch&&ch.load),0,1),currentX=wx+ww-52,rowY=wy+i*wh/8;
+      ctx.fillStyle=!ch?'#284635':ch.status==='down'?'#c36b70':ch.status==='warn'?'#c5a45f':'#54c984';ctx.globalAlpha=ch?.28+.72*Math.sqrt(raw):0;ctx.fillRect(currentX,rowY+2,48,wh/8-4);ctx.globalAlpha=1;
+      ctx.fillStyle='#c4e8ce';ctx.font='8px Consolas';ctx.textAlign='center';ctx.fillText(ch?Math.round(raw*100)+'%':'--',currentX+24,rowY+wh/16+3);ctx.textAlign='left';
+    }
+    ctx.fillStyle='#4f8e64';ctx.font='8px Consolas';ctx.fillText('色阶 load·增亮',C.x+20,wy+wh+13);ctx.fillText('TIME · 过去',wx,wy+wh+13);ctx.textAlign='right';ctx.fillText('最新 →',wx+ww,wy+wh+13);ctx.textAlign='left';
+    panel({x:C.x,y:wave.y-64,w:C.w,h:wave.h+78},'滚动波形 / 总延迟 + 本轮数据量','LATENCY / BYTES');
+    ctx.strokeStyle='rgba(90,180,120,.12)';ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){const y=wave.y+i*wave.h/4;ctx.beginPath();ctx.moveTo(wave.x,y);ctx.lineTo(wave.x+wave.w,y);ctx.stroke();}
+    const o=s.ops||{};
+    ctx.fillStyle='#6a9e7b';ctx.font='9px Consolas';ctx.fillText('总延迟 '+unit(o.latencyMs,0,' ms'),wave.x,wave.y-13);
+    ctx.textAlign='right';ctx.fillText('本轮数据量 '+unit(o.ingestRate,0,' B'),wave.x+wave.w,wave.y-13);ctx.textAlign='left';
+    drawWave(latency,wave,Math.max(70,...latency),CYAN,false);drawWave(ingest,wave,Math.max(1700,...ingest),GREEN,true);
+    const by=wave.y+wave.h+34,bh=C.y+C.h-by-15,bw=(C.w-32)/8;
+    ctx.fillStyle='#78b88e';ctx.font='9px Microsoft YaHei';ctx.fillText('数据源健康 · 8 路（延迟/新鲜度）',C.x+16,by-10);
+    const channels=Array.isArray(o.channels)?o.channels:[];
+    for(let i=0;i<8;i++){
+      const ch=channels[i]||{name:'--',load:0,status:'down',rate:0},load=clamp(num(ch.load),0,1),x=C.x+16+i*bw,h=bh*load;
+      ctx.fillStyle='rgba(80,170,110,.08)';ctx.fillRect(x,by,bw-5,bh);
+      ctx.fillStyle=ch.status==='down'?RED:ch.status==='warn'?AMBER:GREEN;ctx.globalAlpha=.35+.5*load;ctx.fillRect(x,by+bh-h,bw-5,h);ctx.globalAlpha=1;
+      ctx.fillStyle='#5b8d69';ctx.font='8px Microsoft YaHei';const label=String(ch.name||'--').replace(/^Open-Meteo\s*/,'');
+      ctx.save();ctx.beginPath();ctx.rect(x,by+bh+2,bw-6,14);ctx.clip();ctx.fillText(label,x,by+bh+11);ctx.restore();
+      ctx.fillStyle='#78c793';ctx.font='8px Consolas';ctx.fillText(Math.round(load*100)+'%',x,by+bh-h-4);
+    }
+  }
+  function drawWave(values,r,max,color,fill){
+    ctx.beginPath();
+    for(let i=0;i<N;i++){
+      const x=r.x+i*r.w/(N-1),y=r.y+r.h-clamp(values[i]/max,0,1)*r.h;
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    if(fill){ctx.lineTo(r.x+r.w,r.y+r.h);ctx.lineTo(r.x,r.y+r.h);ctx.closePath();ctx.fillStyle='rgba(80,255,145,.055)';ctx.fill();ctx.beginPath();
+      for(let i=0;i<N;i++){const x=r.x+i*r.w/(N-1),y=r.y+r.h-clamp(values[i]/max,0,1)*r.h;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}}
+    ctx.strokeStyle=color;ctx.lineWidth=1.25;ctx.shadowColor=color;ctx.shadowBlur=useGlow?3:0;ctx.stroke();ctx.shadowBlur=0;
+  }
+  function filteredLogs(s){
+    const logs=(s.ops&&Array.isArray(s.ops.logs))?s.ops.logs:[];
+    if(filterMode===0)return logs.slice(-14);
+    if(filterMode===1)return logs.filter(v=>v.level==='warn'||v.level==='alert').slice(-14);
+    const st=(s.stations||[]).find(v=>v.id===selectedId);
+    if(!st)return [];
+    return logs.filter(v=>String(v.text||'').indexOf(st.id)>=0||String(v.text||'').indexOf(st.name)>=0).slice(-14);
+  }
+  function updateHUD(s,q){
+    const o=s.ops||{},c=s.current||{},env=s.env||{},meta=s.meta||{},sources=Array.isArray(meta.sources)?meta.sources:[],stations=Array.isArray(s.stations)?s.stations:[];
+    const sourceUptime=meta.mode==='live'&&sources.length?sources.filter(v=>v.ok===true).length/sources.length*100:o.uptime;
+    kpis.ingestRate.textContent=unit(o.ingestRate,0,' B');
+    kpis.latencyMs.textContent=unit(o.latencyMs,0,' ms');
+    kpis.packetLoss.textContent=has(o.packetLoss)?fmt(num(o.packetLoss)*100,2)+' %':'--';
+    kpis.queueDepth.textContent=unit(o.queueDepth,0,' 次');
+    kpis.uptime.textContent=unit(sourceUptime,1,' %');
+    $('[data-head-rate]').textContent=unit(o.ingestRate,0,' B');
+    $('[data-head-latency]').textContent=unit(o.latencyMs,0,' ms');
+    $('[data-head-nodes]').textContent=stations.filter(v=>v.status==='online').length+' / '+stations.length;
+    $('[data-env]').textContent=env.timeLabel||'--:--';$('[data-date]').textContent=(env.dateLabel||'--')+' · '+(env.weekday||'--')+' · '+((s.meta&&s.meta.mode==='live')?'实时':'离线演示');
+    weather.temp.textContent=unit(c.temp,1,'℃');weather.rain.textContent=unit(c.rain,1,'mm');
+    weather.aqi.textContent=fmt(c.aqi,0);weather.visibility.textContent=unit(c.visibility,1,'km');
+    const sats=Array.isArray(s.satellites)?s.satellites:[],satSig=sats.map(v=>v.code+v.status+v.latency).join('|');
+    if(satSig!==lastSat){
+      lastSat=satSig;$('[data-satellites]').innerHTML=sats.map(v=>{const products=Array.isArray(v.products)?v.products:[];return '<div class="ops-sat '+esc(v.status)+'"><b>'+esc(v.code)+'</b><span>'+esc(v.type)+(products.length?' · '+esc(products.join('/')):'')+'</span><em>'+esc(v.status)+'</em><output data-sat-code="'+esc(v.code)+'">'+unit(v.latency,2,'s')+'</output></div>';}).join('')||'<div class="ops-empty">暂无卫星数据源</div>';
+    }
+    root.querySelectorAll('[data-sat-code]').forEach(el=>{const sat=sats.find(v=>v.code===el.dataset.satCode);if(sat)el.textContent=unit(sat.latency,2,'s');});
+    const selected=stations.find(v=>v.id===selectedId),weatherStation=selected||stations[0]||{name:'长沙',type:'城市格点'};
+    $('[data-station]').textContent=weatherStation.name+' · '+(weatherStation.type||'城市格点');
+    $('[data-selected]').textContent=selected?'当前选中：'+selected.id+' · '+selected.name+' · '+selected.status:'当前：全部城市格点 · 点击左侧节点筛选';
+    const logs=filteredLogs(s),last=(s.ops&&Array.isArray(s.ops.logs)&&s.ops.logs.length)?s.ops.logs[s.ops.logs.length-1]:null;
+    const logSig=filterMode+'|'+selectedId+'|'+(last?last.t+last.text:'')+'|'+logs.length;
+    if(logSig!==lastLogs){
+      lastLogs=logSig;const box=$('[data-logs]');
+      box.innerHTML=logs.length?logs.map(v=>'<div class="ops-log '+esc(v.level||'info')+'"><time>'+esc(v.t)+'</time><em>'+esc(String(v.level||'info').toUpperCase())+'</em><p>'+esc(v.text)+'</p></div>').join(''):'<div class="ops-empty">当前筛选暂无匹配日志</div>';
+      box.scrollTop=box.scrollHeight;
+    }
+    const allLogs=(s.ops&&Array.isArray(s.ops.logs))?s.ops.logs:[];
+    $('[data-log-count]').textContent='真实获取日志 '+allLogs.length+' 条 · 当前显示 '+logs.length+' 条 · 源 '+sources.filter(v=>v.ok===true).length+'/'+sources.length;
+    const nextAt=has(meta.updatedAt)?num(meta.updatedAt)+num(meta.refreshSec,300)*1000:null,remain=nextAt==null?null:Math.ceil((nextAt-Date.now())/1000);
+    let refreshText='下一轮刷新 · 等待首轮数据';
+    if(meta.loading)refreshText='正在刷新真实数据…';
+    else if(nextAt!=null){const time=new Date(nextAt).toLocaleTimeString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'});refreshText='下一轮刷新 '+time+(remain!=null&&remain>=0?' · '+remain+' s':' · 待调度');}
+    $('[data-next-refresh]').textContent=refreshText;
+    const channelList=Array.isArray(o.channels)?o.channels:[],channelSig=channelList.map(v=>v.name+v.status+v.latencyMs+v.bytes+v.load).join('|');
+    if(channelSig!==lastChannels){
+      lastChannels=channelSig;
+      $('[data-channel-detail]').innerHTML=channelList.length?channelList.map(v=>'<div class="ops-channel"><span title="'+esc(v.name)+' · 延迟 '+unit(v.latencyMs,0,' ms')+' · '+unit(v.bytes,0,' B')+' · load '+fmt(num(v.load)*100,1)+'%">'+esc(String(v.name||'--').replace(/^Open-Meteo\s*/,''))+'</span><em class="'+esc(v.status||'down')+'">'+esc(v.status||'--')+'</em><output>'+unit(v.latencyMs,0,'ms')+'</output><output>'+unit(v.bytes,0,'B')+'</output><b>'+(has(v.load)?fmt(num(v.load)*100,0)+'%':'--')+'</b></div>').join(''):'<div class="ops-empty">等待数据源</div>';
+    }
+    const alerts=Array.isArray(s.alerts)?s.alerts:[],alertLast=alerts.length?alerts[alerts.length-1]:null,alertSig=alertLast?alertLast.t+alertLast.text:'';
+    if(alertSig!==lastAlerts){lastAlerts=alertSig;$('[data-ticker]').innerHTML=alerts.slice(-14).map(v=>'<span class="'+esc(v.level)+'">'+esc(v.t)+' ◆ '+esc(v.src)+' / '+esc(v.text)+'</span>').join('');}
+    tickerShift=(Math.max(0,tickerClock-4)*20)%520;$('[data-ticker]').style.transform='translateX('+(18-tickerShift)+'px)';
+    if(hover&&hover.kind==='station'){
+      const st=hover.st;tip.innerHTML='<b>'+esc(st.id)+' · '+esc(st.name)+'</b>'+esc(st.type||'城市格点')+' / '+esc(st.status)+'<br>完整度 '+fmt(st.signal,1)+'% · 新鲜度 '+fmt(st.battery,1)+'%<br>温度 '+fmt(st.temp,1)+'℃ · 降雨 '+fmt(st.rain,1)+' mm';
+    }
+  }
+  function hitStation(s,x,y){
+    const stations=s.stations||[];
+    for(let i=stations.length-1;i>=0;i--){const p=stationPos(stations[i]);if(Math.hypot(x-p.x,y-p.y)<17)return stations[i];}
+    return null;
+  }
+  function setFilter(mode){
+    filterMode=(mode+3)%3;lastLogs='';
+    filterButtons.forEach(b=>b.classList.toggle('on',Number(b.dataset.filter)===filterMode));
+  }
+  canvas.addEventListener('pointermove',e=>{
+    const r=canvas.getBoundingClientRect();mouseX=e.clientX-r.left;mouseY=e.clientY-r.top;
+    const st=hitStation(api.sim.state,mouseX,mouseY);
+    if(st){hover={kind:'station',st};canvas.style.cursor='pointer';}
+    else if(mouseX>=wave.x&&mouseX<=wave.x+wave.w&&mouseY>=wave.y&&mouseY<=wave.y+wave.h){hover={kind:'wave'};canvas.style.cursor='crosshair';}
+    else{hover=null;canvas.style.cursor='default';tip.style.display='none';return;}
+    tip.style.display='block';tip.style.left=clamp(mouseX+16,8,W-242)+'px';tip.style.top=clamp(mouseY+16,64,H-128)+'px';
+    if(hover.kind==='wave'){
+      const idx=clamp(Math.round((mouseX-wave.x)/wave.w*(N-1)),0,N-1);
+      tip.innerHTML='<b>STREAM SAMPLE #'+idx+'</b>总延迟 '+fmt(latency[idx],0)+' ms<br>本轮数据量 '+fmt(ingest[idx],0)+' B';
+    }
+  });
+  canvas.addEventListener('pointerleave',()=>{hover=null;tip.style.display='none';});
+  canvas.addEventListener('pointerdown',e=>{
+    const r=canvas.getBoundingClientRect(),st=hitStation(api.sim.state,e.clientX-r.left,e.clientY-r.top);
+    if(st){selectedId=st.id;setFilter(2);}else{selectedId='';if(filterMode===2)setFilter(0);}
+  });
+  filterButtons.forEach(b=>b.addEventListener('click',()=>setFilter(Number(b.dataset.filter)||0)));
+  if(api.sim.state.meta&&api.sim.state.meta.mode==='live')updateWaterfall(api.sim.state);else for(let i=0;i<48;i++){anim=-(47-i)*.12;updateWaterfall(api.sim.state);}anim=0;
+  api.createRuntime(host,{
+    id:'ops',baseDpr:1,levels:api.DEFAULT_LEVELS,
+    onResize(w,h,dpr,q){
+      W=w;H=h;D=dpr;canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));canvas.style.width=w+'px';canvas.style.height=h+'px';layout();
+    },
+    onFrame(dt,t,state,q){
+      anim+=dt*q.motion;tickerClock+=dt*q.motion;sampleAcc+=dt;wfAcc+=dt;useGlow=q.glow;useShadows=q.shadows;
+      if(sampleAcc>=.08){sampleAcc%=.08;const ops=state.ops||{};latency.copyWithin(0,1);ingest.copyWithin(0,1);latency[N-1]=num(ops.latencyMs);ingest[N-1]=num(ops.ingestRate);}
+      if(wfAcc>=.12){wfAcc%=.12;updateWaterfall(state);}
+      ctx.setTransform(D,0,0,D,0,0);ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.fillStyle='#040906';ctx.fillRect(0,0,W,H);
+      drawTopology(state,q);drawCenter(state,q);updateHUD(state,q);
+    },
+    onKey(e){if(e.key==='t'||e.key==='T')setFilter(filterMode+1);},
+    onDowngrade(level,q){ctx.shadowBlur=0;}
+  });
+};
+})();
+</script>

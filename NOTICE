@@ -1,0 +1,96 @@
+天枢气象 · TIANSHU METEOROLOGICAL MESH
+Third-Party Data Attribution & License Notices
+================================================
+
+本文件列出本项目运行时请求的第三方数据源，以及各自的许可与署名要求。
+
+项目代码以 MIT 许可发布（见 LICENSE）。数据本身不随代码许可，各自受提供方
+条款约束。页面底部常显署名条，并在「数据来源与边界」面板中列出逐源状态与
+许可链接。各接口的端点、参数与响应样例见 docs/DATA-SOURCES.md。
+
+本项目是非官方发布渠道，不得用于气象预警发布、防灾减灾决策、航海、航空、
+航天等安全关键用途。
+
+
+1. Open-Meteo（天气预报与空气质量 API）
+-----------------------------------------
+
+数据端点：
+  https://api.open-meteo.com/v1/forecast
+  https://air-quality-api.open-meteo.com/v1/air-quality
+
+许可：CC BY 4.0
+  https://open-meteo.com/en/license
+
+署名要求：页面显示 "Weather data by Open-Meteo.com" 并链接到
+  https://open-meteo.com/
+
+说明：Open-Meteo 的数据由多个国家气象服务机构与组织的开放数据汇编而成，
+包括 DWD（德国气象局）、ECMWF（欧洲中期天气预报中心）、NOAA（美国国家
+海洋和大气管理局）、CMC（加拿大气象局）、Météo-France（法国气象局）、
+JMA（日本气象厅）、CMA（中国气象局）、CAMS（哥白尼大气监测服务）等。
+各模式的原始许可以 Open-Meteo 许可页为准。
+
+引用：Zippenfenig (2023). Open-Meteo. Zenodo.
+  doi:10.5281/zenodo.7970649
+
+
+2. RainViewer（Weather Maps API 与雷达瓦片）
+---------------------------------------------
+
+数据端点：
+  https://api.rainviewer.com/public/weather-maps.json
+  https://tilecache.rainviewer.com/v2/radar/<path>/256/{z}/{x}/{y}/...png
+
+许可：对个人、教育与小型社区项目免费
+  https://www.rainviewer.com/api.html
+
+署名要求：页面显示 "Weather data by RainViewer" 并链接到
+  https://www.rainviewer.com/
+
+说明：免费使用不附带 SLA；提供方要求积极缓存、不要滥用接口。
+
+
+3. NASA EOSDIS GIBS（卫星云图瓦片）
+------------------------------------
+
+数据端点：
+  https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Himawari_AHI_Band13_Clean_Infrared/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png
+
+许可：NASA 公开数据（公有领域）
+
+署名要求：页面显示 "NASA EOSDIS GIBS" 并链接到
+  https://earthdata.nasa.gov/gibs
+
+
+4. 中央气象台（nmc.cn 公开页面数据）
+-------------------------------------
+
+数据端点：
+  https://www.nmc.cn/rest/findAlarm                      （预警信号列表）
+  https://typhoon.nmc.cn/weatherservice/typhoon/jsons/list_default  （台风列表）
+  https://typhoon.nmc.cn/weatherservice/typhoon/jsons/view_<id>    （台风详情）
+
+性质：中央气象台公开网站页面所使用的内部接口，不是官方开放 API。
+
+署名要求：页面显示「数据来源：中央气象台」并链接到 https://www.nmc.cn/
+
+使用约束：只读、低频（每 5 分钟一次）；不作再分发；不用于预警发布、
+防灾决策或任何安全关键用途；接口可能随时变更。
+
+
+5. 风格灵感致谢
+---------------
+
+HALOFLUX（作者 Ryder191，https://github.com/Ryder191/haloflux ，
+PolyForm Noncommercial License 1.0.0）
+
+本项目仅借鉴其「单文件 + 多主题 + 原生 WebGL + 诚实数据边界」的风格与
+思路，没有使用 HALOFLUX 的源码、样式或素材。
+
+
+6. 未接入的数据源
+-----------------
+
+和风天气、彩云天气、OpenWeatherMap 等需要 API Key 的服务未接入。
+雷电定位没有公开免密源，未接入，页面不伪造闪电数据。

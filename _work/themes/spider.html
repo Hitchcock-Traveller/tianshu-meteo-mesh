@@ -1,0 +1,410 @@
+<!-- ==================== spider : 蛛网作战室 ==================== -->
+<template id="tpl-spider">
+<style>
+  :host{
+display:block;position:absolute;inset:0;overflow:hidden;background:#03080f;color:#dceaf2;font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif}
+
+  .spider-wrap{
+position:absolute;inset:0;isolation:isolate;--cyan:#39f6ff;--red:#ff3b5c;--orange:#ff9f43;--yellow:#ffd166;--blue:#4aa8ff;--muted:#718c9b}
+
+  .spider-canvas{
+position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+
+  .spider-kpis{
+position:absolute;z-index:3;top:76px;left:28px;right:28px;height:58px;display:grid;grid-template-columns:repeat(4,minmax(130px,190px)) 1fr;gap:1px;border:1px solid rgba(80,143,164,.35);background:rgba(6,17,27,.88);box-shadow:0 12px 36px rgba(0,0,0,.28)}
+
+  .spider-kpi{
+position:relative;min-width:0;padding:9px 14px;border-right:1px solid rgba(80,143,164,.25);display:flex;align-items:center;gap:12px}
+.spider-kpi:before{
+content:'';width:3px;height:24px;background:#2f7288;flex:0 0 auto}
+.spider-kpi.hot:before{
+background:#ff3b5c;box-shadow:0 0 12px rgba(255,59,92,.5)}
+
+  .spider-kpi label{
+display:block;font-size:10px;letter-spacing:.12em;color:#7897a5;white-space:nowrap}
+.spider-kpi b{
+font:500 22px ui-monospace,'Cascadia Mono',Consolas,monospace;color:#e4f7fb;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spider-kpi em{
+font:10px ui-monospace,Consolas,monospace;color:#7897a5;font-style:normal;margin-left:4px}
+.spider-kpi.hot b{
+color:#ff8699}
+
+  .spider-time{
+min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 16px;font:12px ui-monospace,Consolas,monospace;color:#9fc4d0;font-variant-numeric:tabular-nums}
+.spider-time strong{
+font-size:19px;color:#39f6ff;font-weight:500}
+.spider-time span{
+letter-spacing:.09em;white-space:nowrap}
+
+  .spider-caption{
+position:absolute;z-index:2;left:30px;top:154px;pointer-events:none}
+.spider-caption h1{
+font-size:22px;line-height:1.2;font-weight:500;letter-spacing:.18em;margin:0 0 7px;color:#d8f5fa}
+.spider-caption p{
+margin:0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.15em;color:#5e8999}
+.spider-caption i{
+display:inline-block;width:46px;height:2px;background:#ff3b5c;vertical-align:middle;margin-right:9px;box-shadow:0 0 12px rgba(255,59,92,.65)}
+
+  .spider-tools{
+position:absolute;z-index:4;left:30px;top:216px;display:flex;align-items:center;gap:10px}
+.spider-btn{
+height:30px;padding:0 12px;border:1px solid #346e82;background:#071520;color:#aedce5;font:12px 'Microsoft YaHei','PingFang SC',sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.spider-btn:hover,.spider-btn:focus-visible{
+outline:none;background:#0d2a38;border-color:#65d8e9;color:#fff}
+.spider-layer-state{
+font:10px ui-monospace,Consolas,monospace;color:#ffb45e;letter-spacing:.1em}
+
+  .spider-side{
+position:absolute;z-index:3;right:28px;top:154px;bottom:26px;width:clamp(340px,23vw,442px);display:grid;grid-template-rows:auto minmax(220px,1fr) auto;gap:12px;min-width:0}
+
+  .spider-panel{
+position:relative;min-height:0;min-width:0;box-sizing:border-box;border:1px solid rgba(67,129,151,.48);background:linear-gradient(145deg,rgba(8,23,35,.94),rgba(4,13,22,.94));padding:13px 14px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(139,224,238,.05)}
+
+  .spider-panel:before{
+content:'';position:absolute;left:-1px;top:-1px;width:22px;height:2px;background:#55c9dc;box-shadow:0 0 10px rgba(85,201,220,.45)}
+
+  .spider-panel-title{
+height:25px;margin:0 0 9px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(73,128,146,.32);font-size:12px;letter-spacing:.12em;color:#c6e8ef}
+.spider-panel-title small{
+font:9px ui-monospace,Consolas,monospace;color:#608999;letter-spacing:.08em;white-space:nowrap}
+.spider-panel-title b{
+color:#ff7187;font:500 13px ui-monospace,Consolas,monospace}
+
+  .spider-warnings{
+display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(78px,auto);gap:7px;height:auto}
+.spider-warning{
+position:relative;min-width:0;min-height:78px;padding:8px 9px 21px;border-left:3px solid currentColor;background:rgba(255,255,255,.025);overflow:hidden}
+.spider-warning strong{
+display:block;font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spider-warning span{
+display:block;margin-top:4px;color:#a4bdc7;font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spider-warning time{
+position:absolute;right:7px;bottom:5px;font:9px ui-monospace,Consolas,monospace;color:#63828f}
+.spider-warning i{
+position:absolute;right:7px;top:7px;width:5px;height:5px;background:currentColor;box-shadow:0 0 9px currentColor}
+
+  .spider-events{
+height:calc(100% - 34px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#285366 transparent;scroll-behavior:smooth}
+.spider-event{
+display:grid;grid-template-columns:39px 36px 1fr;gap:7px;padding:6px 0;border-bottom:1px dashed rgba(70,111,126,.25);font-size:10px;line-height:1.45;min-width:0}
+.spider-event time{
+font:9px ui-monospace,Consolas,monospace;color:#607f8d;font-variant-numeric:tabular-nums}
+.spider-event b{
+font-weight:500;color:#8daab6;white-space:nowrap}
+.spider-event span{
+color:#a9bec7;min-width:0;overflow-wrap:anywhere}
+.spider-event.warn b{
+color:#ffd166}
+.spider-event.alert b{
+color:#ff7187}
+.spider-event.alert span{
+color:#e5b3ba}
+
+  .spider-radar{
+display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.spider-radar-item{
+min-width:0}
+.spider-radar-item label{
+display:block;color:#6f909e;font-size:10px;letter-spacing:.06em}
+.spider-radar-item b{
+font:500 20px ui-monospace,Consolas,monospace;color:#d4f4f8;font-variant-numeric:tabular-nums}
+.spider-radar-item em{
+font:9px ui-monospace,Consolas,monospace;color:#6d8b98;font-style:normal;margin-left:4px}
+.spider-radar-item:nth-child(3) b{
+color:#ffb45e}
+.spider-radar-item:nth-child(4) b{
+color:#ff7187}
+
+  .spider-legend{
+position:absolute;z-index:3;left:30px;bottom:27px;display:flex;align-items:center;gap:15px;pointer-events:none;font:10px ui-monospace,Consolas,monospace;color:#7595a2;letter-spacing:.05em}
+.spider-legend span{
+white-space:nowrap}
+.spider-legend i{
+display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--c);box-shadow:0 0 8px var(--c)}
+
+  .spider-help{
+position:absolute;z-index:3;left:30px;bottom:50px;font:9px ui-monospace,Consolas,monospace;color:#4e707e;letter-spacing:.07em;pointer-events:none}
+
+  .spider-tooltip{
+position:absolute;z-index:5;width:248px;box-sizing:border-box;padding:11px 13px;border:1px solid #4fa4b8;background:rgba(3,14,23,.97);box-shadow:0 12px 32px rgba(0,0,0,.5);pointer-events:none}
+.spider-tooltip[hidden]{
+display:none}
+.spider-tip-head{
+display:flex;justify-content:space-between;align-items:center;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #294b5a}
+.spider-tip-head b{
+font-size:16px;letter-spacing:.12em}
+.spider-tip-head span{
+font:10px ui-monospace,Consolas,monospace}
+.spider-tip-grid{
+display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;color:#6f929f;font-size:10px}
+.spider-tip-grid b{
+display:block;margin-top:2px;color:#d9edf2;font:500 14px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.spider-tip-pin{
+margin-top:8px;color:#ffb45e;font:9px ui-monospace,Consolas,monospace;letter-spacing:.08em}
+
+  @media(max-width:1500px){
+.spider-side{
+width:340px}
+.spider-kpis{
+grid-template-columns:repeat(4,minmax(120px,160px)) 1fr}
+.spider-kpi{
+padding:8px;gap:7px}
+.spider-kpi b{
+font-size:18px}
+.spider-caption h1{
+font-size:19px}
+.spider-tooltip{
+width:224px}
+.spider-legend{
+gap:9px;font-size:9px}
+}
+
+  @media(max-height:850px){
+.spider-kpis{
+top:66px;height:50px}
+.spider-caption{
+top:132px}
+.spider-tools{
+top:187px}
+.spider-side{
+top:128px;bottom:18px;grid-template-rows:auto minmax(165px,1fr) auto;gap:8px}
+.spider-panel{
+padding:10px 11px}
+.spider-panel-title{
+margin-bottom:6px}
+.spider-warning{
+min-height:64px;padding:6px 6px 18px}
+.spider-warning time{
+display:none}
+.spider-event{
+padding:4px 0}
+.spider-legend{
+bottom:18px}
+.spider-help{
+bottom:37px}
+.spider-radar-item b{
+font-size:17px}
+}
+
+  .spider-legend i.red{--c:#ff3b5c}.spider-legend i.orange{--c:#ff9f43}.spider-legend i.yellow{--c:#ffd166}.spider-legend i.blue{--c:#4aa8ff}
+  @media(prefers-reduced-motion:reduce){.spider-events{scroll-behavior:auto}.spider-btn{transition:none}}
+</style>
+<div class="spider-wrap">
+  <canvas class="spider-canvas" aria-label="湖南十城预警蛛网、降水回波（格点）及台风路径"></canvas>
+  <section class="spider-kpis" aria-label="作战室关键指标">
+    <div class="spider-kpi hot"><label>活跃预警</label><b data-kpi="warnings">--</b><em>条</em></div><div class="spider-kpi"><label>风速</label><b data-kpi="wind">--</b><em>m/s</em></div><div class="spider-kpi"><label>降水</label><b data-kpi="rain">--</b><em>mm/h</em></div><div class="spider-kpi"><label>能见度</label><b data-kpi="visibility">--</b><em>km</em></div><div class="spider-time"><span data-kpi="date">--</span><strong data-kpi="time">--:--</strong><span data-kpi="mode">离线演示 · 模拟数据 / UTC+8</span></div>
+  </section>
+  <div class="spider-caption"><h1><i></i>蛛网作战室</h1><p>SPIDER WAR ROOM / HUNAN JOINT RESPONSE</p></div>
+  <div class="spider-tools"><button type="button" class="spider-btn" data-action="layer" aria-pressed="true">图层：预警 / 雷达</button><span class="spider-layer-state">ACCENT · 预警脉冲</span></div>
+  <aside class="spider-side">
+    <section class="spider-panel"><h2 class="spider-panel-title">实时预警 <small>LIVE WARNINGS</small><b data-count="warnings">--</b></h2><div class="spider-warnings"></div></section>
+    <section class="spider-panel"><h2 class="spider-panel-title">联动事件流 <small>LATEST 08 / AUTO FOLLOW</small><b>● LIVE</b></h2><div class="spider-events" aria-live="polite"></div></section>
+    <section class="spider-panel"><h2 class="spider-panel-title">降水回波（格点）/ 雷电 <small>GRID RAIN &amp; LIGHTNING</small></h2><div class="spider-radar"><div class="spider-radar-item"><label>推算反射率</label><b data-radar="reflectivity">--</b><em>dBZ</em></div><div class="spider-radar-item"><label>回波顶高</label><b data-radar="echoTop">--</b><em>km</em></div><div class="spider-radar-item"><label>最大雨强</label><b data-radar="maxRain">--</b><em>mm/h</em></div><div class="spider-radar-item"><label data-radar-label="lightning">活动闪电</label><b data-radar="lightning">--</b><em data-radar-unit="lightning">次</em></div></div></section>
+  </aside>
+  <div class="spider-help">HOVER 城市读数 · CLICK 锁定联动线程 · W 蛛网辐条 · <span data-mode-note>离线演示 · 模拟数据</span></div>
+  <div class="spider-legend"><span><i class="red"></i>红色</span><span><i class="orange"></i>橙色</span><span><i class="yellow"></i>黄色</span><span><i class="blue"></i>蓝色</span><span>◈ 台风预测弧</span></div>
+  <section class="spider-tooltip" hidden><div class="spider-tip-head"><b data-tip="name">--</b><span data-tip="level">--</span></div><div class="spider-tip-grid"><span>温度<b data-tip="temp">--</b></span><span>降水<b data-tip="rain">--</b></span><span>风速<b data-tip="wind">--</b></span><span>AQI<b data-tip="aqi">--</b></span></div><div class="spider-tip-pin">CLICK 锁定 / 解除城市焦点</div></section>
+</div>
+</template>
+<script>
+(function(){
+
+'use strict';
+window.THEME_DATA_NOTES=window.THEME_DATA_NOTES||{
+}
+;
+window.THEME_DATA_NOTES['spider']={
+title:'蛛网作战室 · SPIDER WAR ROOM',vars:['HF.sim.state.env / current（北京时间与 Open-Meteo 实况）','HF.sim.state.warnings / warningsTotal（NMC 湖南预警）','HF.sim.state.cities（Open-Meteo 多城 + NMC 预警等级）','HF.sim.state.alerts（真实数据与预警事件）','HF.sim.state.radar（Open-Meteo 格点降水推算，非雷达实测）','HF.sim.state.lightning / meta.unavailable.lightning（无公开免密源，未接入）','HF.sim.state.typhoon（NMC 真实路径与预报）'],advance:'HF.sim.step(dt)（由 api.createRuntime 每帧调用；live 下仅推进时钟）',replace:'替换 HF.data 中的 fetch/normalize 即可，渲染不用改；预警、格点降水、台风和事件流均读取归一化 state。',keys:'悬停城市显示温度/降水/风/AQI/预警等级；点击城市锁定焦点与高亮线程；「图层：预警 / 雷达」切换强调层；W 键切换蛛网辐条；外壳保留键不占用。'}
+;
+window.mountSpider=function mountSpider(root,host,api){
+
+  const canvas=root.querySelector('.spider-canvas'),ctx=canvas.getContext('2d'),tooltip=root.querySelector('.spider-tooltip');
+  const warningBox=root.querySelector('.spider-warnings'),eventBox=root.querySelector('.spider-events'),layerButton=root.querySelector('[data-action="layer"]'),layerState=root.querySelector('.spider-layer-state');
+  const warningCount=root.querySelector('[data-count="warnings"]'),modeNote=root.querySelector('[data-mode-note]'),lightningLabel=root.querySelector('[data-radar-label="lightning"]'),lightningUnit=root.querySelector('[data-radar-unit="lightning"]');
+  const kpi={
+}
+,radarNodes={
+}
+,tip={
+}
+;
+  root.querySelectorAll('[data-kpi]').forEach(n=>{
+kpi[n.dataset.kpi]=n;}
+);root.querySelectorAll('[data-radar]').forEach(n=>{
+radarNodes[n.dataset.radar]=n;}
+);root.querySelectorAll('[data-tip]').forEach(n=>{
+tip[n.dataset.tip]=n;}
+);
+  const U=api.util,TAU=Math.PI*2,bg=document.createElement('canvas'),bgCtx=bg.getContext('2d'),points=[],mouse={
+x:-9999,y:-9999,inside:false}
+,geom={
+cx:0,cy:0,r:0}
+;
+  const colors={
+red:'#ff3b5c',orange:'#ff9f43',yellow:'#ffd166',blue:'#4aa8ff',none:'#547382'}
+,rank={
+none:0,blue:1,yellow:2,orange:3,red:4}
+,levelCN={
+red:'红色预警',orange:'橙色预警',yellow:'黄色预警',blue:'蓝色预警',none:'常态监测'}
+;
+  const rings=[['red',1,'红 / I'],['orange',.76,'橙 / II'],['yellow',.52,'黄 / III'],['blue',.28,'蓝 / IV']];
+  let W=0,H=0,phase=0,hoverIndex=-1,selectedIndex=-1,targetIndex=0,spokes=true,warningAccent=true,warnSignature=null,lastAlert=null;
+  function setText(n,v){
+if(n&&n.textContent!==v)n.textContent=v;}
+function fmt(n,d){
+return Number(n).toFixed(d);}
+
+  function line(c,x1,y1,x2,y2){
+c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
+
+  function makeGlow(inner,outer){
+const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,inner);g.addColorStop(.24,inner);g.addColorStop(1,outer);x.fillStyle=g;x.fillRect(0,0,96,96);return c;}
+
+  const glows={
+red:makeGlow('rgba(255,59,92,.8)','rgba(255,59,92,0)'),orange:makeGlow('rgba(255,159,67,.75)','rgba(255,159,67,0)'),yellow:makeGlow('rgba(255,209,102,.7)','rgba(255,209,102,0)'),blue:makeGlow('rgba(74,168,255,.7)','rgba(74,168,255,0)'),none:makeGlow('rgba(84,115,130,.45)','rgba(84,115,130,0)'),radar:makeGlow('rgba(66,242,193,.7)','rgba(24,161,151,0)'),typhoon:makeGlow('rgba(255,75,216,.75)','rgba(255,75,216,0)')}
+;
+  function computeGeometry(){
+const side=W>1500?Math.max(442,W*.23):340,available=W-side-92;geom.cx=34+available*.49;geom.cy=H<850?450:Math.min(610,H*.53);geom.r=Math.max(150,Math.min(available*.43,(H-300)*.47));}
+
+  function rebuildBackground(){
+bg.width=canvas.width;bg.height=canvas.height;bgCtx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);const g=bgCtx.createRadialGradient(W*.34,H*.5,0,W*.34,H*.5,W*.72);g.addColorStop(0,'#0a1c29');g.addColorStop(.45,'#06121d');g.addColorStop(1,'#03080f');bgCtx.fillStyle=g;bgCtx.fillRect(0,0,W,H);bgCtx.strokeStyle='rgba(63,116,135,.075)';bgCtx.lineWidth=1;for(let x=0;x<W;x+=48)line(bgCtx,x,0,x,H);for(let y=0;y<H;y+=48)line(bgCtx,0,y,W,y);bgCtx.strokeStyle='rgba(77,157,177,.25)';[[18,66],[W-18,66],[18,H-18],[W-18,H-18]].forEach((p,i)=>{
+const sx=i%2?-1:1,sy=i>1?-1:1;line(bgCtx,p[0],p[1],p[0]+sx*30,p[1]);line(bgCtx,p[0],p[1],p[0],p[1]+sy*30);}
+);}
+
+  function updatePoints(cities){
+for(let i=0;i<cities.length;i++){
+const c=cities[i],p=points[i]||(points[i]={
+x:0,y:0,angle:0}
+);if(i===0){
+p.x=geom.cx+geom.r*.79;p.y=geom.cy-geom.r*.18;}
+else{
+const a=-Math.PI/2+(i-1)/Math.max(1,cities.length-1)*TAU+(c.x-.5)*.18,r=geom.r*(.30+.62*c.y);p.angle=a;p.x=geom.cx+Math.cos(a)*r;p.y=geom.cy+Math.sin(a)*r;}
+}
+points.length=cities.length;}
+
+  function findTarget(cities){
+let best=0,score=-1;for(let i=0;i<cities.length;i++){
+const s=rank[cities[i].level]*1000+cities[i].rain*8+cities[i].wind;if(s>score){
+score=s;best=i;}
+}
+return best;}
+
+  function drawWeb(state,q){
+const c=geom;ctx.save();ctx.lineWidth=1;for(let i=0;i<rings.length;i++){
+const r=c.r*rings[i][1];ctx.strokeStyle=colors[rings[i][0]];ctx.globalAlpha=warningAccent ? .36 : .17;ctx.beginPath();ctx.arc(c.cx,c.cy,r,0,TAU);ctx.stroke();ctx.globalAlpha=.75;ctx.fillStyle=colors[rings[i][0]];ctx.font='10px Microsoft YaHei,sans-serif';ctx.textAlign='left';ctx.fillText(rings[i][2],c.cx+7,c.cy-r+14);}
+
+  ctx.globalAlpha=1;if(spokes){
+ctx.strokeStyle='rgba(79,157,176,.22)';ctx.setLineDash([2,5]);for(let i=0;i<20;i++){
+const a=i/20*TAU;line(ctx,c.cx,c.cy,c.cx+Math.cos(a)*c.r,c.cy+Math.sin(a)*c.r);}
+ctx.setLineDash([]);}
+
+  const sweep=phase*.19;ctx.strokeStyle='rgba(77,229,218,.35)';ctx.lineWidth=1.5;line(ctx,c.cx,c.cy,c.cx+Math.cos(sweep)*c.r,c.cy+Math.sin(sweep)*c.r);ctx.fillStyle='#83dcd7';ctx.font='9px ui-monospace,Consolas,monospace';ctx.textAlign='center';ctx.fillText('长沙 · 联动中枢',c.cx,c.cy+29);ctx.restore();
+  }
+
+  function drawRadar(state,q){
+const cells=state.radar.cells||[],c=geom,count=Math.ceil(cells.length*(.5+.5*q.particleScale));ctx.save();ctx.beginPath();ctx.arc(c.cx,c.cy,c.r,0,TAU);ctx.clip();ctx.globalCompositeOperation='lighter';for(let i=0;i<count;i++){
+const cell=cells[i],x=c.cx+(cell.x-.5)*c.r*2.1,y=c.cy+(cell.y-.5)*c.r*2.1,size=cell.r*c.r*5.2;ctx.globalAlpha=cell.intensity*(warningAccent ? .28 : .82)*(q.glow ? 1 : .55);ctx.drawImage(glows.radar,x-size/2,y-size/2,size,size);}
+ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+    const bolts=state.lightning||[];for(let i=0;i<bolts.length;i++){
+const b=bolts[i],x=c.cx+(b.x-.5)*c.r*2,y=c.cy+(b.y-.5)*c.r*2,a=Math.max(0,1-b.age/2.5);ctx.strokeStyle='rgba(255,225,135,'+a+')';ctx.lineWidth=1+b.strength;ctx.beginPath();ctx.moveTo(x-4,y-9);ctx.lineTo(x+2,y-2);ctx.lineTo(x-3,y+2);ctx.lineTo(x+4,y+10);ctx.stroke();}
+ctx.restore();
+  }
+
+  function drawTyphoon(state,q){
+const ty=state.typhoon,c=geom,forecast=ty&&Array.isArray(ty.forecast)?ty.forecast:[],labelX=Math.min(W-480,c.cx+c.r*1.12),labelY=c.cy+c.r*.93;ctx.save();ctx.font='600 12px Microsoft YaHei,sans-serif';ctx.textAlign='right';ctx.fillStyle='#ff9ce7';
+if(!ty||!ty.active){const recent=ty&&ty.name&&ty.name!=='—'?' · 最近：'+ty.name+'（已停编）':'';ctx.fillText('当前无活跃台风'+recent,labelX,labelY);ctx.restore();return;}
+if(!forecast.length||!Number.isFinite(ty.lon)||!Number.isFinite(ty.lat)){ctx.fillText('台风“'+(ty.name||'--')+'” · 活跃 · 暂无预报路径',labelX,labelY);ctx.restore();return;}
+let minLon=ty.lon,maxLon=ty.lon,minLat=ty.lat,maxLat=ty.lat;for(let i=0;i<forecast.length;i++){
+const p=forecast[i];if(!p||!Number.isFinite(p.lon)||!Number.isFinite(p.lat))continue;minLon=Math.min(minLon,p.lon);maxLon=Math.max(maxLon,p.lon);minLat=Math.min(minLat,p.lat);maxLat=Math.max(maxLat,p.lat);}
+const lonSpan=Math.max(.5,maxLon-minLon),latSpan=Math.max(.5,maxLat-minLat);
+    function pos(p){
+return{
+x:c.cx+c.r*.42+(p.lon-minLon)/lonSpan*c.r*.68,y:c.cy+c.r*.84-(p.lat-minLat)/latSpan*c.r*1.45}
+;}
+
+    ctx.strokeStyle='#ff4bd8';ctx.lineWidth=1.2+(Number(ty.wind)||0)/60;ctx.setLineDash([7,6]);ctx.globalAlpha=.8;ctx.beginPath();let p0=pos(ty);ctx.moveTo(p0.x,p0.y);for(let i=0;i<forecast.length;i++){
+if(!forecast[i]||!Number.isFinite(forecast[i].lon)||!Number.isFinite(forecast[i].lat))continue;const p=pos(forecast[i]),mx=(p0.x+p.x)/2,my=(p0.y+p.y)/2-9;ctx.quadraticCurveTo(mx,my,p.x,p.y);p0=p;}
+ctx.stroke();ctx.setLineDash([]);
+    p0=pos(ty);let size=42+(Number(ty.wind)||0)*.65;ctx.globalAlpha=q.glow ? .55 : .25;ctx.drawImage(glows.typhoon,p0.x-size/2,p0.y-size/2,size,size);ctx.globalAlpha=1;for(let i=0;i<forecast.length;i++){
+const f=forecast[i];if(!f||!Number.isFinite(f.lon)||!Number.isFinite(f.lat))continue;const p=pos(f);ctx.beginPath();ctx.arc(p.x,p.y,2.5+(Number(f.wind)||0)/25,0,TAU);ctx.stroke();if(i%2===1||i===forecast.length-1){
+ctx.font='9px ui-monospace,Consolas,monospace';ctx.textAlign='left';ctx.fillText('+'+(f.h==null?'--':f.h)+'h / '+(f.wind==null?'--':f.wind)+'m/s',p.x+7,p.y-5);}
+}
+
+    ctx.font='600 12px Microsoft YaHei,sans-serif';ctx.textAlign='right';ctx.fillStyle='#ff9ce7';ctx.fillText('台风“'+(ty.name||'--')+'” · '+(ty.category||'活跃')+' · '+(ty.wind==null?'--':fmt(ty.wind,1))+'m/s',labelX,labelY);ctx.restore();
+  }
+
+  function drawCities(state,q){
+const cities=state.cities,c=geom;targetIndex=findTarget(cities);ctx.save();for(let i=0;i<cities.length;i++){
+const p=points[i],city=cities[i],selected=i===selectedIndex||i===hoverIndex,target=i===targetIndex;ctx.strokeStyle=selected?'rgba(213,250,255,.95)':target?'rgba(255,113,135,.72)':'rgba(72,145,164,.26)';ctx.lineWidth=selected?2:target?1.5:1;line(ctx,c.cx,c.cy,p.x,p.y);}
+
+    if(warningAccent&&cities[targetIndex]){
+const p=points[targetIndex],packets=Math.max(1,Math.round(3*q.particleScale));ctx.fillStyle=colors[cities[targetIndex].level];if(q.shadows){
+ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;}
+for(let k=0;k<packets;k++){
+const u=(phase*.42+k/packets)%1,x=c.cx+(p.x-c.cx)*u,y=c.cy+(p.y-c.cy)*u;ctx.beginPath();ctx.arc(x,y,2.4,0,TAU);ctx.fill();}
+ctx.shadowBlur=0;}
+
+    for(let i=0;i<cities.length;i++){
+const city=cities[i],p=points[i],active=i===hoverIndex||i===selectedIndex,col=colors[city.level]||colors.none,size=active?64:46;ctx.globalAlpha=(warningAccent ? .58 : .32)*(q.glow ? 1 : .35);ctx.drawImage(glows[city.level]||glows.none,p.x-size/2,p.y-size/2,size,size);ctx.globalAlpha=1;ctx.fillStyle='#06131e';ctx.strokeStyle=col;ctx.lineWidth=active?2.4:1.4;if(q.shadows&&active){
+ctx.shadowColor=col;ctx.shadowBlur=15;}
+ctx.beginPath();ctx.arc(p.x,p.y,active?8:6,0,TAU);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x,p.y,2,0,TAU);ctx.fill();const right=p.x<c.cx;ctx.textAlign=right?'left':'right';const dx=right?13:-13;ctx.fillStyle=active?'#efffff':'#c0dce4';ctx.font=(active?'600 ':'')+'12px Microsoft YaHei,sans-serif';ctx.fillText(city.name,p.x+dx,p.y-2);ctx.font='9px ui-monospace,Consolas,monospace';ctx.fillStyle=col;ctx.fillText(fmt(city.temp,1)+'° / '+fmt(city.rain,1)+'mm',p.x+dx,p.y+11);}
+
+    ctx.fillStyle='#071823';ctx.strokeStyle='#67e3ea';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.cx,c.cy,14,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#9cf7f5';ctx.beginPath();ctx.arc(c.cx,c.cy,4,0,TAU);ctx.fill();ctx.restore();
+  }
+
+  function renderWarnings(warnings){
+const sig=warnings.map(w=>w.id+w.level).join('|');if(sig===warnSignature)return;warnSignature=sig;warningBox.replaceChildren();if(!warnings.length){const empty=document.createElement('article'),title=document.createElement('strong'),detail=document.createElement('span');empty.className='spider-warning';empty.style.color=colors.none;empty.style.gridColumn='1 / -1';title.textContent='当前无湖南生效预警';detail.textContent='中央气象台 · 当前无展示条目';empty.append(title,detail);warningBox.appendChild(empty);return;}warnings.slice(0,4).forEach(w=>{
+const el=document.createElement('article');el.className='spider-warning';el.style.color=colors[w.level]||colors.none;const title=document.createElement('strong'),area=document.createElement('span'),detail=document.createElement('span'),time=document.createElement('time'),dot=document.createElement('i');title.textContent=w.title;area.textContent=w.area;detail.textContent=w.detail;time.textContent=w.issuedAt;el.title=w.title+' · '+w.area+' · '+w.detail;el.append(title,area,detail,time,dot);warningBox.appendChild(el);}
+);}
+
+  function renderAlerts(alerts){
+const last=alerts[alerts.length-1];if(last===lastAlert)return;lastAlert=last;eventBox.replaceChildren();alerts.slice(-8).forEach(a=>{
+const row=document.createElement('div'),time=document.createElement('time'),src=document.createElement('b'),text=document.createElement('span');row.className='spider-event '+a.level;time.textContent=a.t;src.textContent=a.src;text.textContent=a.text;row.append(time,src,text);eventBox.appendChild(row);}
+);eventBox.scrollTop=eventBox.scrollHeight;}
+
+  function updateDom(state){
+const warnings=state.warnings||[],warningTotal=(state.warningsTotal!=null?state.warningsTotal:state.warnings.length),live=Boolean(state.meta&&state.meta.mode==='live'),lightningUnavailable=Boolean(state.meta&&state.meta.unavailable&&state.meta.unavailable.lightning);
+setText(kpi.warnings,String(warningTotal));setText(kpi.wind,fmt(state.current.wind,1));setText(kpi.rain,fmt(state.current.rain,1));setText(kpi.visibility,fmt(state.current.visibility,1));setText(kpi.date,state.env.dateLabel+' '+state.env.weekday);setText(kpi.time,state.env.timeLabel);setText(kpi.mode,(live?'实时数据':'离线演示 · 模拟数据')+' / UTC+8');setText(modeNote,live?'实时数据 · Open-Meteo / NMC':'离线演示 · 模拟数据');setText(warningCount,String(warningTotal).padStart(2,'0'));setText(radarNodes.reflectivity,fmt(state.radar.reflectivity,1));setText(radarNodes.echoTop,state.radar.echoTop==null?'--':fmt(state.radar.echoTop,1));setText(radarNodes.maxRain,fmt(state.radar.maxRain,1));setText(lightningLabel,lightningUnavailable?'雷电定位 ·':'活动闪电');setText(radarNodes.lightning,lightningUnavailable?'未接入':String((state.lightning||[]).length));setText(lightningUnit,lightningUnavailable?'（无公开免密源）':'次');renderWarnings(warnings);renderAlerts(state.alerts);}
+
+  function hitTest(){
+if(!mouse.inside)return-1;let best=-1,dist=24*24;for(let i=0;i<points.length;i++){
+const dx=points[i].x-mouse.x,dy=points[i].y-mouse.y,d=dx*dx+dy*dy;if(d<dist){
+best=i;dist=d;}
+}
+return best;}
+
+  function updateTooltip(cities){
+const i=hoverIndex>=0?hoverIndex:selectedIndex,city=i>=0?cities[i]:null;if(!city){
+tooltip.hidden=true;return;}
+const p=points[i];tooltip.hidden=false;tooltip.style.left=U.clamp(p.x+18,12,W-264)+'px';tooltip.style.top=U.clamp(p.y+16,140,H-174)+'px';setText(tip.name,city.name);setText(tip.level,levelCN[city.level]||city.level);tip.level.style.color=colors[city.level]||colors.none;setText(tip.temp,fmt(city.temp,1)+' °C');setText(tip.rain,fmt(city.rain,1)+' mm/h');setText(tip.wind,fmt(city.wind,1)+' m/s');setText(tip.aqi,String(city.aqi));}
+
+  function toggleLayer(){
+warningAccent=!warningAccent;layerButton.setAttribute('aria-pressed',String(warningAccent));setText(layerState,warningAccent?'ACCENT · 预警脉冲':'ACCENT · 降水回波（格点）');api.toast(warningAccent?'强调层：预警脉冲':'强调层：降水回波（格点）');}
+
+  layerButton.addEventListener('click',toggleLayer);canvas.addEventListener('mousemove',e=>{
+const r=canvas.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.inside=true;}
+);canvas.addEventListener('mouseleave',()=>{
+mouse.inside=false;hoverIndex=-1;}
+);canvas.addEventListener('click',()=>{
+hoverIndex=hitTest();if(hoverIndex>=0){
+selectedIndex=selectedIndex===hoverIndex?-1:hoverIndex;api.toast(selectedIndex>=0?'城市焦点已锁定':'城市焦点已解除');}
+else selectedIndex=-1;}
+);
+  api.createRuntime(host,{
+id:'spider',baseDpr:1,onResize(w,h,dpr,q){
+W=w;H=h;canvas.width=Math.round(w*q.dpr);canvas.height=Math.round(h*q.dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(q.dpr,0,0,q.dpr,0,0);computeGeometry();rebuildBackground();}
+,onFrame(dt,t,state,q){
+phase+=dt*q.motion;updatePoints(state.cities);hoverIndex=hitTest();canvas.style.cursor=hoverIndex>=0?'crosshair':'default';ctx.setTransform(q.dpr,0,0,q.dpr,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0,W,H);drawWeb(state,q);drawRadar(state,q);drawTyphoon(state,q);drawCities(state,q);updateDom(state);updateTooltip(state.cities);}
+,onKey(e){
+if(e.key&&e.key.toLowerCase()==='w'){
+spokes=!spokes;api.toast(spokes?'蛛网辐条：显示':'蛛网辐条：隐藏');}
+}
+,onDowngrade(level,q){
+ctx.shadowBlur=0;}
+}
+);
+}
+;
+}
+)();
+</script>

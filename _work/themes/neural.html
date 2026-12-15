@@ -1,0 +1,378 @@
+<!-- ==================== neural : 3D 神经星环 ==================== -->
+<template id="tpl-neural">
+<style>
+:host{display:block;position:absolute;inset:0;overflow:hidden;background:#02060f;color:#dcecff;font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+.n-wrap{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#07162d 0,#02060f 68%)}
+.n-gl,.n-fallback{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.n-gl:active{cursor:grabbing}
+.n-grid{position:absolute;inset:58px 0 0;pointer-events:none;opacity:.2;background-image:linear-gradient(rgba(57,246,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(57,246,255,.055) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(90deg,#000,transparent 38%,transparent 62%,#000)}
+.n-vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 150px 35px #02060f;background:linear-gradient(180deg,rgba(2,6,15,.4),transparent 15%,transparent 85%,rgba(2,6,15,.75))}
+.n-panel{position:absolute;top:72px;width:326px;max-height:calc(100% - 142px);overflow:auto;pointer-events:auto;padding:17px 18px;background:linear-gradient(145deg,rgba(6,19,39,.9),rgba(3,10,24,.76));border:1px solid rgba(77,213,255,.25);box-shadow:0 0 35px rgba(0,130,255,.09),inset 0 0 25px rgba(57,246,255,.025);backdrop-filter:blur(8px);scrollbar-width:thin;scrollbar-color:#175074 transparent}
+.n-panel:before,.n-panel:after{content:'';position:absolute;width:22px;height:22px;pointer-events:none}
+.n-panel:before{left:-1px;top:-1px;border-left:2px solid #39f6ff;border-top:2px solid #39f6ff}
+.n-panel:after{right:-1px;bottom:-1px;border-right:2px solid #ff4bd8;border-bottom:2px solid #ff4bd8}
+.n-left{left:22px}
+.n-right{right:22px;width:338px}
+.n-kicker{font:10px ui-monospace,'Cascadia Mono',Consolas,monospace;
+letter-spacing:.22em;color:#58c9e8}
+.n-title{margin:5px 0 3px;font-size:22px;line-height:1.25;
+letter-spacing:.06em;color:#f0f9ff;
+text-shadow:0 0 18px rgba(57,246,255,.5)}
+.n-sub{font:10px ui-monospace,'Cascadia Mono',Consolas,monospace;color:#6c8fae;
+letter-spacing:.11em}
+.n-model{display:flex;align-items:end;justify-content:space-between;margin:16px 0 12px;padding-bottom:12px;border-bottom:1px solid rgba(91,190,255,.15)}
+.n-model b{font-size:14px;color:#aeefff}
+.n-model small{display:block;margin-top:4px;font:11px ui-monospace,Consolas,monospace;color:#6f92ad}
+.n-acc{text-align:right;font:700 27px ui-monospace,Consolas,monospace;color:#4dff9a;font-variant-numeric:tabular-nums}
+.n-acc small{display:inline;font-size:10px;color:#6b9b8b}
+.n-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:15px}
+.n-metric{padding:7px 5px;background:rgba(57,246,255,.04);
+text-align:center}
+.n-metric b{display:block;font:14px ui-monospace,Consolas,monospace;color:#dffaff;font-variant-numeric:tabular-nums}
+.n-metric span{font-size:9px;color:#7393ab}
+.n-sec{display:flex;justify-content:space-between;align-items:center;margin:13px 0 8px;font-size:11px;
+letter-spacing:.12em;color:#8fd9ef}
+.n-sec em{font:9px ui-monospace,Consolas,monospace;color:#52758f;font-style:normal}
+.n-layer{display:grid;grid-template-columns:105px 1fr 40px;gap:7px;align-items:center;padding:6px 5px;margin:2px -5px;cursor:pointer;border-left:2px solid transparent;transition:background .15s}
+.n-layer:hover{background:rgba(57,246,255,.07)}
+.n-layer.on{background:linear-gradient(90deg,rgba(57,246,255,.14),transparent);border-left-color:#39f6ff}
+.n-lname{font-size:10px;white-space:nowrap;color:#9db9ce}
+.n-ltrack{height:4px;background:#112a3e;overflow:hidden}
+.n-lfill{height:100%;width:50%;background:linear-gradient(90deg,#247dba,#39f6ff);box-shadow:0 0 8px #39f6ff}
+.n-lacc{text-align:right;font:10px ui-monospace,Consolas,monospace;color:#72e5be;font-variant-numeric:tabular-nums}
+.n-weather{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:center}
+.n-temp{font:700 51px/1 ui-monospace,'Cascadia Mono',Consolas,monospace;color:#f3fbff;
+letter-spacing:-.07em;
+text-shadow:0 0 22px rgba(57,246,255,.32);font-variant-numeric:tabular-nums}
+.n-temp i{font:18px sans-serif;color:#70cadd;margin-left:3px}
+.n-place{margin-top:8px;font-size:11px;color:#86a9c1}
+.n-aqi{padding:10px;border:1px solid rgba(77,255,154,.22);background:rgba(77,255,154,.04);
+text-align:center}
+.n-aqi b{display:block;font:25px ui-monospace,Consolas,monospace;color:#4dff9a}
+.n-aqi span{font-size:10px;color:#7fac9d}
+.n-conditions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:13px}
+.n-condition{padding:7px 9px;background:rgba(80,140,210,.06);display:flex;justify-content:space-between;font-size:10px;color:#789bb5}
+.n-condition b{font:12px ui-monospace,Consolas,monospace;color:#d6ebf7;font-variant-numeric:tabular-nums}
+.n-hours{position:relative;display:flex;align-items:end;gap:3px;height:92px;padding:16px 3px 17px;border-bottom:1px solid rgba(255,75,216,.2)}
+.n-hour{position:relative;z-index:1;flex:1;min-width:2px;height:100%;display:flex;align-items:end}
+.n-hour i{display:block;width:100%;min-height:2px;background:linear-gradient(180deg,rgba(255,75,216,.72),rgba(112,67,173,.3));box-shadow:0 0 5px rgba(255,75,216,.24)}
+.n-hour:nth-of-type(4n) span{display:block}
+.n-hour span{display:none;position:absolute;bottom:-14px;left:-4px;font:8px ui-monospace,Consolas,monospace;color:#789bb5}
+.n-temp-chart{position:absolute;z-index:2;left:3px;right:3px;top:16px;bottom:17px;width:calc(100% - 6px);height:calc(100% - 33px);overflow:visible;pointer-events:none}
+.n-temp-chart polyline{fill:none;stroke:#63edff;stroke-width:1.8;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px rgba(57,246,255,.7))}
+.n-chart-axis{position:absolute;z-index:3;left:4px;font:8px ui-monospace,Consolas,monospace;color:#b7dce8;pointer-events:none;text-shadow:0 1px 2px #02060f}
+.n-chart-axis.max{top:1px}.n-chart-axis.min{bottom:14px}
+.n-rain-note{position:absolute;z-index:4;right:3px;top:0;padding:1px 4px;background:rgba(40,25,12,.82);color:#ffd18a;font:9px 'Microsoft YaHei',sans-serif;pointer-events:none}
+.n-strip{display:flex;justify-content:space-between;margin-top:6px;font:10px ui-monospace,Consolas,monospace;color:#91b5c9;font-variant-numeric:tabular-nums}
+.n-sat{display:grid;grid-template-columns:7px 1fr auto;gap:7px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(85,155,200,.08);font-size:10px}
+.n-dot{width:5px;height:5px;border-radius:50%;background:#4dff9a;box-shadow:0 0 7px currentColor}
+.n-dot.bad{background:#ffb547}
+.n-sat b{font:10px ui-monospace,Consolas,monospace;color:#b9d5e8}
+.n-sat small{font-size:9px;color:#668da7}
+.n-sat em{font:9px ui-monospace,Consolas,monospace;color:#74a1bb;font-style:normal}
+.n-focus{position:absolute;left:50%;bottom:23px;transform:translateX(-50%);min-width:430px;max-width:42vw;padding:10px 18px;
+text-align:center;pointer-events:none;background:rgba(4,13,28,.72);border-top:1px solid rgba(57,246,255,.25);font:11px ui-monospace,'Cascadia Mono',Consolas,monospace;color:#7eb5cd;
+letter-spacing:.04em}
+.n-focus b{color:#39f6ff}
+.n-focus small{display:block;margin-top:4px;font-size:9px;color:#4e718a}
+.n-notice{position:absolute;left:50%;top:68px;transform:translateX(-50%);padding:8px 16px;color:#ffb547;background:#20180c;border:1px solid #805c25;font-size:12px;pointer-events:none}
+@media(max-width:1500px){.n-panel{left:14px;width:292px;padding:13px}
+.n-right{left:auto;right:14px;width:302px}
+.n-title{font-size:19px}
+.n-layer{grid-template-columns:96px 1fr 36px}
+.n-focus{min-width:340px}
+.n-temp{font-size:43px}}
+@media(max-height:800px){.n-panel{top:64px;max-height:calc(100% - 118px)}
+.n-model{margin:9px 0}
+.n-layer{padding-top:4px;padding-bottom:4px}
+.n-focus{bottom:12px}
+.n-sat{padding:4px 0}}
+</style>
+<div class="n-wrap">
+<canvas class="n-gl" aria-label="3D 神经星环交互画布"></canvas><canvas class="n-fallback" hidden></canvas>
+<div class="n-grid"></div><div class="n-vignette"></div>
+<section class="n-panel n-left">
+<div class="n-kicker">OPEN-METEO DATA PIPELINE</div><h1 class="n-title">3D 神经星环 ·<br>Open-Meteo 数据管线</h1><div class="n-sub">FETCH → NORMALIZE → RENDER</div>
+<div class="n-model"><div><b id="n-model-name">Open-Meteo 数据管线</b><small id="n-model-ver">best_match · RUNNING</small></div><div class="n-acc"><span id="n-acc">--</span><small>%<br>数据完整度</small></div></div>
+<div class="n-metrics"><div class="n-metric"><b id="n-latency">--</b><span>管线延迟 ms</span></div><div class="n-metric"><b id="n-tasks">--</b><span>数据记录</span></div><div class="n-metric"><b id="n-clock">--:--</b><span>北京时间</span></div></div>
+<div class="n-sec">数据层负载 / 完整度<em>CLICK TO FOCUS</em></div><div id="n-layers"></div>
+</section>
+<section class="n-panel n-right">
+<div class="n-kicker">CHANGSHA · OPEN-METEO GRID</div><div class="n-sec">长沙城市格点<em id="n-date">--</em></div>
+<div class="n-weather"><div><div class="n-temp"><span id="n-temp">11.8</span><i>°C</i></div><div class="n-place">湖南 · 长沙 <span id="n-feels">体感 9.9°C</span></div></div><div class="n-aqi"><b id="n-aqi">--</b><span>AQI · US EPA</span></div></div>
+<div class="n-conditions"><div class="n-condition">相对湿度<b id="n-hum">68%</b></div><div class="n-condition">风速<b id="n-wind">3.4 m/s</b></div><div class="n-condition">小时降水<b id="n-rain">0.6 mm</b></div><div class="n-condition">24h 累计<b id="n-p24">12.4 mm</b></div></div>
+<div class="n-sec">24h 温度 / 降水<em id="n-rain-scale">雨量 0–0.5mm</em></div><div class="n-hours" id="n-hours"><svg class="n-temp-chart" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="24 小时自动缩放温度曲线"><polyline id="n-temp-line" points=""></polyline></svg><span class="n-chart-axis max" id="n-temp-max">--</span><span class="n-chart-axis min" id="n-temp-min">--</span><span class="n-rain-note" id="n-rain-note" hidden>无有效降水 (&lt;0.5mm)</span></div><div class="n-strip"><span id="n-h0">10:00 11.8°</span><span id="n-h1">18:00</span><span id="n-h2">09:00</span></div>
+<div class="n-sec">卫星数据源 · NASA GIBS<em>HIMAWARI-9</em></div><div id="n-sats"></div>
+</section>
+<div class="n-focus">聚焦 <b id="n-focus-name">实况观测</b> · 外环编码未来 24 小时温度与降水<small>拖拽旋转 · 滚轮缩放 · 点击星环节点或左侧列表切换神经层 · R 复位视角</small></div>
+<div class="n-notice" id="n-notice" hidden>WebGL 不可用 · 已切换 2D 降级</div>
+</div>
+</template>
+<script>
+(function(){
+'use strict';
+window.THEME_DATA_NOTES=window.THEME_DATA_NOTES||{};
+
+window.THEME_DATA_NOTES['neural']={title:'3D 神经星环 · OPEN-METEO DATA PIPELINE',vars:['HF.sim.state.current（Open-Meteo 实况）','HF.sim.state.hourly（Open-Meteo 逐时预报）','HF.sim.state.satellites（NASA GIBS Himawari-9；FY 系列未接入）','HF.sim.state.model（Open-Meteo 数据管线质量、延迟与记录数）','HF.sim.state.env / location（北京时间与城市格点）'],advance:'HF.sim.step(dt)（由 api.createRuntime 每帧调用；live 下仅推进时钟）',replace:'替换 HF.data 中的 fetch/normalize 即可，渲染不用改；model 表示数据管线完整度而非模型预测准确率。',keys:'拖拽旋转、滚轮缩放；点击节点/层级列表聚焦；R 复位；数字键由外壳切换主题'};
+
+window.mountNeural=function mountNeural(root,host,api){
+const $=s=>root.querySelector(s),canvas=$('.n-gl'),fallbackCanvas=$('.n-fallback'),notice=$('#n-notice');
+const U=api.util,TAU=Math.PI*2,MAX_P=1200,MAX_L=1800,STAR_N=380,RING_N=680;
+let gl=null,ctx2d=null,fallback=false,W=1,H=1,DPR=1,anim=0,az=-0.55,el=0.48,zoom=9.4,focus=0,drag=false,moved=false,px=0,py=0;
+let pointProg=null,lineProg=null,postProg=null,compProg=null,starBuf=null,dynBuf=null,lineBuf=null,triBuf=null,scene=null,ping=null,pong=null;
+let pointCount=0,lineCount=0,starCount=STAR_N,fallbackGradient=null;
+const pointData=new Float32Array(MAX_P*7),lineData=new Float32Array(MAX_L*7),vp=new Float32Array(16),proj=new Float32Array(16),view=new Float32Array(16),nodeScreen=new Float32Array(16);
+const stars=new Float32Array(STAR_N*7),nodePos=new Float32Array(24),eye=new Float32Array(3);
+const layers=api.sim.state.model.layers,hourly=api.sim.state.hourly,sats=api.sim.state.satellites;
+const clamp=(x,a,b)=>x<a?a:x>b?b:x,rnd=n=>{const x=Math.sin(n*12.9898+78.233)*43758.5453;
+return x-Math.floor(x)};
+
+function matPerspective(o,f,a,n,fa){
+const t=1/Math.tan(f/2),nf=1/(n-fa);
+o.fill(0);
+o[0]=t/a;
+o[5]=t;
+o[10]=(fa+n)*nf;
+o[11]=-1;
+o[14]=2*fa*n*nf;
+}
+function matLookAt(o,e,c){let zx=e[0]-c[0],zy=e[1]-c[1],zz=e[2]-c[2],l=1/Math.hypot(zx,zy,zz);zx*=l;zy*=l;zz*=l;
+let xx=zz,xz=-zx,xl=1/Math.hypot(xx,xz);xx*=xl;xz*=xl;
+const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;o[0]=xx;o[1]=yx;o[2]=zx;o[3]=0;o[4]=0;o[5]=yy;o[6]=zy;o[7]=0;o[8]=xz;o[9]=yz;o[10]=zz;o[11]=0;o[12]=-(xx*e[0]+xz*e[2]);o[13]=-(yx*e[0]+yy*e[1]+yz*e[2]);o[14]=-(zx*e[0]+zy*e[1]+zz*e[2]);o[15]=1}
+function matMul(o,a,b){const a00=a[0],a01=a[1],a02=a[2],a03=a[3],a10=a[4],a11=a[5],a12=a[6],a13=a[7],a20=a[8],a21=a[9],a22=a[10],a23=a[11],a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+for(let c=0;c<4;c++){const b0=b[c*4],b1=b[c*4+1],b2=b[c*4+2],b3=b[c*4+3];o[c*4]=b0*a00+b1*a10+b2*a20+b3*a30;o[c*4+1]=b0*a01+b1*a11+b2*a21+b3*a31;o[c*4+2]=b0*a02+b1*a12+b2*a22+b3*a32;o[c*4+3]=b0*a03+b1*a13+b2*a23+b3*a33}}
+function shader(type,src){const s=gl.createShader(type);
+gl.shaderSource(s,src);
+gl.compileShader(s);
+if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const msg=gl.getShaderInfoLog(s);
+gl.deleteShader(s);throw new Error('神经星环着色器编译失败: '+msg)}return s}
+function program(vs,fs){const p=gl.createProgram(),v=shader(gl.VERTEX_SHADER,vs),f=shader(gl.FRAGMENT_SHADER,fs);
+gl.attachShader(p,v);
+gl.attachShader(p,f);
+gl.linkProgram(p);
+gl.deleteShader(v);
+gl.deleteShader(f);
+if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('神经星环程序链接失败: '+gl.getProgramInfoLog(p));
+return p}
+const sceneVS='precision highp float;attribute vec3 aPos;attribute vec3 aCol;attribute float aSize;uniform mat4 uVP;uniform float uTime;uniform float uDpr;uniform float uMotion;varying vec3 vCol;void main(){vec3 p=aPos;p.y+=sin(uTime*1.4+aPos.x*2.1+aPos.z)*0.025*uMotion;gl_Position=uVP*vec4(p,1.0);gl_PointSize=clamp(aSize*uDpr*9.0/max(1.0,gl_Position.w),1.0,96.0);vCol=aCol;}';
+const pointFS='precision highp float;varying vec3 vCol;void main(){vec2 p=gl_PointCoord*2.0-1.0;float d=dot(p,p);if(d>1.0)discard;float a=pow(1.0-d,2.0);gl_FragColor=vec4(vCol*(0.55+a*0.85),a);}';
+const lineFS='precision highp float;varying vec3 vCol;void main(){gl_FragColor=vec4(vCol,0.62);}';
+const postVS='precision highp float;attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}';
+const postFS='precision highp float;varying vec2 vUv;uniform sampler2D uTex;uniform vec2 uDir;uniform float uBright;void main(){vec3 c=texture2D(uTex,vUv).rgb;if(uBright>0.5){float b=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*max(b-0.38,0.0)/max(b,0.001),1.0);}else{c*=0.227027;c+=texture2D(uTex,vUv+uDir*1.384615).rgb*0.316216;c+=texture2D(uTex,vUv-uDir*1.384615).rgb*0.316216;c+=texture2D(uTex,vUv+uDir*3.230769).rgb*0.070270;c+=texture2D(uTex,vUv-uDir*3.230769).rgb*0.070270;gl_FragColor=vec4(c,1.0);}}';
+const compFS='precision highp float;varying vec2 vUv;uniform sampler2D uScene;uniform sampler2D uBloom;void main(){vec3 c=texture2D(uScene,vUv).rgb+texture2D(uBloom,vUv).rgb*0.85;c=vec3(1.0)-exp(-c*1.2);gl_FragColor=vec4(c,1.0);}';
+function loc(p){return{__p:p,vp:gl.getUniformLocation(p,'uVP'),time:gl.getUniformLocation(p,'uTime'),dpr:gl.getUniformLocation(p,'uDpr'),motion:gl.getUniformLocation(p,'uMotion'),pos:gl.getAttribLocation(p,'aPos'),col:gl.getAttribLocation(p,'aCol'),size:gl.getAttribLocation(p,'aSize')}}
+function initGL(){gl=canvas.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});
+if(!gl)throw new Error('WebGL1 context unavailable');pointProg=loc(program(sceneVS,pointFS));lineProg=loc(program(sceneVS,lineFS));postProg=program(postVS,postFS);compProg=program(postVS,compFS);starBuf=gl.createBuffer();dynBuf=gl.createBuffer();lineBuf=gl.createBuffer();triBuf=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,starBuf);
+gl.bufferData(gl.ARRAY_BUFFER,stars,gl.STATIC_DRAW);
+gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);
+gl.bufferData(gl.ARRAY_BUFFER,pointData.byteLength,gl.DYNAMIC_DRAW);
+gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);
+gl.bufferData(gl.ARRAY_BUFFER,lineData.byteLength,gl.DYNAMIC_DRAW);
+gl.bindBuffer(gl.ARRAY_BUFFER,triBuf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);scene=makeTarget();ping=makeTarget();pong=makeTarget();
+gl.disable(gl.DEPTH_TEST);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE)}
+function makeTarget(){const t=gl.createTexture(),f=gl.createFramebuffer();
+gl.bindTexture(gl.TEXTURE_2D,t);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+return{tex:t,fbo:f,w:0,h:0}}
+function sizeTarget(t,w,h){if(t.w===w&&t.h===h)return;
+gl.bindTexture(gl.TEXTURE_2D,t.tex);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);t.w=w;t.h=h;
+gl.bindFramebuffer(gl.FRAMEBUFFER,t.fbo);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('神经星环离屏帧缓冲不完整')}
+function activateFallback(err){
+fallback=true;
+canvas.hidden=true;
+fallbackCanvas.hidden=false;
+notice.hidden=false;
+if(!ctx2d)ctx2d=fallbackCanvas.getContext('2d');
+fallbackGradient=null;
+host.setAttribute('data-webgl-error',String(err&&err.message||err||' unavailable').slice(0,180));
+}
+function resizeGL(){
+sizeTarget(scene,canvas.width,canvas.height);
+sizeTarget(ping,Math.max(1,Math.floor(canvas.width/2)),Math.max(1,Math.floor(canvas.height/2)));
+sizeTarget(pong,ping.w,ping.h);
+}
+function putP(x,y,z,r,g,b,s){
+if(pointCount>=MAX_P)return;
+const i=pointCount++*7;
+pointData[i]=x;
+pointData[i+1]=y;
+pointData[i+2]=z;
+pointData[i+3]=r;
+pointData[i+4]=g;
+pointData[i+5]=b;
+pointData[i+6]=s;
+}
+function putL(x,y,z,X,Y,Z,r,g,b){
+if(lineCount+2>MAX_L)return;
+let i=lineCount++*7;
+lineData[i]=x;
+lineData[i+1]=y;
+lineData[i+2]=z;
+lineData[i+3]=r;
+lineData[i+4]=g;
+lineData[i+5]=b;
+lineData[i+6]=1;
+i=lineCount++*7;
+lineData[i]=X;
+lineData[i+1]=Y;
+lineData[i+2]=Z;
+lineData[i+3]=r;
+lineData[i+4]=g;
+lineData[i+5]=b;
+lineData[i+6]=1;
+}
+function buildGeometry(st,q){pointCount=0;lineCount=0;
+const ringN=Math.max(1,Math.floor(RING_N*q.particleScale));starCount=Math.max(1,Math.floor(STAR_N*q.particleScale));
+putP(0,0,0,0.15,0.75,1,72);
+putP(0,0,0,0.35,0.95,1,37);
+putP(0,0,0,0.85,0.98,1,13);
+for(let i=0;i<ringN;i++){const li=Math.min(7,Math.floor(i/ringN*8)),L=layers[li],a=(i/ringN)*TAU+rnd(i)*0.045,r=2.65+li*0.035+rnd(i+31)*0.65,y=(li-3.5)*0.055+(rnd(i+77)-0.5)*0.62;
+let bright=focus===li?1.35:0.62,load=L?L.load:0.5;
+putP(Math.cos(a)*r,y,Math.sin(a)*r,(0.08+load*0.12)*bright,(0.42+load*0.5)*bright,(0.72+load*0.28)*bright,2.6+rnd(i+8)*3.0+load*2.2)}
+for(let j=0;j<96;j++){const a=j/96*TAU,r=2.15;
+putL(Math.cos(a)*r,0,Math.sin(a)*r,Math.cos(a+TAU/96)*r,0,Math.sin(a+TAU/96)*r,0.03,0.2,0.29)}
+for(let j=0;j<96;j++){const a=j/96*TAU,r=4.25;
+putL(Math.cos(a)*r,-0.1,Math.sin(a)*r,Math.cos(a+TAU/96)*r,-0.1,Math.sin(a+TAU/96)*r,0.18,0.035,0.16)}
+for(let i=0;i<8;i++){const a=i/8*TAU,x=Math.cos(a)*3.1,z=Math.sin(a)*3.1,L=layers[i],hot=i===focus;nodePos[i*3]=x;nodePos[i*3+1]=0;nodePos[i*3+2]=z;
+putP(x,0,z,hot?1:0.12,hot?0.55:0.75,1,hot?18:12);
+putL(0,0,0,x,0,z,0.04,hot?0.5:0.18,hot?0.65:0.3);
+const nx=Math.cos((i+1)/8*TAU)*3.1,nz=Math.sin((i+1)/8*TAU)*3.1;
+putL(x,0,z,nx,0,nz,hot?0.3:0.04,hot?0.9:0.25,hot?1:0.4);if(L&&hot)putP(x,0.12,z,0.9,0.25+L.acc*0.5,1,25)}
+for(let i=0;i<24;i++){const h=st.hourly[i]||st.hourly[0],a=i/24*TAU,tempN=clamp(((h?h.temp:10)+5)/40,0,1),rainN=clamp((h?h.rain:0)/18,0,1),r=4.25,r2=r+0.18+rainN*0.75,cr=0.12+tempN*0.9,cg=0.72-tempN*0.25,cb=1-tempN*0.72;
+putL(Math.cos(a)*r,-0.1,Math.sin(a)*r,Math.cos(a)*r2,-0.1,Math.sin(a)*r2,0.65,0.08,0.55);
+putP(Math.cos(a)*r2,-0.1,Math.sin(a)*r2,cr,cg,cb,3.2+rainN*3);
+putP(Math.cos(a)*r,-0.1,Math.sin(a)*r,0.65,0.12,0.7,1.7)}
+for(let i=0;i<st.satellites.length;i++){const sat=st.satellites[i],a=anim*(0.08+i*0.012)+i/st.satellites.length*TAU,r=5.05+i*0.08,y=0.45+Math.sin(a*1.7)*0.5,bad=sat.status!=='正常';
+putP(Math.cos(a)*r,y,Math.sin(a)*r,bad?1:0.3,bad?0.55:0.95,bad?0.12:0.65,6);
+putL(Math.cos(a)*4.85,0,Math.sin(a)*4.85,Math.cos(a)*r,y,Math.sin(a)*r,bad?0.35:0.04,bad?0.18:0.3,bad?0.02:0.25)}}
+function bindGeom(p,b){gl.bindBuffer(gl.ARRAY_BUFFER,b);
+gl.enableVertexAttribArray(p.pos);
+gl.enableVertexAttribArray(p.col);
+gl.enableVertexAttribArray(p.size);
+gl.vertexAttribPointer(p.pos,3,gl.FLOAT,false,28,0);
+gl.vertexAttribPointer(p.col,3,gl.FLOAT,false,28,12);
+gl.vertexAttribPointer(p.size,1,gl.FLOAT,false,28,24)}
+function useScene(p){gl.useProgram(p===pointProg?pointProg.__p:lineProg.__p)}
+function setSceneUniforms(p){gl.uniformMatrix4fv(p.vp,false,vp);
+gl.uniform1f(p.time,anim);
+gl.uniform1f(p.dpr,DPR);
+gl.uniform1f(p.motion,1)}
+function drawScene(target,q){gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+gl.viewport(0,0,canvas.width,canvas.height);
+gl.clearColor(0.008,0.024,0.059,1);
+gl.clear(gl.COLOR_BUFFER_BIT);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+gl.useProgram(pointProg.__p);setSceneUniforms(pointProg);bindGeom(pointProg,starBuf);
+gl.drawArrays(gl.POINTS,0,starCount);
+gl.useProgram(lineProg.__p);setSceneUniforms(lineProg);bindGeom(lineProg,lineBuf);
+gl.drawArrays(gl.LINES,0,lineCount);
+gl.useProgram(pointProg.__p);bindGeom(pointProg,dynBuf);
+gl.drawArrays(gl.POINTS,0,pointCount)}
+function drawPost(target,tex,bright,dx,dy,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+gl.viewport(0,0,w,h);
+gl.useProgram(postProg);
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D,tex);
+gl.uniform1i(gl.getUniformLocation(postProg,'uTex'),0);
+gl.uniform1f(gl.getUniformLocation(postProg,'uBright'),bright);
+gl.uniform2f(gl.getUniformLocation(postProg,'uDir'),dx,dy);
+gl.bindBuffer(gl.ARRAY_BUFFER,triBuf);
+const a=gl.getAttribLocation(postProg,'aPos');
+gl.enableVertexAttribArray(a);
+gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+gl.drawArrays(gl.TRIANGLES,0,3)}
+function renderGL(q){buildGeometry(api.sim.state,q);
+gl.bindBuffer(gl.ARRAY_BUFFER,dynBuf);
+gl.bufferSubData(gl.ARRAY_BUFFER,0,pointData);
+gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);
+gl.bufferSubData(gl.ARRAY_BUFFER,0,lineData);if(q.glow){drawScene(scene.fbo,q);
+gl.disable(gl.BLEND);drawPost(ping.fbo,scene.tex,1,0,0,ping.w,ping.h);drawPost(pong.fbo,ping.tex,0,1/ping.w,0,pong.w,pong.h);drawPost(ping.fbo,pong.tex,0,0,1/ping.h,ping.w,ping.h);
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+gl.viewport(0,0,canvas.width,canvas.height);
+gl.useProgram(compProg);
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D,scene.tex);
+gl.activeTexture(gl.TEXTURE1);
+gl.bindTexture(gl.TEXTURE_2D,ping.tex);
+gl.uniform1i(gl.getUniformLocation(compProg,'uScene'),0);
+gl.uniform1i(gl.getUniformLocation(compProg,'uBloom'),1);
+gl.bindBuffer(gl.ARRAY_BUFFER,triBuf);
+const a=gl.getAttribLocation(compProg,'aPos');
+gl.enableVertexAttribArray(a);
+gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+gl.drawArrays(gl.TRIANGLES,0,3);
+gl.activeTexture(gl.TEXTURE0)}else drawScene(null,q)}
+function drawFallback(st,q){if(!ctx2d)return;
+const c=ctx2d;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#02060f';c.fillRect(0,0,W,H);if(fallbackGradient){c.fillStyle=fallbackGradient;c.fillRect(0,0,W,H)}const x=W*0.5,y=H*0.48,R=Math.min(W,H)*0.24;c.save();c.translate(x,y);c.scale(1,0.48);
+for(let j=0;j<8;j++){c.strokeStyle=j===focus?'#39f6ff':'#153c5d';c.lineWidth=j===focus?4:1;c.beginPath();c.arc(0,0,R*(0.55+j*0.065),0,TAU);c.stroke()}for(let i=0;i<st.hourly.length;i++){const a=i/24*TAU+anim*0.03,h=st.hourly[i],r=R*(1.18+(h?h.rain:0)*0.008);c.fillStyle=i%4?'#2bc8e8':'#ff4bd8';c.beginPath();c.arc(Math.cos(a)*r,Math.sin(a)*r,3+(h?h.rain:0)*0.12,0,TAU);c.fill()}c.restore();c.fillStyle='#9cfcff';c.shadowColor='#39f6ff';c.shadowBlur=q.glow?35:0;c.beginPath();c.arc(x,y,18+Math.sin(anim)*3,0,TAU);c.fill();c.shadowBlur=0}
+const layerRows=[],hourBars=[],satRows=[];
+layers.forEach((L,i)=>{const d=document.createElement('div');d.className='n-layer'+(i===0?' on':'');d.innerHTML='<span class="n-lname"></span><span class="n-ltrack"><span class="n-lfill"></span></span><span class="n-lacc"></span>';d.children[0].textContent=L.name;d.title='点击聚焦 '+L.name;d.addEventListener('click',()=>setFocus(i));$('#n-layers').appendChild(d);layerRows.push(d)});
+
+for(let i=0;i<24;i++){const d=document.createElement('div');d.className='n-hour';d.innerHTML='<span></span><i></i>';d.children[0].textContent=(hourly[i]?hourly[i].h:0)+':00';$('#n-hours').appendChild(d);hourBars.push(d)}
+sats.forEach(s=>{const d=document.createElement('div');d.className='n-sat';d.innerHTML='<i class="n-dot"></i><div><b></b><small></small></div><em></em>';d.children[1].children[0].textContent=s.code;d.children[1].children[1].textContent=s.type+' · '+s.status;$('#n-sats').appendChild(d);satRows.push(d)});
+
+function setFocus(i){focus=(i+8)%8;layerRows.forEach((r,j)=>r.classList.toggle('on',j===focus));const current=api.sim.state.model.layers||[];$('#n-focus-name').textContent=current[focus]?current[focus].name:'全星环'}
+const tempLine=$('#n-temp-line'),rainNote=$('#n-rain-note');
+function text(id,v){const e=$(id);if(e.textContent!==String(v))e.textContent=v}
+function updateHourlyChart(hs){
+const valid=hs.filter(h=>h&&Number.isFinite(Number(h.temp))&&Number.isFinite(Number(h.rain))),temps=valid.map(h=>Number(h.temp)),rains=valid.map(h=>Number(h.rain)),rainMax=Math.max(.5,...rains),totalRain=rains.reduce((a,b)=>a+b,0);
+let lo=temps.length?Math.min(...temps):0,hi=temps.length?Math.max(...temps):1;const pad=Math.max(.25,(hi-lo)*.12);lo-=pad;hi+=pad;
+const points=valid.map((h,i)=>{const x=valid.length>1?i/(valid.length-1)*100:50,y=100-(Number(h.temp)-lo)/(hi-lo)*100;return x.toFixed(2)+','+y.toFixed(2)}).join(' ');tempLine.setAttribute('points',points);
+text('#n-temp-max',temps.length?hi.toFixed(1)+'°C':'--');text('#n-temp-min',temps.length?lo.toFixed(1)+'°C':'--');text('#n-rain-scale','雨量 0–'+rainMax.toFixed(1)+'mm');
+rainNote.hidden=!hs.length||totalRain>=.5;rainNote.textContent=hs.length?'无有效降水 (<0.5mm)':'暂无逐时数据';
+hs.forEach((h,i)=>{const row=hourBars[i];if(!row)return;const rain=h&&Number.isFinite(Number(h.rain))?Number(h.rain):0;row.children[1].style.height=Math.max(rain>0?8:2,Math.min(100,rain/rainMax*100))+'%';row.title=h?h.hour+' · '+Number(h.temp).toFixed(1)+'°C · 降水 '+rain.toFixed(1)+'mm · '+(h.cond||'--'):'暂无数据';row.children[0].textContent=h?h.h+':00':'--'});
+}
+function updateHud(st){const c=st.current,m=st.model;
+text('#n-model-name',m.name);
+text('#n-model-ver',m.version+' · '+m.status.toUpperCase());
+text('#n-acc',(m.acc*100).toFixed(1));
+text('#n-latency',m.latencyMs==null?'--':m.latencyMs);
+text('#n-tasks',m.tasks);
+text('#n-clock',st.env.timeLabel);
+text('#n-date',st.env.dateLabel+' '+st.env.weekday);
+text('#n-temp',c.temp.toFixed(1));
+text('#n-feels','体感 '+c.feels.toFixed(1)+'°C');
+text('#n-aqi',c.aqi);
+text('#n-hum',c.humidity+'%');
+text('#n-wind',c.wind.toFixed(1)+' m/s');
+text('#n-rain',c.rain.toFixed(1)+' mm');
+text('#n-p24',c.precip24.toFixed(1)+' mm');m.layers.forEach((L,i)=>{const r=layerRows[i];if(!r)return;r.children[1].children[0].style.width=Math.round(L.load*100)+'%';r.children[2].textContent=Math.round(L.acc*100)+'%';r.children[0].textContent=L.name;r.title=L.name+' · 负载 '+Math.round(L.load*100)+'% · 完整度 '+Math.round(L.acc*100)+'%'});text('#n-focus-name',m.layers[focus]?m.layers[focus].name:'全星环');
+updateHourlyChart(st.hourly||[]);
+if(st.hourly[0])text('#n-h0',st.hourly[0].hour+' '+st.hourly[0].temp.toFixed(1)+'°');if(st.hourly[8])text('#n-h1',st.hourly[8].hour+' '+st.hourly[8].temp.toFixed(1)+'°');if(st.hourly[23])text('#n-h2',st.hourly[23].hour+' '+st.hourly[23].temp.toFixed(1)+'°');
+st.satellites.forEach((s,i)=>{const r=satRows[i];
+if(!r)return;r.children[0].className='n-dot'+(s.status==='正常'?'':' bad');r.children[1].children[1].textContent=s.type+' · '+s.status;r.children[2].textContent=s.latency==null?'--':Number(s.latency).toFixed(1)+'s'})}
+function updateCamera(dt,q){if(!q.reducedMotion&&!drag)az+=dt*0.055*q.motion;
+const ce=Math.cos(el);eye[0]=Math.cos(az)*ce*zoom;eye[1]=Math.sin(el)*zoom;eye[2]=Math.sin(az)*ce*zoom;matLookAt(view,eye,[0,0,0]);matMul(vp,proj,view);
+for(let i=0;i<8;i++){const x=nodePos[i*3],z=nodePos[i*3+2],X=vp[0]*x+vp[8]*z+vp[12],Y=vp[1]*x+vp[9]*z+vp[13],Z=vp[3]*x+vp[11]*z+vp[15];nodeScreen[i*2]=(X/Z*0.5+0.5)*W;nodeScreen[i*2+1]=(0.5-Y/Z*0.5)*H}}
+canvas.addEventListener('pointerdown',e=>{drag=true;moved=false;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});
+
+canvas.addEventListener('pointermove',e=>{if(!drag)return;
+const dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;az-=dx*0.006;el=clamp(el+dy*0.004,-0.15,1.15);px=e.clientX;py=e.clientY});
+
+canvas.addEventListener('pointerup',e=>{drag=false;
+if(!moved){let best=-1,bd=48*48;
+for(let i=0;i<8;i++){const dx=e.clientX-nodeScreen[i*2],dy=e.clientY-nodeScreen[i*2+1],d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}if(best>=0)setFocus(best===focus?(focus+1)%8:best)}});
+
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom+e.deltaY*0.008,7.2,15.5)},{passive:false});
+
+for(let i=0;i<STAR_N;i++){const k=i*7,a=rnd(i+1)*TAU,r=6+rnd(i+2)*7;stars[k]=Math.cos(a)*r;stars[k+1]=(rnd(i+3)-0.5)*8;stars[k+2]=Math.sin(a)*r;stars[k+3]=0.12+rnd(i+4)*0.2;stars[k+4]=0.35+rnd(i+5)*0.35;stars[k+5]=0.6+rnd(i+6)*0.4;stars[k+6]=0.65+rnd(i+7)*1.6}
+try{initGL()}catch(err){activateFallback(err)}
+api.createRuntime(host,{id:'neural',baseDpr:1,levels:[{dpr:1,particleScale:1,glow:true,label:null},{dpr:0.75,particleScale:1,glow:true,label:'已自动降清晰度 (DPR 0.75)'},{dpr:0.75,particleScale:0.5,glow:true,label:'粒子规模已减半'}],onResize(w,h,dpr,q){W=w;H=h;DPR=dpr;canvas.width=Math.round(w*q.dpr);canvas.height=Math.round(h*q.dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';fallbackCanvas.width=canvas.width;fallbackCanvas.height=canvas.height;fallbackCanvas.style.width=w+'px';fallbackCanvas.style.height=h+'px';matPerspective(proj,Math.PI/4,w/h,0.1,80);
+if(!fallback&&gl){try{gl.viewport(0,0,canvas.width,canvas.height);resizeGL()}catch(err){activateFallback(err)}}if(ctx2d){fallbackGradient=ctx2d.createRadialGradient(w*.5,h*.45,0,w*.5,h*.45,Math.max(w,h)*.55);fallbackGradient.addColorStop(0,'#092042');fallbackGradient.addColorStop(1,'#02060f')}},onFrame(dt,t,state,q){anim+=dt*q.motion;try{updateHud(state);updateCamera(dt,q);if(fallback)drawFallback(state,q);else renderGL(q)}catch(err){activateFallback(err);drawFallback(state,q)}},onKey(e){if(e.key==='r'||e.key==='R'){az=-0.55;el=0.48;zoom=9.4}},onDowngrade(level,q){host.setAttribute('data-quality-note','星环粒子 '+Math.round(q.particleScale*100)+'% · DPR '+q.dpr)}});
+
+};
+
+})();
+</script>

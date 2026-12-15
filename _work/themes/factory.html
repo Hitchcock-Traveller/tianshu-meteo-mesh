@@ -1,0 +1,355 @@
+<!-- ==================== factory : 数据装配车间 ==================== -->
+<template id="tpl-factory">
+<style>
+:host{display:block;position:absolute;inset:0;overflow:hidden;background:#070b0d;color:#e4eee9;font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+.f-wrap{position:absolute;inset:0;background:radial-gradient(ellipse at 52% 42%,#142127,#070b0d 72%)}
+.f-gl,.f-fallback{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.f-gl:active{cursor:grabbing}
+.f-scan{position:absolute;inset:58px 0 0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(105,255,189,.012) 3px 4px);box-shadow:inset 0 0 130px 25px #070b0d}
+.f-panel{position:absolute;top:72px;width:342px;max-height:calc(100% - 140px);overflow:auto;pointer-events:auto;padding:16px 17px;background:linear-gradient(150deg,rgba(13,25,27,.94),rgba(7,14,17,.82));border:1px solid rgba(105,255,189,.23);box-shadow:0 0 32px rgba(0,0,0,.28),inset 0 0 28px rgba(105,255,189,.02);backdrop-filter:blur(8px);scrollbar-width:thin;scrollbar-color:#285c4b transparent}
+.f-panel:before{content:'';position:absolute;left:0;top:0;width:28px;height:3px;background:#69ffbd;box-shadow:0 0 12px #69ffbd}
+.f-left{left:22px}
+.f-right{right:22px;width:350px;border-color:rgba(255,181,71,.25)}
+.f-right:before{background:#ffb547;box-shadow:0 0 12px #ffb547}
+.f-kicker{font:10px ui-monospace,'Cascadia Mono',Consolas,monospace;letter-spacing:.2em;color:#68b99a}
+.f-title{margin:5px 0 2px;font-size:20px;letter-spacing:.04em;color:#effcf5;
+text-shadow:0 0 17px rgba(105,255,189,.32)}
+.f-sub{font:10px ui-monospace,Consolas,monospace;color:#698c7e;letter-spacing:.1em}
+.f-production{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:7px;margin:15px 0 13px}
+.f-big{padding:10px 7px;background:rgba(105,255,189,.045);border-bottom:2px solid rgba(105,255,189,.25)}
+.f-big b{display:block;font:700 25px ui-monospace,Consolas,monospace;color:#c9ffe5;font-variant-numeric:tabular-nums}
+.f-big:nth-child(2) b{color:#ffcf83}
+.f-big:nth-child(3) b{color:#69ffbd}
+.f-big span{font-size:9px;color:#769787}
+.f-sec{display:flex;justify-content:space-between;align-items:center;margin:13px 0 8px;font-size:11px;letter-spacing:.11em;color:#9bd7bc}
+.f-sec em{font:9px ui-monospace,Consolas,monospace;color:#557a6a;font-style:normal}
+.f-lines{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.f-line{padding:9px;cursor:pointer;background:rgba(90,150,125,.055);border:1px solid rgba(105,255,189,.1);transition:.15s}
+.f-line:hover{border-color:rgba(105,255,189,.45)}
+.f-line.on{background:rgba(105,255,189,.13);border-color:#69ffbd;box-shadow:inset 3px 0 #69ffbd}
+.f-line.stop{border-left:3px solid #ff6b62}
+.f-lhead{display:flex;justify-content:space-between;gap:5px;font-size:10px;color:#c1d9cd}
+.f-lhead i{font-style:normal;color:#69ffbd}
+.f-line.stop .f-lhead i{color:#ff8c78}
+.f-lnums{display:flex;justify-content:space-between;gap:4px;margin-top:7px;font:10px ui-monospace,Consolas,monospace;color:#8fb6a3;font-variant-numeric:tabular-nums}
+.f-job{display:grid;grid-template-columns:105px 1fr 35px;gap:7px;align-items:center;margin:7px 0}
+.f-job label{overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:#8caa9c}
+.f-jtrack{height:5px;background:#172b25}
+.f-jfill{height:100%;background:linear-gradient(90deg,#329b72,#a4ffd0);box-shadow:0 0 7px rgba(105,255,189,.35)}
+.f-job b{text-align:right;font:10px ui-monospace,Consolas,monospace;color:#bad7c8}
+.f-qc{padding:9px 0;border-bottom:1px solid rgba(255,181,71,.09)}
+.f-qhead{display:flex;justify-content:space-between;font-size:10px;color:#a89f88}
+.f-qhead b{font:14px ui-monospace,Consolas,monospace;color:#ffe1ac;font-variant-numeric:tabular-nums}
+.f-band{position:relative;height:6px;margin-top:8px;background:#2b2920}
+.f-tol{position:absolute;top:0;height:100%;background:rgba(105,255,189,.25)}
+.f-marker{position:absolute;top:-3px;width:2px;height:12px;background:#ffb547;box-shadow:0 0 6px #ffb547}
+.f-scale{display:flex;justify-content:space-between;margin-top:4px;font:8px ui-monospace,Consolas,monospace;color:#6d7266}
+.f-station{display:grid;grid-template-columns:8px 46px 1fr auto;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(120,150,130,.07);font-size:9px}
+.f-sdot{width:5px;height:5px;background:#69ffbd;box-shadow:0 0 5px #69ffbd}
+.f-station.degraded .f-sdot{background:#ffb547}
+.f-station.offline .f-sdot{background:#ff5c5c}
+.f-station b{font:9px ui-monospace,Consolas,monospace;color:#9db7a8}
+.f-station span{color:#b8c9bd}
+.f-station em{font:9px ui-monospace,Consolas,monospace;color:#789586;font-style:normal}
+.f-warning{padding:7px 8px;margin:6px 0;background:rgba(255,181,71,.055);border-left:2px solid #ffb547;font-size:9px;color:#d6c6a5}
+.f-warning.red{border-color:#ff3b5c}
+.f-warning.orange{border-color:#ff9f43}
+.f-warning.yellow{border-color:#f8d34b}
+.f-warning.blue{border-color:#54a8ff}
+.f-warning b{display:block;margin-bottom:2px;font-size:10px;color:#ffe0a3}
+.f-warning small{color:#857c69}
+.f-toolbar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:13px;min-width:520px;max-width:44vw;padding:9px 12px;pointer-events:auto;background:rgba(9,18,19,.85);border:1px solid rgba(105,255,189,.2);font:10px ui-monospace,Consolas,monospace;color:#82aa96}
+.f-detail{flex:1;min-width:0;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.f-detail b{color:#69ffbd}
+.f-btn{padding:6px 10px;white-space:nowrap;cursor:pointer;color:#d7f6e5;background:#152a22;border:1px solid #3a765a;font:10px ui-monospace,Consolas,monospace}
+.f-btn:hover{border-color:#69ffbd}
+.f-hint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);pointer-events:none;font:10px ui-monospace,Consolas,monospace;color:#7aa58f;white-space:nowrap;text-shadow:0 1px 4px #000}
+.f-notice{position:absolute;left:50%;top:68px;transform:translateX(-50%);padding:8px 16px;color:#ffb547;background:#241b0d;border:1px solid #876127;font-size:12px;pointer-events:none}
+@media(max-width:1500px){.f-panel{left:14px;width:304px;padding:13px}
+.f-right{left:auto;right:14px;width:312px}
+.f-title{font-size:20px}
+.f-toolbar{min-width:420px}
+.f-job{grid-template-columns:92px 1fr 32px}
+.f-big b{font-size:22px}}
+@media(max-height:800px){.f-panel{top:64px;max-height:calc(100% - 116px)}
+.f-production{margin:9px 0}
+.f-toolbar{bottom:12px}
+.f-hint{bottom:57px}
+.f-station{padding:3px 0}
+.f-qc{padding:6px 0}}
+</style>
+<div class="f-wrap">
+<canvas class="f-gl" aria-label="数据装配车间三维交互画布"></canvas><canvas class="f-fallback" hidden></canvas><div class="f-scan"></div>
+<section class="f-panel f-left">
+<div class="f-kicker">DATA ASSEMBLY CELL 04</div><h1 class="h-title f-title">数据装配车间 · 实时数据管线</h1><div class="f-sub">REAL DATA PIPELINE · HUNAN / UTC+8</div>
+<div class="f-production"><div class="f-big"><b><span id="f-produced">128</span><small>/<span id="f-target">200</span></b><span>已填字段 / 计划字段</span></div><div class="f-big"><b id="f-rate">--</b><span>本轮数据字节</span></div><div class="f-big"><b id="f-yield">--</b><span>数据完整度</span></div></div>
+<div class="f-sec">四条数据装配线<em>CLICK LANE / CARD</em></div><div class="f-lines" id="f-lines"></div>
+<div class="f-sec">数据批次进度<em>LIVE JOBS</em></div><div id="f-jobs"></div>
+</section>
+<section class="f-panel f-right">
+<div class="f-kicker">DATA QUALITY CONTROL</div><div class="f-sec">数据质检环境<em id="f-qc-time">--:--</em></div>
+<div class="f-qc"><div class="f-qhead">环境温度<b id="f-temp">--</b></div><div class="f-band"><i class="f-tol" style="left:16.7%;width:50%"></i><i class="f-marker" id="f-temp-mark"></i></div><div class="f-scale"><span>0°C</span><span>允差 5–20°C</span><span>30°C</span></div></div>
+<div class="f-qc"><div class="f-qhead">环境气压<b id="f-pressure">--</b></div><div class="f-band"><i class="f-tol" style="left:14.3%;width:57.1%"></i><i class="f-marker" id="f-pressure-mark"></i></div><div class="f-scale"><span>990</span><span>允差 995–1015</span><span>1025</span></div></div>
+<div class="f-qc"><div class="f-qhead">相对湿度<b id="f-humidity">68%</b></div><div class="f-band"><i class="f-tol" style="left:12.5%;width:68.8%"></i><i class="f-marker" id="f-humidity-mark"></i></div><div class="f-scale"><span>20%</span><span>允差 30–85%</span><span>100%</span></div></div>
+<div class="f-sec">城市格点 / 完整度<em>12 GRID POINTS</em></div><div id="f-stations"></div>
+<div class="f-sec">当前预警<em>蓝 / 黄 / 橙 / 红</em></div><div id="f-warnings"></div>
+</section>
+<div class="f-hint">拖拽调整视角 ±15° · 点击产线高亮 · 机械臂采用双连杆解析 IK · R 复位</div>
+<div class="f-toolbar"><div class="f-detail">当前 <b id="f-line-name">预报线</b> · <span id="f-line-detail">成功率 -- · 速率 --</span></div><button type="button" class="f-btn" id="f-shadow">阴影 开</button></div>
+<div class="f-notice" id="f-notice" hidden>WebGL 不可用 · 已切换 2D 降级</div>
+</div>
+</template>
+<script>
+(function(){
+'use strict';
+window.THEME_DATA_NOTES=window.THEME_DATA_NOTES||{};
+window.THEME_DATA_NOTES['factory']={title:'数据装配车间 · DATA ASSEMBLY',vars:['HF.sim.state.factory（真实数据管线：已填/计划字段、完整度、lines 与 jobs）','HF.sim.state.current（Open-Meteo 实况，作为数据质检环境读数）','HF.sim.state.stations（Open-Meteo 12 城市格点完整度）','HF.sim.state.warnings（NMC 湖南预警）','HF.sim.state.ops（本轮字节、延迟与源健康）','HF.sim.state.env（北京时间）'],advance:'HF.sim.step(dt)（由 api.createRuntime 每帧调用；live 下仅推进时钟）',replace:'替换 HF.data 中的 fetch/normalize 即可，渲染不用改；factory.lines/jobs 为预报、空气质量、城市、监测等真实数据管线指标，几何与 IK 保持复用。',keys:'点击产线卡片或三维输送线聚焦；拖拽水平调整视角；按钮切换阴影；R 复位视角'};
+window.mountFactory=function mountFactory(root,host,api){
+const $=s=>root.querySelector(s),canvas=$('.f-gl'),fallbackCanvas=$('.f-fallback'),notice=$('#f-notice');
+const TAU=Math.PI*2,MAX_V=24000,STRIDE=10,BASE_YAW=0.72;
+let gl=null,ctx2d=null,fallback=false,W=1,H=1,DPR=1,anim=0,yaw=BASE_YAW,pitch=0.67,selected=0,shadowPref=true;
+let drag=false,moved=false,px=0,py=0,startYaw=BASE_YAW,parallaxX=0,parallaxY=0;
+let meshProg=null,meshBuf=null,vCount=0;
+const mesh=new Float32Array(MAX_V*STRIDE),vp=new Float32Array(16),proj=new Float32Array(16),view=new Float32Array(16),eye=new Float32Array(3),center=new Float32Array(3);
+const scratch=new Float32Array(24),ikOut=new Float32Array(4),laneScreen=new Float32Array(8),phases=new Float32Array(4);
+const lines=api.sim.state.factory.lines,jobs=api.sim.state.factory.jobs,stations=api.sim.state.stations;
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+function matPerspective(o,f,a,n,fa){
+const t=1/Math.tan(f/2),nf=1/(n-fa);o.fill(0);o[0]=t/a;o[5]=t;o[10]=(fa+n)*nf;o[11]=-1;o[14]=2*fa*n*nf;
+}
+function matLookAt(o,e,c){
+let zx=e[0]-c[0],zy=e[1]-c[1],zz=e[2]-c[2],l=1/Math.hypot(zx,zy,zz);zx*=l;zy*=l;zz*=l;
+let xx=zz,xz=-zx,xl=1/Math.hypot(xx,xz);xx*=xl;xz*=xl;
+const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;
+o[0]=xx;o[1]=yx;o[2]=zx;o[3]=0;o[4]=0;o[5]=yy;o[6]=zy;o[7]=0;o[8]=xz;o[9]=yz;o[10]=zz;o[11]=0;
+o[12]=-(xx*e[0]+xz*e[2]);o[13]=-(yx*e[0]+yy*e[1]+yz*e[2]);o[14]=-(zx*e[0]+zy*e[1]+zz*e[2]);o[15]=1;
+}
+function matMul(o,a,b){
+const a00=a[0],a01=a[1],a02=a[2],a03=a[3],a10=a[4],a11=a[5],a12=a[6],a13=a[7],a20=a[8],a21=a[9],a22=a[10],a23=a[11],a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+for(let c=0;c<4;c++){
+const b0=b[c*4],b1=b[c*4+1],b2=b[c*4+2],b3=b[c*4+3];
+o[c*4]=b0*a00+b1*a10+b2*a20+b3*a30;o[c*4+1]=b0*a01+b1*a11+b2*a21+b3*a31;o[c*4+2]=b0*a02+b1*a12+b2*a22+b3*a32;o[c*4+3]=b0*a03+b1*a13+b2*a23+b3*a33;
+}}
+function shader(type,src){
+const s=gl.createShader(type);
+gl.shaderSource(s,src);
+gl.compileShader(s);
+if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const msg=gl.getShaderInfoLog(s);
+gl.deleteShader(s);throw new Error('工厂着色器编译失败: '+msg)}
+return s;
+}
+function program(vs,fs){
+const p=gl.createProgram(),v=shader(gl.VERTEX_SHADER,vs),f=shader(gl.FRAGMENT_SHADER,fs);
+gl.attachShader(p,v);
+gl.attachShader(p,f);
+gl.linkProgram(p);
+gl.deleteShader(v);
+gl.deleteShader(f);
+if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('工厂程序链接失败: '+gl.getProgramInfoLog(p));
+return p;
+}
+const meshVS='precision highp float;attribute vec3 aPos;attribute vec3 aNormal;attribute vec3 aColor;attribute float aEmissive;uniform mat4 uVP;varying vec3 vBase;varying float vLight;varying float vEm;varying float vDepth;void main(){vec3 n=normalize(aNormal);float hemi=0.30+0.34*max(n.y,0.0);float lambert=0.58*max(dot(n,normalize(vec3(-0.45,0.82,0.35))),0.0);vLight=hemi+lambert;vBase=aColor;vEm=aEmissive;gl_Position=uVP*vec4(aPos,1.0);vDepth=gl_Position.w;}';
+const meshFS='precision highp float;varying vec3 vBase;varying float vLight;varying float vEm;varying float vDepth;uniform float uGlow;void main(){vec3 c=vBase*(vLight+vEm*1.35);float alpha=1.0;if(uGlow>0.5){c=vBase*vEm*0.7;alpha=0.42;}float fog=smoothstep(15.0,29.0,vDepth)*(1.0-uGlow);c=mix(c,vec3(0.027,0.043,0.051),fog);gl_FragColor=vec4(c,alpha);}';
+function initGL(){
+gl=canvas.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});
+if(!gl)throw new Error('WebGL1 context unavailable');
+meshProg=program(meshVS,meshFS);meshBuf=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,meshBuf);
+gl.bufferData(gl.ARRAY_BUFFER,mesh.byteLength,gl.DYNAMIC_DRAW);
+gl.enable(gl.DEPTH_TEST);
+gl.depthFunc(gl.LEQUAL);
+gl.disable(gl.CULL_FACE);
+}
+function activateFallback(err){
+fallback=true;canvas.hidden=true;fallbackCanvas.hidden=false;notice.hidden=false;
+if(!ctx2d)ctx2d=fallbackCanvas.getContext('2d');
+host.setAttribute('data-webgl-error',String(err&&err.message||err||'unavailable').slice(0,180));
+}
+function vertex(x,y,z,nx,ny,nz,r,g,b,e){
+if(vCount>=MAX_V)return;const i=vCount*STRIDE;
+mesh[i]=x;mesh[i+1]=y;mesh[i+2]=z;mesh[i+3]=nx;mesh[i+4]=ny;mesh[i+5]=nz;mesh[i+6]=r;mesh[i+7]=g;mesh[i+8]=b;mesh[i+9]=e;vCount++;
+}
+function quad(ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz,nx,ny,nz,r,g,b,e){
+vertex(ax,ay,az,nx,ny,nz,r,g,b,e);vertex(bx,by,bz,nx,ny,nz,r,g,b,e);vertex(cx,cy,cz,nx,ny,nz,r,g,b,e);
+vertex(ax,ay,az,nx,ny,nz,r,g,b,e);vertex(cx,cy,cz,nx,ny,nz,r,g,b,e);vertex(dx,dy,dz,nx,ny,nz,r,g,b,e);
+}
+function box(cx,cy,cz,sx,sy,sz,r,g,b,e){
+const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
+quad(x0,y1,z0,x1,y1,z0,x1,y1,z1,x0,y1,z1,0,1,0,r,g,b,e);
+quad(x0,y0,z1,x1,y0,z1,x1,y0,z0,x0,y0,z0,0,-1,0,r,g,b,e);
+quad(x0,y0,z1,x0,y1,z1,x1,y1,z1,x1,y0,z1,0,0,1,r,g,b,e);
+quad(x1,y0,z0,x1,y1,z0,x0,y1,z0,x0,y0,z0,0,0,-1,r,g,b,e);
+quad(x1,y0,z1,x1,y1,z1,x1,y1,z0,x1,y0,z0,1,0,0,r,g,b,e);
+quad(x0,y0,z0,x0,y1,z0,x0,y1,z1,x0,y0,z1,-1,0,0,r,g,b,e);
+}
+function segment(ax,ay,az,bx,by,bz,w,r,g,b,e){
+let dx=bx-ax,dy=by-ay,dz=bz-az;const len=Math.hypot(dx,dy,dz)||1;dx/=len;dy/=len;dz/=len;
+let ux=dz,uy=0,uz=-dx,ul=Math.hypot(ux,uz);
+if(ul<0.001){ux=1;uz=0;ul=1}ux=ux/ul*w/2;uz=uz/ul*w/2;
+const vx=(dy*uz-dz*uy)*0.5,vy=(dz*ux-dx*uz)*0.5,vz=(dx*uy-dy*ux)*0.5;
+for(let i=0;i<8;i++){const p=i<4?0:1,su=(i===1||i===2||i===5||i===6)?1:-1,sv=(i>=2&&i<=5)?1:-1;scratch[i*3]=(p?bx:ax)+su*ux+sv*vx;scratch[i*3+1]=(p?by:ay)+su*uy+sv*vy;scratch[i*3+2]=(p?bz:az)+su*uz+sv*vz}
+quad(scratch[0],scratch[1],scratch[2],scratch[3],scratch[4],scratch[5],scratch[6],scratch[7],scratch[8],scratch[9],scratch[10],scratch[11],-dx,-dy,-dz,r,g,b,e);
+quad(scratch[12],scratch[13],scratch[14],scratch[15],scratch[16],scratch[17],scratch[18],scratch[19],scratch[20],scratch[21],scratch[22],scratch[23],dx,dy,dz,r,g,b,e);
+for(let i=0;i<4;i++){const j=(i+1)%4,a=i*3,b0=j*3,c=(j+4)*3,d=(i+4)*3;quad(scratch[a],scratch[a+1],scratch[a+2],scratch[b0],scratch[b0+1],scratch[b0+2],scratch[c],scratch[c+1],scratch[c+2],scratch[d],scratch[d+1],scratch[d+2],ux,uy,uz,r,g,b,e)}
+}
+function shadow(cx,cz,sx,sz){
+quad(cx-sx/2,0.025,cz-sz/2,cx+sx/2,0.025,cz-sz/2,cx+sx/2,0.025,cz+sz/2,cx-sx/2,0.025,cz+sz/2,0,1,0,0.015,0.025,0.023,0);
+}
+function ik2(x,y,l1,l2,out){
+const d=clamp(Math.hypot(x,y),Math.abs(l1-l2)+0.001,l1+l2-0.001),base=Math.atan2(y,x);
+const c=clamp((d*d+l1*l1-l2*l2)/(2*d*l1),-1,1),a=base-Math.acos(c);
+const ex=Math.cos(a)*l1,ey=Math.sin(a)*l1;
+out[0]=ex;out[1]=ey;out[2]=x;out[3]=y;
+}
+function buildFactory(st,q,shadows){
+vCount=0;
+box(0,-0.16,0,18,0.3,13,0.075,0.115,0.12,0);
+for(let x=-9;x<=9;x++)box(x,0.005,0,0.018,0.018,13,0.12,0.24,0.22,0);
+for(let z=-6;z<=6;z++)box(0,0.008,z,18,0.018,0.018,0.12,0.24,0.22,0);
+box(0,0.04,-6.25,18,0.12,0.12,0.28,0.48,0.38,0.08);box(0,0.04,6.25,18,0.12,0.12,0.28,0.48,0.38,0.08);
+for(let i=0;i<4;i++){
+const z=-4.5+i*3,L=st.factory.lines[i],job=st.factory.jobs[i],hot=i===selected,run=L.status==='running';
+if(shadows)shadow(0,z,13.2,1.65);
+box(0,0.24,z,13,0.42,1.35,hot?0.09:0.065,hot?0.26:0.15,hot?0.23:0.14,hot?0.12:0);
+box(0,0.49,z-0.65,13.2,0.12,0.09,0.3,0.52,0.39,0.04);box(0,0.49,z+0.65,13.2,0.12,0.09,0.3,0.52,0.39,0.04);
+for(let r=0;r<15;r++)box(-6.1+r*0.87,0.49,z,0.055,0.07,1.1,0.2,0.29,0.26,0);
+box(-6.45,0.95,z,0.18,1.8,1.5,0.15,0.25,0.22,0);box(6.45,0.75,z,0.18,1.4,1.5,0.15,0.25,0.22,0);
+const units=Math.max(1,Math.floor(7*q.particleScale));
+for(let u=0;u<units;u++){
+const p=((job?job.progress:0)+phases[i]+u/units)%1,x=-5.8+p*11.6,y=0.78;
+if(shadows)shadow(x,z,0.72,0.65);
+box(x,y,z,0.64,0.5,0.58,hot?0.65:0.42,hot?0.78:0.63,hot?0.58:0.43,run?0.03:0);
+box(x,y+0.34,z,0.24,0.2,0.25,0.76,0.86,0.72,0.05);
+box(x+0.23,y+0.04,z+0.3,0.08,0.12,0.03,run?0.2:1,run?0.9:0.35,run?0.55:0.08,run?0.7:1.2);
+}}
+for(let i=0;i<3;i++){
+const z=-3+i*3,bx=2.6,by=0.68,bz=z+0.95,job=st.factory.jobs[i],p=job?job.progress:0;
+const tx=Math.cos(p*TAU+anim*0.35+i)*1.15,ty=1.15+Math.sin(p*TAU+anim*0.35+i)*0.72;
+ik2(tx,ty,1.55,1.35,ikOut);
+if(shadows)shadow(bx,bz,1.25,1.1);
+box(bx,0.35,bz,0.95,0.7,0.9,0.18,0.28,0.25,0);box(bx,0.78,bz,0.56,0.22,0.56,0.72,0.48,0.12,0.06);
+const ex=bx+ikOut[0],ey=by+ikOut[1],txw=bx+ikOut[2],tyw=by+ikOut[3];
+segment(bx,by,bz,ex,ey,bz,0.34,0.78,0.55,0.16,0.02);
+segment(ex,ey,bz,txw,tyw,bz,0.25,0.32,0.65,0.51,0.04);
+box(ex,ey,bz,0.42,0.42,0.42,0.12,0.19,0.18,0);box(txw,tyw,bz,0.25,0.25,0.34,0.75,0.85,0.62,0.12);
+segment(txw,tyw,bz,txw,tyw-0.42,bz,0.1,0.5,0.75,0.57,0.06);
+}
+const beacon=1.1+Math.sin(anim*4.2)*0.65;
+box(-7.2,1.1,-5.3,0.22,2.2,0.22,0.25,0.31,0.26,0);box(-7.2,2.25,-5.3,0.5,0.22,0.5,1,0.26,0.06,beacon);
+box(-7.2,2.55,-5.3,0.32,0.35,0.32,1,0.55,0.08,beacon*1.4);
+for(let i=0;i<4;i++){const x=-7.4+i*0.48;box(x,0.65,5.55,0.28,1.3,0.35,0.16,0.29,0.24,0);box(x,1.35,5.55,0.18,0.12,0.2,0.3,0.9,0.6,0.35)}
+}
+function updateCamera(){
+const ry=yaw+parallaxX,rp=pitch+parallaxY,cp=Math.cos(rp),radius=18.5;
+center[0]=0;center[1]=0.7;center[2]=0;
+eye[0]=Math.sin(ry)*cp*radius;eye[1]=Math.sin(rp)*radius+1.2;eye[2]=Math.cos(ry)*cp*radius;
+matLookAt(view,eye,center);matMul(vp,proj,view);
+for(let i=0;i<4;i++){
+const z=-4.5+i*3,X=vp[8]*z+vp[12],Y=vp[9]*z+vp[13],Z=vp[11]*z+vp[15];
+laneScreen[i*2]=(X/Z*0.5+0.5)*W;laneScreen[i*2+1]=(0.5-Y/Z*0.5)*H;
+}}
+function renderGL(st,q){
+buildFactory(st,q,q.shadows&&shadowPref);
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+gl.viewport(0,0,canvas.width,canvas.height);
+gl.clearColor(0.027,0.043,0.051,1);
+gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+gl.useProgram(meshProg);
+gl.uniformMatrix4fv(gl.getUniformLocation(meshProg,'uVP'),false,vp);
+gl.uniform1f(gl.getUniformLocation(meshProg,'uGlow'),0);
+gl.bindBuffer(gl.ARRAY_BUFFER,meshBuf);
+gl.bufferSubData(gl.ARRAY_BUFFER,0,mesh);
+const ap=gl.getAttribLocation(meshProg,'aPos'),an=gl.getAttribLocation(meshProg,'aNormal'),ac=gl.getAttribLocation(meshProg,'aColor'),ae=gl.getAttribLocation(meshProg,'aEmissive');
+gl.enableVertexAttribArray(ap);
+gl.enableVertexAttribArray(an);
+gl.enableVertexAttribArray(ac);
+gl.enableVertexAttribArray(ae);
+gl.vertexAttribPointer(ap,3,gl.FLOAT,false,40,0);
+gl.vertexAttribPointer(an,3,gl.FLOAT,false,40,12);
+gl.vertexAttribPointer(ac,3,gl.FLOAT,false,40,24);
+gl.vertexAttribPointer(ae,1,gl.FLOAT,false,40,36);
+gl.drawArrays(gl.TRIANGLES,0,vCount);
+if(q.glow){gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+gl.depthMask(false);
+gl.uniform1f(gl.getUniformLocation(meshProg,'uGlow'),1);
+gl.drawArrays(gl.TRIANGLES,0,vCount);
+gl.depthMask(true);
+gl.disable(gl.BLEND)}
+}
+function drawFallback(st,q){
+if(!ctx2d)return;const c=ctx2d;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#070b0d';c.fillRect(0,0,W,H);
+const ox=W*0.5,oy=H*0.49,s=Math.min(W,H)*0.055;
+c.strokeStyle='#1b3c31';c.lineWidth=1;
+for(let i=-8;i<=8;i++){c.beginPath();c.moveTo(ox+i*s,oy-5*s);c.lineTo(ox+i*s,oy+5*s);c.stroke()}
+for(let i=0;i<4;i++){
+const z=(i-1.5)*s*1.7,L=st.factory.lines[i],job=st.factory.jobs[i];c.fillStyle=i===selected?'#285f49':'#18362c';c.fillRect(ox-6*s,oy+z-12,12*s,24);
+c.fillStyle=L.status==='running'?'#69ffbd':'#ff8c78';
+const units=Math.max(1,Math.floor(7*q.particleScale));
+for(let u=0;u<units;u++){const p=((job?job.progress:0)+phases[i]+u/units)%1;c.fillRect(ox-5.7*s+p*11.4*s,oy+z-7,9,9)}
+const job2=st.factory.jobs[Math.min(i,2)];ik2(Math.cos((job2?job2.progress:0)*TAU+anim*.35+i)*1.15,1.15+Math.sin((job2?job2.progress:0)*TAU+anim*.35+i)*.72,1.55,1.35,ikOut);
+c.strokeStyle='#d69b3f';c.lineWidth=4;c.beginPath();c.moveTo(ox+2.6*s,oy+z-25);c.lineTo(ox+(2.6+ikOut[0])*s,oy+z-25-ikOut[1]*s);c.lineTo(ox+(2.6+ikOut[2])*s,oy+z-25-ikOut[3]*s);c.stroke();
+}}
+const lineRows=[],jobRows=[],stationRows=[],warningRows=[];
+function setSelected(i){selected=(i+4)%4;lineRows.forEach((r,j)=>r.classList.toggle('on',j===selected))}
+lines.forEach((L,i)=>{
+const d=document.createElement('div');d.className='f-line'+(i===0?' on':'');d.innerHTML='<div class="f-lhead"><span></span><i></i></div><div class="f-lnums"><b></b><em></em></div>';
+d.addEventListener('click',()=>setSelected(i));$('#f-lines').appendChild(d);lineRows.push(d);
+});
+jobs.forEach(()=>{const d=document.createElement('div');d.className='f-job';d.innerHTML='<label></label><span class="f-jtrack"><span class="f-jfill"></span></span><b></b>';$('#f-jobs').appendChild(d);jobRows.push(d)});
+stations.forEach(s=>{const d=document.createElement('div');d.className='f-station';d.innerHTML='<i class="f-sdot"></i><b></b><span></span><em></em>';d.children[1].textContent=s.id;$('#f-stations').appendChild(d);stationRows.push(d)});
+for(let i=0;i<2;i++){const d=document.createElement('div');d.className='f-warning';d.innerHTML='<b></b><small></small>';$('#f-warnings').appendChild(d);warningRows.push(d)}
+function text(id,v){const e=$(id);if(e.textContent!==String(v))e.textContent=v}
+function mark(id,v,min,max){$(id).style.left=clamp((v-min)/(max-min)*100,0,100)+'%'}
+function updateHud(st,q){
+const f=st.factory,c=st.current;
+text('#f-produced',f.produced);
+text('#f-target',f.target);
+text('#f-yield',(f.yieldRate*100).toFixed(1)+'%');
+text('#f-rate',st.ops.ingestRate);
+text('#f-qc-time',st.env.timeLabel);
+text('#f-temp',c.temp.toFixed(1)+'°C');
+text('#f-pressure',c.pressure.toFixed(1)+' hPa');
+text('#f-humidity',c.humidity+'%');mark('#f-temp-mark',c.temp,0,30);mark('#f-pressure-mark',c.pressure,990,1025);mark('#f-humidity-mark',c.humidity,20,100);
+f.lines.forEach((L,i)=>{const r=lineRows[i],run=L.status==='running';r.classList.toggle('stop',!run);r.children[0].children[0].textContent=L.name;r.children[0].children[1].textContent=run?'正常':'异常';r.children[1].children[0].textContent='成功率 '+Math.round(L.oee*100)+'%';r.children[1].children[1].textContent=L.speed.toFixed(1)+' 条/s'});
+f.jobs.forEach((j,i)=>{const r=jobRows[i];r.children[0].textContent=j.id+' '+j.name;r.children[1].children[0].style.width=Math.round(j.progress*100)+'%';r.children[2].textContent=Math.round(j.progress*100)+'%';r.title=j.name});
+st.stations.forEach((s,i)=>{const r=stationRows[i];r.className='f-station '+s.status;r.children[2].textContent=s.name+' · '+s.type;r.children[3].textContent=Math.round(s.signal)+'%'});
+const ws=st.warnings||[];for(let i=0;i<2;i++){const w=ws[i],r=warningRows[i];r.hidden=!w&&!(i===0&&ws.length===0);if(w){r.className='f-warning '+w.level;r.children[0].textContent=w.title;r.children[1].textContent=w.area+' · '+w.issuedAt}else if(i===0){r.className='f-warning';r.children[0].textContent='当前无湖南生效预警';r.children[1].textContent='中央气象台 · 当前无展示条目'}}
+const L=f.lines[selected];
+text('#f-line-name',L.name);
+text('#f-line-detail','成功率 '+Math.round(L.oee*100)+'% · 速率 '+L.speed.toFixed(2)+' 条/s · '+(L.status==='running'?'稳定运行':'需要复核'));
+text('#f-shadow',q.shadows&&shadowPref?'阴影 开':'阴影 关');
+}
+canvas.addEventListener('pointerdown',e=>{drag=true;moved=false;px=e.clientX;py=e.clientY;startYaw=yaw;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{
+if(drag){const dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;yaw=clamp(startYaw-dx*0.003,BASE_YAW-Math.PI/12,BASE_YAW+Math.PI/12)}
+else{parallaxX=(e.clientX/W-0.5)*0.035;parallaxY=(e.clientY/H-0.5)*0.018}
+});
+canvas.addEventListener('pointerleave',()=>{if(!drag){parallaxX=0;parallaxY=0}});
+canvas.addEventListener('pointerup',e=>{
+drag=false;if(moved)return;let best=-1,bd=170*170;
+for(let i=0;i<4;i++){const dx=e.clientX-laneScreen[i*2],dy=(e.clientY-laneScreen[i*2+1])*2.2,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}
+if(best>=0)setSelected(best);
+});
+$('#f-shadow').addEventListener('click',()=>{shadowPref=!shadowPref;api.toast(shadowPref?'装配车间阴影偏好：开（仍受质量档约束）':'装配车间阴影偏好：关')});
+try{initGL()}catch(err){activateFallback(err)}
+api.createRuntime(host,{id:'factory',baseDpr:1,levels:[
+{dpr:1,particleScale:1,glow:true,shadows:true,label:null},
+{dpr:0.75,particleScale:1,glow:true,shadows:true,label:'已自动降清晰度 (DPR 0.75)'},
+{dpr:0.75,particleScale:0.5,glow:true,shadows:true,label:'粒子规模已减半'},
+{dpr:0.6,particleScale:0.5,glow:false,shadows:false,label:'已关闭辉光/阴影'}
+],onResize(w,h,dpr,q){
+W=w;H=h;DPR=dpr;canvas.width=Math.round(w*q.dpr);canvas.height=Math.round(h*q.dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';
+fallbackCanvas.width=canvas.width;fallbackCanvas.height=canvas.height;fallbackCanvas.style.width=w+'px';fallbackCanvas.style.height=h+'px';
+matPerspective(proj,Math.PI/4.2,w/h,0.1,70);if(!fallback&&gl)gl.viewport(0,0,canvas.width,canvas.height);
+},onFrame(dt,t,state,q){
+anim+=dt*q.motion;
+for(let i=0;i<4;i++)phases[i]=(phases[i]+dt*q.motion*state.factory.lines[i].speed*0.018)%1;
+try{updateHud(state,q);updateCamera();if(fallback)drawFallback(state,q);else renderGL(state,q)}catch(err){activateFallback(err);drawFallback(state,q)}
+},onKey(e){if(e.key==='r'||e.key==='R'){yaw=BASE_YAW;pitch=0.67;parallaxX=0;parallaxY=0}},onDowngrade(level,q){if(!q.shadows)host.setAttribute('data-quality-note','最终质量档：辉光与阴影关闭')}});
+};
+})();
+</script>

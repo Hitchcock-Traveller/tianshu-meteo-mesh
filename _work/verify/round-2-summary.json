@@ -1,0 +1,114 @@
+{
+  "round": 2,
+  "startedAt": "2026-12-15T19:33:39.934Z",
+  "finishedAt": "2026-12-15T19:35:58.570Z",
+  "summary": {
+    "round": 2,
+    "total": 14,
+    "pass": 14,
+    "fail": 0,
+    "readmePending": false,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "pageErrors": 0,
+    "nonFileRequests": 232,
+    "invalidRuntimeRequests": 0,
+    "externalHosts": [
+      "air-quality-api.open-meteo.com",
+      "api.open-meteo.com",
+      "api.rainviewer.com",
+      "gibs.earthdata.nasa.gov",
+      "tilecache.rainviewer.com",
+      "typhoon.nmc.cn",
+      "www.nmc.cn"
+    ],
+    "exitCode": 0
+  },
+  "summaryLine": "SUMMARY round=2 total=14 pass=14 fail=0 consoleErrors=0 consoleWarnings=0 pageErrors=0 nonFileRequests=232 externalHosts=7 screenshots=10 exitCode=0",
+  "results": [
+    {
+      "id": "C1",
+      "status": "PASS",
+      "durationMs": 378,
+      "error": null
+    },
+    {
+      "id": "C2",
+      "status": "PASS",
+      "durationMs": 4,
+      "error": null
+    },
+    {
+      "id": "C3",
+      "status": "PASS",
+      "durationMs": 1267,
+      "error": null
+    },
+    {
+      "id": "C4",
+      "status": "PASS",
+      "durationMs": 61114,
+      "error": null
+    },
+    {
+      "id": "C5",
+      "status": "PASS",
+      "durationMs": 6,
+      "error": null
+    },
+    {
+      "id": "C6",
+      "status": "PASS",
+      "durationMs": 463,
+      "error": null
+    },
+    {
+      "id": "C7",
+      "status": "PASS",
+      "durationMs": 40319,
+      "error": null
+    },
+    {
+      "id": "C8",
+      "status": "PASS",
+      "durationMs": 7967,
+      "error": null
+    },
+    {
+      "id": "C9",
+      "status": "PASS",
+      "durationMs": 7208,
+      "error": null
+    },
+    {
+      "id": "C10",
+      "status": "PASS",
+      "durationMs": 66,
+      "error": null
+    },
+    {
+      "id": "C11",
+      "status": "PASS",
+      "durationMs": 10493,
+      "error": null
+    },
+    {
+      "id": "C12",
+      "status": "PASS",
+      "durationMs": 2479,
+      "error": null
+    },
+    {
+      "id": "C13",
+      "status": "PASS",
+      "durationMs": 2891,
+      "error": null
+    },
+    {
+      "id": "C14",
+      "status": "PASS",
+      "durationMs": 3891,
+      "error": null
+    }
+  ]
+}
