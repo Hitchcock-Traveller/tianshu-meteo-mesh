@@ -1,0 +1,258 @@
+{
+ "generatedAt": "2026-12-16T04:30:19.030Z",
+ "layouts": {
+  "1600x900": {
+   "items": [
+    {
+     "name": ".f-panel.f-left",
+     "x": 22,
+     "y": 72,
+     "right": 364,
+     "bottom": 510,
+     "width": 342,
+     "height": 438,
+     "scrollW": 340,
+     "clientW": 340
+    },
+    {
+     "name": ".f-panel.f-right",
+     "x": 1228,
+     "y": 72,
+     "right": 1578,
+     "bottom": 786,
+     "width": 350,
+     "height": 714,
+     "scrollW": 348,
+     "clientW": 348
+    },
+    {
+     "name": ".f-toolbar",
+     "x": 540,
+     "y": 832,
+     "right": 1060,
+     "bottom": 878,
+     "width": 520,
+     "height": 46,
+     "scrollW": 518,
+     "clientW": 518
+    },
+    {
+     "name": ".f-hint",
+     "x": 627.765625,
+     "y": 816,
+     "right": 972.234375,
+     "bottom": 828,
+     "width": 344.46875,
+     "height": 12,
+     "scrollW": 344,
+     "clientW": 344
+    }
+   ],
+   "overlaps": [],
+   "offscreen": [],
+   "horizontalClip": [],
+   "badText": []
+  },
+  "1440x900": {
+   "items": [
+    {
+     "name": ".f-panel.f-left",
+     "x": 14,
+     "y": 72,
+     "right": 318,
+     "bottom": 546,
+     "width": 304,
+     "height": 474,
+     "scrollW": 302,
+     "clientW": 302
+    },
+    {
+     "name": ".f-panel.f-right",
+     "x": 1114,
+     "y": 72,
+     "right": 1426,
+     "bottom": 780,
+     "width": 312,
+     "height": 708,
+     "scrollW": 310,
+     "clientW": 310
+    },
+    {
+     "name": ".f-toolbar",
+     "x": 510,
+     "y": 832,
+     "right": 930,
+     "bottom": 878,
+     "width": 420,
+     "height": 46,
+     "scrollW": 418,
+     "clientW": 418
+    },
+    {
+     "name": ".f-hint",
+     "x": 547.765625,
+     "y": 816,
+     "right": 892.234375,
+     "bottom": 828,
+     "width": 344.46875,
+     "height": 12,
+     "scrollW": 344,
+     "clientW": 344
+    }
+   ],
+   "overlaps": [],
+   "offscreen": [],
+   "horizontalClip": [],
+   "badText": []
+  },
+  "1366x768": {
+   "items": [
+    {
+     "name": ".f-panel.f-left",
+     "x": 14,
+     "y": 64,
+     "right": 318,
+     "bottom": 532,
+     "width": 304,
+     "height": 468,
+     "scrollW": 302,
+     "clientW": 302
+    },
+    {
+     "name": ".f-panel.f-right",
+     "x": 1040,
+     "y": 64,
+     "right": 1352,
+     "bottom": 706,
+     "width": 312,
+     "height": 642,
+     "scrollW": 310,
+     "clientW": 310
+    },
+    {
+     "name": ".f-toolbar",
+     "x": 473,
+     "y": 718,
+     "right": 893,
+     "bottom": 758,
+     "width": 420,
+     "height": 40,
+     "scrollW": 418,
+     "clientW": 418
+    },
+    {
+     "name": ".f-hint",
+     "x": 527.984375,
+     "y": 707,
+     "right": 838.015625,
+     "bottom": 717,
+     "width": 310.03125,
+     "height": 10,
+     "scrollW": 310,
+     "clientW": 310
+    }
+   ],
+   "overlaps": [],
+   "offscreen": [],
+   "horizontalClip": [],
+   "badText": []
+  },
+  "1280x720": {
+   "items": [
+    {
+     "name": ".f-panel.f-left",
+     "x": 14,
+     "y": 64,
+     "right": 318,
+     "bottom": 532,
+     "width": 304,
+     "height": 468,
+     "scrollW": 302,
+     "clientW": 302
+    },
+    {
+     "name": ".f-panel.f-right",
+     "x": 954,
+     "y": 64,
+     "right": 1266,
+     "bottom": 668,
+     "width": 312,
+     "height": 604,
+     "scrollW": 310,
+     "clientW": 310
+    },
+    {
+     "name": ".f-toolbar",
+     "x": 430,
+     "y": 670,
+     "right": 850,
+     "bottom": 710,
+     "width": 420,
+     "height": 40,
+     "scrollW": 418,
+     "clientW": 418
+    },
+    {
+     "name": ".f-hint",
+     "x": 484.984375,
+     "y": 659,
+     "right": 795.015625,
+     "bottom": 669,
+     "width": 310.03125,
+     "height": 10,
+     "scrollW": 310,
+     "clientW": 310
+    }
+   ],
+   "overlaps": [],
+   "offscreen": [],
+   "horizontalClip": [],
+   "badText": []
+  }
+ },
+ "screenshots": [
+  "./_work/shots2/cad-factory-1920.png",
+  "./_work/shots2/cad-factory-1600.png"
+ ],
+ "errors": [],
+ "main": {
+  "ok": true,
+  "active": "factory",
+  "noticeHidden": true,
+  "canvasHidden": false,
+  "width": 1920,
+  "height": 1080,
+  "cadReady": "8",
+  "cadTriangles": "3268",
+  "cadVertices": "63654",
+  "fps": 49.35643085260816,
+  "quality": 0,
+  "notes": true
+ },
+ "pixels1920": {
+  "size": [
+   1920,
+   1080
+  ],
+  "mean": 36.799355241019846,
+  "stddev": 37.868204090918425,
+  "unique": 3310
+ },
+ "pixels1600": {
+  "size": [
+   1600,
+   900
+  ],
+  "mean": 38.96560216833044,
+  "stddev": 37.66866443768714,
+  "unique": 3690
+ },
+ "fallback": {
+  "noticeVisible": true,
+  "glHidden": true,
+  "fallbackVisible": true,
+  "fallbackWidth": 1280,
+  "fallbackHeight": 720,
+  "mountedOk": true
+ }
+}

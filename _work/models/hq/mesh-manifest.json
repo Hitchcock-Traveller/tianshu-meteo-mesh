@@ -1,0 +1,22 @@
+{
+ "block_utf8_bytes": 131639,
+ "block_sha256": "ade24bfc352bd7cef255a06f3cd6756774c19363cd99cb68bad9f37908df738e",
+ "meshes": {
+  "wing": {
+   "vertices": 1928,
+   "triangles": 1084
+  },
+  "tower": {
+   "vertices": 2328,
+   "triangles": 1472
+  },
+  "core": {
+   "vertices": 2140,
+   "triangles": 1632
+  },
+  "roof": {
+   "vertices": 1783,
+   "triangles": 1340
+  }
+ }
+}

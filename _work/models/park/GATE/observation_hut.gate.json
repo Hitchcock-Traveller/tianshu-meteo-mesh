@@ -1,0 +1,73 @@
+{
+ "tool": "cad-delivery-gate",
+ "label": "cad-delivery-gate",
+ "intent": null,
+ "overall": "PASS",
+ "tolerances": {
+  "relative": 0.01,
+  "absolute": 1e-06
+ },
+ "artifacts": [
+  {
+   "path": ".\\_work\\models\\park\\STEP\\observation_hut.step",
+   "kind": "step",
+   "bytes": 455570,
+   "measured": {
+    "kind": "step",
+    "solid_count": 27,
+    "shell_count": 27,
+    "face_count": 153,
+    "volume_mm3": 4281968727.8563576,
+    "surface_area_mm2": 88984764.8480232,
+    "center_of_mass_mm": [
+     -9.177324440869914,
+     -16.579323800864156,
+     724.5238561824001
+    ],
+    "bbox_mm": [
+     -2300.0000001,
+     -1200.0000001,
+     -1e-07,
+     2300.0000001,
+     1200.0000001,
+     2200.0000001
+    ],
+    "valid": true,
+    "closed_solid": true,
+    "unit_assumption": "mm (STEP carries no reliable unit tag; assumed)",
+    "volume_signed_mm3": 4281968727.8563576
+   },
+   "comparisons": [
+    {
+     "metric": "volume_mm3",
+     "source": "expect",
+     "computed": 4281968727.8563576,
+     "stated": 4281968727.861064,
+     "rel_err": 1.0991165630991854e-12,
+     "status": "match"
+    },
+    {
+     "metric": "surface_area_mm2",
+     "source": "expect",
+     "computed": 88984764.8480232,
+     "stated": 88984764.848027,
+     "rel_err": 4.2701647983457054e-14,
+     "status": "match"
+    },
+    {
+     "metric": "center_of_mass_mm",
+     "source": "expect",
+     "computed": 698.767207940666,
+     "stated": 698.767208,
+     "rel_err": 4.803904853102571e-08,
+     "status": "match"
+    }
+   ],
+   "defects": [],
+   "warnings": [],
+   "unverified": [],
+   "verdict": "PASS"
+  }
+ ],
+ "rule": "PASS requires an independent expectation to match; tool self-report alone is UNVERIFIED"
+}

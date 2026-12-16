@@ -1,0 +1,202 @@
+{
+ "startedAt": "2026-12-16T04:30:47.536Z",
+ "fileUrl": "index.html#hq",
+ "indexBytes": 760128,
+ "views": [
+  {
+   "mounted": {
+    "id": "hq",
+    "name": "回字形总部",
+    "en": "HQ COURTYARD",
+    "tpl": "tpl-hq",
+    "mount": "mountHq",
+    "mounted": true,
+    "ok": true,
+    "error": null,
+    "mountMs": 37,
+    "notes": false
+   },
+   "noteHidden": true,
+   "noteVisible": false,
+   "fallbackDisplay": "none",
+   "glVisible": true,
+   "glError": 0,
+   "stats": {
+    "fps": 42.302016724053125,
+    "frames": 289,
+    "level": 1,
+    "visible": true,
+    "hiddenSkips": 0,
+    "lastDt": 0.01669999999999891,
+    "hostId": "host-hq",
+    "id": "hq",
+    "themeId": "hq"
+   },
+   "fpsText": "43",
+   "cadDraws": 3757,
+   "cadTriangles": 4975424,
+   "layout": {
+    "clientHeight": 524,
+    "scrollHeight": 524,
+    "overflowY": "auto",
+    "scrollTop": 0,
+    "afterScrollTop": 0,
+    "trackVisibleAfterScroll": true,
+    "trackText": "当前 151.4°E / 29.2°N · 33 m/s已停编 · 无预报",
+    "boxBottom": 1022,
+    "trackBottom": 982.5
+   },
+   "hud": {
+    "warnings": 4,
+    "events": 9,
+    "cities": 8,
+    "days": 7,
+    "satellites": 3,
+    "stations": 4,
+    "ticker": 9
+   },
+   "screenshot": ".\\_work\\shots2\\cad-hq-1920.png",
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "mounted": {
+    "id": "hq",
+    "name": "回字形总部",
+    "en": "HQ COURTYARD",
+    "tpl": "tpl-hq",
+    "mount": "mountHq",
+    "mounted": true,
+    "ok": true,
+    "error": null,
+    "mountMs": 31,
+    "notes": false
+   },
+   "noteHidden": true,
+   "noteVisible": false,
+   "fallbackDisplay": "none",
+   "glVisible": true,
+   "glError": 0,
+   "stats": {
+    "fps": 46.23253983867793,
+    "frames": 307,
+    "level": 0,
+    "visible": true,
+    "hiddenSkips": 0,
+    "lastDt": 0.033299999999999275,
+    "hostId": "host-hq",
+    "id": "hq",
+    "themeId": "hq"
+   },
+   "fpsText": "46",
+   "cadDraws": 3991,
+   "cadTriangles": 5285312,
+   "layout": {
+    "clientHeight": 344,
+    "scrollHeight": 425,
+    "overflowY": "auto",
+    "scrollTop": 0,
+    "afterScrollTop": 81,
+    "trackVisibleAfterScroll": true,
+    "trackText": "当前 151.4°E / 29.2°N · 33 m/s已停编 · 无预报",
+    "boxBottom": 842,
+    "trackBottom": 827.5
+   },
+   "hud": {
+    "warnings": 4,
+    "events": 9,
+    "cities": 8,
+    "days": 7,
+    "satellites": 3,
+    "stations": 4,
+    "ticker": 9
+   },
+   "screenshot": ".\\_work\\shots2\\cad-hq-1600.png",
+   "interaction": {
+    "tab2On": true,
+    "wing2On": true,
+    "autoText": "自动环绕 关"
+   },
+   "errors": [],
+   "warnings": []
+  },
+  {
+   "mounted": {
+    "id": "hq",
+    "name": "回字形总部",
+    "en": "HQ COURTYARD",
+    "tpl": "tpl-hq",
+    "mount": "mountHq",
+    "mounted": true,
+    "ok": true,
+    "error": null,
+    "mountMs": 30,
+    "notes": false
+   },
+   "noteHidden": true,
+   "noteVisible": false,
+   "fallbackDisplay": "none",
+   "glVisible": true,
+   "glError": 0,
+   "stats": {
+    "fps": 47.99999999999998,
+    "frames": 239,
+    "level": 0,
+    "visible": true,
+    "hiddenSkips": 0,
+    "lastDt": 0.01669999999999982,
+    "hostId": "host-hq",
+    "id": "hq",
+    "themeId": "hq"
+   },
+   "fpsText": "48",
+   "cadDraws": 3107,
+   "cadTriangles": 4114624,
+   "layout": {
+    "clientHeight": 334,
+    "scrollHeight": 419,
+    "overflowY": "auto",
+    "scrollTop": 0,
+    "afterScrollTop": 85,
+    "trackVisibleAfterScroll": true,
+    "trackText": "当前 151.4°E / 29.2°N · 33 m/s已停编 · 无预报",
+    "boxBottom": 842,
+    "trackBottom": 830.5
+   },
+   "hud": {
+    "warnings": 4,
+    "events": 9,
+    "cities": 8,
+    "days": 7,
+    "satellites": 3,
+    "stations": 4,
+    "ticker": 9
+   },
+   "errors": [],
+   "warnings": []
+  }
+ ],
+ "pixels": [
+  {
+   "path": ".\\_work\\shots2\\cad-hq-1920.png",
+   "size": [
+    1920,
+    1080
+   ],
+   "bytes": 711143,
+   "uniqueColors": 6190,
+   "stddev": 26.429092173861694
+  },
+  {
+   "path": ".\\_work\\shots2\\cad-hq-1600.png",
+   "size": [
+    1600,
+    900
+   ],
+   "bytes": 522060,
+   "uniqueColors": 6702,
+   "stddev": 28.00311916363918
+  }
+ ],
+ "status": "PASS"
+}

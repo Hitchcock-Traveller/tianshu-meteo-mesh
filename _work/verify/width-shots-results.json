@@ -1,0 +1,83 @@
+[
+ {
+  "viewport": "1366x768",
+  "id": "forge",
+  "file": ".\\_work\\shots2\\width-forge-1366x768.png",
+  "bytes": 717889,
+  "active": "forge",
+  "runtimeOk": true,
+  "forgeAnnOverlap": false
+ },
+ {
+  "viewport": "1366x768",
+  "id": "loom",
+  "file": ".\\_work\\shots2\\width-loom-1366x768.png",
+  "bytes": 458394,
+  "active": "loom",
+  "runtimeOk": true,
+  "forgeAnnOverlap": null
+ },
+ {
+  "viewport": "1366x768",
+  "id": "hq",
+  "file": ".\\_work\\shots2\\width-hq-1366x768.png",
+  "bytes": 410889,
+  "active": "hq",
+  "runtimeOk": true,
+  "forgeAnnOverlap": null
+ },
+ {
+  "viewport": "1366x768",
+  "id": "park",
+  "file": ".\\_work\\shots2\\width-park-1366x768.png",
+  "bytes": 329667,
+  "active": "park",
+  "runtimeOk": true,
+  "forgeAnnOverlap": null
+ },
+ {
+  "viewport": "1366x768",
+  "id": "factory",
+  "file": ".\\_work\\shots2\\width-factory-1366x768.png",
+  "bytes": 384820,
+  "active": "factory",
+  "runtimeOk": true,
+  "forgeAnnOverlap": null
+ },
+ {
+  "viewport": "1366x768",
+  "id": "ops",
+  "file": ".\\_work\\shots2\\width-ops-1366x768.png",
+  "bytes": 291050,
+  "active": "ops",
+  "runtimeOk": true,
+  "forgeAnnOverlap": null
+ },
+ {
+  "viewport": "1600x900",
+  "id": "forge",
+  "file": ".\\_work\\shots2\\width-forge-1600x900.png",
+  "bytes": 899206,
+  "active": "forge",
+  "runtimeOk": true,
+  "forgeAnnOverlap": false
+ },
+ {
+  "viewport": "1280x720",
+  "id": "hq",
+  "file": ".\\_work\\shots2\\width-hq-1280x720.png",
+  "bytes": 379681,
+  "active": "hq",
+  "runtimeOk": true,
+  "forgeAnnOverlap": null
+ },
+ {
+  "viewport": "1280x720",
+  "id": "loom",
+  "file": ".\\_work\\shots2\\width-loom-1280x720.png",
+  "bytes": 383512,
+  "active": "loom",
+  "runtimeOk": true,
+  "forgeAnnOverlap": null
+ }
+]

@@ -1,0 +1,73 @@
+{
+ "tool": "cad-delivery-gate",
+ "label": "cad-delivery-gate",
+ "intent": null,
+ "overall": "PASS",
+ "tolerances": {
+  "relative": 0.01,
+  "absolute": 1e-06
+ },
+ "artifacts": [
+  {
+   "path": ".\\_work\\models\\hq\\STEP\\courtyard_wing.step",
+   "kind": "step",
+   "bytes": 1273485,
+   "measured": {
+    "kind": "step",
+    "solid_count": 69,
+    "shell_count": 69,
+    "face_count": 408,
+    "volume_mm3": 747407559173.5288,
+    "surface_area_mm2": 1624207732.3192081,
+    "center_of_mass_mm": [
+     -1.1806975354692858e-13,
+     19.150401351504776,
+     3439.293734506591
+    ],
+    "bbox_mm": [
+     -14200.0000001,
+     -2200.0000001,
+     -1e-07,
+     14200.0000001,
+     4050.0000001,
+     7050.0000001
+    ],
+    "valid": true,
+    "closed_solid": true,
+    "unit_assumption": "mm (STEP carries no reliable unit tag; assumed)",
+    "volume_signed_mm3": 747407559173.5288
+   },
+   "comparisons": [
+    {
+     "metric": "volume_mm3",
+     "source": "expect",
+     "computed": 747407559173.5288,
+     "stated": 747407559173.5288,
+     "rel_err": 0.0,
+     "status": "match"
+    },
+    {
+     "metric": "surface_area_mm2",
+     "source": "expect",
+     "computed": 1624207732.3192081,
+     "stated": 1624207732.3192077,
+     "rel_err": 2.9358138661379773e-16,
+     "status": "match"
+    },
+    {
+     "metric": "center_of_mass_mm",
+     "source": "expect",
+     "computed": 3458.4441358580957,
+     "stated": 3458.4441358580957,
+     "rel_err": 1.180697535469286e-07,
+     "status": "match"
+    }
+   ],
+   "defects": [],
+   "warnings": [],
+   "unverified": [],
+   "verdict": "PASS"
+  }
+ ],
+ "rule": "PASS requires an independent expectation to match; tool self-report alone is UNVERIFIED"
+}

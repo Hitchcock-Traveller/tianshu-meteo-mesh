@@ -15,7 +15,7 @@
 
 ## 1. 片段文件格式（10 个主题）
 
-路径：`<repo>\_work\themes\<id>.html`（id ∈ paper, spider, neural, factory, forge, loom, ion, park, hq, ops）
+路径：`.\_work\themes\<id>.html`（id ∈ paper, spider, neural, factory, forge, loom, ion, park, hq, ops）
 
 ```html
 <!-- ==================== <id> : <中文名> ==================== -->

@@ -970,6 +970,13 @@ await test('C12', async () => {
      text in that active host; hidden fallback DOM and the info drawer stay out. */
   for (const id of IDS) {
     await switchTo(group.page, id);
+    // Wait for the newly activated runtime to draw real frames before sampling its DOM;
+    // a fixed 120ms was flaky when this fresh main page mounted all themes under SwiftShader load.
+    await group.page.waitForFunction((themeId) => {
+      if (window.HF.activeThemeId !== themeId) return false;
+      const rt = window.HF.activeRuntime, st = rt && rt.getStats ? rt.getStats() : null;
+      return !!(st && st.visible && st.frames >= 3);
+    }, id, { timeout: 10000 });
     await group.page.waitForTimeout(120);
     live.visibleTexts[id] = await group.page.evaluate((themeId) => {
       const sr = document.getElementById('host-' + themeId).shadowRoot;

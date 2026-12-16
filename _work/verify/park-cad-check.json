@@ -1,0 +1,126 @@
+{
+ "url": "index.html#park",
+ "errors": [],
+ "pageErrors": [],
+ "screenshots": {
+  "1920x1080": {
+   "path": ".\\_work\\shots2\\cad-park-1920.png",
+   "bytes": 431655,
+   "uniqueColors": 5698,
+   "stddev": 31.40910471855807
+  },
+  "1600x900": {
+   "path": ".\\_work\\shots2\\cad-park-1600.png",
+   "bytes": 515901,
+   "uniqueColors": 6294,
+   "stddev": 31.859925706298878
+  }
+ },
+ "layout": [
+  {
+   "width": 1600,
+   "height": 900,
+   "left": {
+    "clientHeight": 820,
+    "scrollHeight": 820,
+    "fits": true,
+    "overflowY": "auto",
+    "reachable": true,
+    "withinViewport": true,
+    "overlapsHelp": false
+   },
+   "right": {
+    "clientHeight": 734,
+    "scrollHeight": 734,
+    "fits": true,
+    "overflowY": "auto",
+    "reachable": true,
+    "withinViewport": true,
+    "overlapsHelp": false
+   }
+  },
+  {
+   "width": 1440,
+   "height": 900,
+   "left": {
+    "clientHeight": 820,
+    "scrollHeight": 820,
+    "fits": true,
+    "overflowY": "auto",
+    "reachable": true,
+    "withinViewport": true,
+    "overlapsHelp": false
+   },
+   "right": {
+    "clientHeight": 734,
+    "scrollHeight": 734,
+    "fits": true,
+    "overflowY": "auto",
+    "reachable": true,
+    "withinViewport": true,
+    "overlapsHelp": false
+   }
+  },
+  {
+   "width": 1366,
+   "height": 768,
+   "left": {
+    "clientHeight": 696,
+    "scrollHeight": 710,
+    "fits": false,
+    "overflowY": "auto",
+    "reachable": true,
+    "withinViewport": true,
+    "overlapsHelp": false
+   },
+   "right": {
+    "clientHeight": 624,
+    "scrollHeight": 632,
+    "fits": false,
+    "overflowY": "auto",
+    "reachable": true,
+    "withinViewport": true,
+    "overlapsHelp": false
+   }
+  },
+  {
+   "width": 1280,
+   "height": 720,
+   "left": {
+    "clientHeight": 648,
+    "scrollHeight": 710,
+    "fits": false,
+    "overflowY": "auto",
+    "reachable": true,
+    "withinViewport": true,
+    "overlapsHelp": false
+   },
+   "right": {
+    "clientHeight": 576,
+    "scrollHeight": 632,
+    "fits": false,
+    "overflowY": "auto",
+    "reachable": true,
+    "withinViewport": true,
+    "overlapsHelp": false
+   }
+  }
+ ],
+ "fps": {
+  "1920x1080": 28.523654962132383,
+  "1600x900": 23.605783416937154
+ },
+ "firstSettled": true,
+ "initial": {
+  "mountedOk": true,
+  "noticeHidden": true,
+  "canvasVisible": true,
+  "webglActive": true,
+  "contextLost": false,
+  "fps": 28.523654962132383,
+  "quality": ""
+ },
+ "indexBytes": 760128,
+ "themeBytes": 143567,
+ "pass": true
+}

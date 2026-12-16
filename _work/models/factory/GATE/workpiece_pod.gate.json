@@ -1,0 +1,73 @@
+{
+ "tool": "cad-delivery-gate",
+ "label": "cad-delivery-gate",
+ "intent": null,
+ "overall": "PASS",
+ "tolerances": {
+  "relative": 0.01,
+  "absolute": 1e-06
+ },
+ "artifacts": [
+  {
+   "path": ".\\_work\\models\\factory\\STEP\\workpiece_pod.step",
+   "kind": "step",
+   "bytes": 196437,
+   "measured": {
+    "kind": "step",
+    "solid_count": 13,
+    "shell_count": 13,
+    "face_count": 67,
+    "volume_mm3": 159552.06361932814,
+    "surface_area_mm2": 21952.125427034935,
+    "center_of_mass_mm": [
+     -0.1481215465636802,
+     7.759534002281755e-16,
+     21.785196316967262
+    ],
+    "bbox_mm": [
+     -34.5000001,
+     -29.0000001,
+     -1e-07,
+     34.0000001,
+     29.000000100000005,
+     56.0000001
+    ],
+    "valid": true,
+    "closed_solid": true,
+    "unit_assumption": "mm (STEP carries no reliable unit tag; assumed)",
+    "volume_signed_mm3": 159552.06361932814
+   },
+   "comparisons": [
+    {
+     "metric": "volume_mm3",
+     "source": "expect",
+     "computed": 159552.06361932814,
+     "stated": 159552.06361932785,
+     "rel_err": 1.8240961474601772e-15,
+     "status": "match"
+    },
+    {
+     "metric": "surface_area_mm2",
+     "source": "expect",
+     "computed": 21952.125427034935,
+     "stated": 21952.125427034884,
+     "rel_err": 2.3201262888448895e-15,
+     "status": "match"
+    },
+    {
+     "metric": "center_of_mass_mm",
+     "source": "expect",
+     "computed": 21.637074770403583,
+     "stated": 21.637074770403487,
+     "rel_err": 7.759534002281755e-10,
+     "status": "match"
+    }
+   ],
+   "defects": [],
+   "warnings": [],
+   "unverified": [],
+   "verdict": "PASS"
+  }
+ ],
+ "rule": "PASS requires an independent expectation to match; tool self-report alone is UNVERIFIED"
+}

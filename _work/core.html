@@ -79,9 +79,21 @@ body{font-family:var(--hf-sans);color:#dfe9f5;-webkit-font-smoothing:antialiased
 .hf-btn{height:28px;padding:0 12px;border:1px solid rgba(57,246,255,.4);border-radius:3px;background:rgba(57,246,255,.06);
   color:#cfeaf5;font:12px var(--hf-mono);letter-spacing:.06em;cursor:pointer;transition:all .15s;}
 .hf-btn:hover{background:rgba(57,246,255,.16);border-color:rgba(57,246,255,.8);color:#fff;box-shadow:0 0 12px rgba(57,246,255,.3);}
-@media (max-width:1700px){.hf-brand-text small{display:none;}}
-@media (max-width:1620px){.hf-brand-text{display:none;}}
-@media (max-width:1400px){.hf-tbtn span{display:none;}.hf-tbtn{padding:0 8px;}}
+@media (max-width:1900px){.hf-brand-text{display:none;}}
+@media (max-width:1720px){
+  .hf-themes{gap:4px;}
+  .hf-tbtn{padding:0 7px;gap:4px;font-size:11px;}
+}
+@media (max-width:1560px){
+  .hf-tbtn span{display:none;}
+  .hf-tbtn{width:30px;padding:0;gap:0;justify-content:center;}
+}
+/* JS-assisted fit: guarantees the theme strip never clips at intermediate widths or with long badge text. */
+#hf-topbar.hf-logo-only .hf-brand-text{display:none;}
+.hf-themes.hf-tight{gap:4px;}
+.hf-themes.hf-tight .hf-tbtn{padding:0 7px;gap:4px;font-size:11px;}
+.hf-themes.hf-icons .hf-tbtn span{display:none;}
+.hf-themes.hf-icons .hf-tbtn{width:30px;padding:0;gap:0;justify-content:center;}
 @media (max-width:1000px){.hf-badge{font-size:11px;padding:0 7px;}.hf-clock{font-size:13px;}.hf-btn{padding:0 8px;}}
 
 /* ---------- toast ---------- */
@@ -1113,6 +1125,16 @@ function updateBadge() {
   else { el.textContent = '● 真实数据 LIVE' + (failed ? ' · 部分源异常' : ''); el.classList.add('live'); if (failed) el.classList.add('stale'); }
   el.title = '模式：' + m.mode + ' / ' + m.origin + '\n更新：' + m.updatedLabel + (m.staleReason ? '\n' + m.staleReason : '') + '\n来源：' + m.sources.map(s => s.name + (s.ok ? '✓' : s.ok === false ? '✗' : '…')).join('、');
   const button = document.getElementById('hf-refresh'); if (button) { button.disabled = !!dataInFlight; button.classList.toggle('spinning', !!dataInFlight); }
+  fitTopbar();
+}
+function fitTopbar() {
+  const top = document.getElementById('hf-topbar'), nav = document.getElementById('hf-themes');
+  if (!top || !nav) return;
+  top.classList.remove('hf-logo-only'); nav.classList.remove('hf-tight', 'hf-icons');
+  const over = () => nav.scrollWidth > nav.clientWidth + 0.5;
+  if (over()) nav.classList.add('hf-tight');
+  if (over()) nav.classList.add('hf-icons');
+  if (over()) top.classList.add('hf-logo-only');
 }
 async function refresh(force) {
   if (dataInFlight) { if (force) toast('刷新进行中，请稍候'); return dataInFlight; }
@@ -1389,6 +1411,7 @@ function bindShell() {
   document.getElementById('hf-info-close').addEventListener('click', closeInfo);
   document.getElementById('hf-info-body').addEventListener('scroll', syncInfoScroll, { passive: true });
   window.addEventListener('resize', syncInfoScroll);
+  window.addEventListener('resize', fitTopbar);
   document.getElementById('hf-btn-fs').addEventListener('click', toggleFullscreen);
   document.addEventListener('fullscreenchange', updateFsLabel);
   document.addEventListener('webkitfullscreenchange', updateFsLabel);
@@ -1438,6 +1461,8 @@ function boot() {
   booted = true;
   buildHosts();
   buildTopbar();
+  fitTopbar();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTopbar).catch(() => {});
   bindShell();
   /* ready = true only AFTER the initial theme is mounted and its first onResize ran (sync when possible) */
   const p = switchTheme(pickInitialTheme());

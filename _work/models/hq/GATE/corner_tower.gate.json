@@ -1,0 +1,73 @@
+{
+ "tool": "cad-delivery-gate",
+ "label": "cad-delivery-gate",
+ "intent": null,
+ "overall": "PASS",
+ "tolerances": {
+  "relative": 0.01,
+  "absolute": 1e-06
+ },
+ "artifacts": [
+  {
+   "path": ".\\_work\\models\\hq\\STEP\\corner_tower.step",
+   "kind": "step",
+   "bytes": 1229664,
+   "measured": {
+    "kind": "step",
+    "solid_count": 68,
+    "shell_count": 68,
+    "face_count": 396,
+    "volume_mm3": 126913644256.90411,
+    "surface_area_mm2": 448250264.34204453,
+    "center_of_mass_mm": [
+     7.810121152092582e-13,
+     1.6749470385360813e-14,
+     6521.120968256968
+    ],
+    "bbox_mm": [
+     -1800.0000001,
+     -1800.0000001,
+     -1e-07,
+     1800.0000001,
+     1800.0000001,
+     18250.0000001
+    ],
+    "valid": true,
+    "closed_solid": true,
+    "unit_assumption": "mm (STEP carries no reliable unit tag; assumed)",
+    "volume_signed_mm3": 126913644256.90411
+   },
+   "comparisons": [
+    {
+     "metric": "volume_mm3",
+     "source": "expect",
+     "computed": 126913644256.90411,
+     "stated": 126913644256.90407,
+     "rel_err": 3.606890926151132e-16,
+     "status": "match"
+    },
+    {
+     "metric": "surface_area_mm2",
+     "source": "expect",
+     "computed": 448250264.34204453,
+     "stated": 448250264.34204423,
+     "rel_err": 6.648590030714224e-16,
+     "status": "match"
+    },
+    {
+     "metric": "center_of_mass_mm",
+     "source": "expect",
+     "computed": 6521.120968256969,
+     "stated": 6521.703474249547,
+     "rel_err": 8.931807385588027e-05,
+     "status": "match"
+    }
+   ],
+   "defects": [],
+   "warnings": [],
+   "unverified": [],
+   "verdict": "PASS"
+  }
+ ],
+ "rule": "PASS requires an independent expectation to match; tool self-report alone is UNVERIFIED"
+}

@@ -3,7 +3,7 @@
 - unit: U-20261216-07
 - reviewer: GLM-5.4 (cross-family, independent, read-only)
 - date: 2026-12-16
-- scope: logic / numbers / compliance audit of the real-data build in `<repo>`
+- scope: logic / numbers / compliance audit of the real-data build in `.`
 - evidence grading: ✅ verified against file contents or recorded outputs · 🔶 inferred · ⚠️ not verified
 - line references: `core:L` = `_work/core.html` line; `verify:L` = `_work/verify/verify.mjs` line; `<theme>:L` = `_work/themes/<theme>.html` line.
   `index.html` was mechanically proven to be `core.html` head + the 10 byte-verbatim theme fragments + `core.html` tail,
@@ -85,7 +85,7 @@ wording or staleness.
   `hq` note "NMC 湖南生效预警" all read as complete counts. Fix wording ("全国最新 200 条中的湖南条数 · 下限") or fetch page 2 + widen the regex.
 - **M4 · Release hygiene (PLAN R9) not met.** README lists `screenshots/  发布用截图（10 款主题，1920×1080）` and says
   "发布用截图在 `screenshots/`" — directory does not exist; `.gitignore` does not exist; author-side files embed the personal
-  absolute path `~\…`: `verify.mjs:8` (`ROOT`) and `:1204`, `results.json` 44×, each `run-round*.log` 21×.
+  absolute path `%USERPROFILE%\…`: `verify.mjs:8` (`ROOT`) and `:1204`, `results.json` 44×, each `run-round*.log` 21×.
   README/NOTICE/docs/index.html/core/themes are clean (0 hits). Fix: create/redact or exclude before push.
 
 ## 4. Findings — MINOR
@@ -240,7 +240,7 @@ No residue of 探空仪 / 湘江气象大模型 / 在轨卫星 / FY SERIES / SIM
 
 - Budget used: 35 tool calls of 45 (incl. this file). No project file other than this report was written.
 - One scratch file was created outside the project for UTF-8 safe script output and left in place:
-  `<tmp>\oracle_realdata_probe.txt` (not evidence; safe to delete).
+  `%USERPROFILE%\AppData\Local\Temp\opencode\oracle_realdata_probe.txt` (not evidence; safe to delete).
 - Mechanical checks were run with read-only `node -e` scripts (index == core + themes equality; pattern counts; path/secret scan; mtime table).
 
 ---

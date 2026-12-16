@@ -1,0 +1,73 @@
+{
+ "tool": "cad-delivery-gate",
+ "label": "cad-delivery-gate",
+ "intent": null,
+ "overall": "PASS",
+ "tolerances": {
+  "relative": 0.01,
+  "absolute": 1e-06
+ },
+ "artifacts": [
+  {
+   "path": ".\\_work\\models\\park\\STEP\\wind_tower.step",
+   "kind": "step",
+   "bytes": 146840,
+   "measured": {
+    "kind": "step",
+    "solid_count": 18,
+    "shell_count": 18,
+    "face_count": 57,
+    "volume_mm3": 261056218.51199582,
+    "surface_area_mm2": 7716428.551137209,
+    "center_of_mass_mm": [
+     5.231846598757334,
+     -17.371545584504737,
+     1750.771706298703
+    ],
+    "bbox_mm": [
+     -700.0000001,
+     -722.9165125597999,
+     -1e-07,
+     810.0000001,
+     722.91651255988,
+     4240.0000001
+    ],
+    "valid": true,
+    "closed_solid": true,
+    "unit_assumption": "mm (STEP carries no reliable unit tag; assumed)",
+    "volume_signed_mm3": 261056218.51199582
+   },
+   "comparisons": [
+    {
+     "metric": "volume_mm3",
+     "source": "expect",
+     "computed": 261056218.51199582,
+     "stated": 261056218.511976,
+     "rel_err": 7.591676804629805e-14,
+     "status": "match"
+    },
+    {
+     "metric": "surface_area_mm2",
+     "source": "expect",
+     "computed": 7716428.551137209,
+     "stated": 7716428.551137,
+     "rel_err": 2.703533834744417e-14,
+     "status": "match"
+    },
+    {
+     "metric": "center_of_mass_mm",
+     "source": "expect",
+     "computed": 1738.6320073129557,
+     "stated": 1738.632007,
+     "rel_err": 7.669235468078146e-08,
+     "status": "match"
+    }
+   ],
+   "defects": [],
+   "warnings": [],
+   "unverified": [],
+   "verdict": "PASS"
+  }
+ ],
+ "rule": "PASS requires an independent expectation to match; tool self-report alone is UNVERIFIED"
+}

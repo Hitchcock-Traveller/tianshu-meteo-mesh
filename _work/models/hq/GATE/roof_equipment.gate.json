@@ -1,0 +1,73 @@
+{
+ "tool": "cad-delivery-gate",
+ "label": "cad-delivery-gate",
+ "intent": null,
+ "overall": "PASS",
+ "tolerances": {
+  "relative": 0.01,
+  "absolute": 1e-06
+ },
+ "artifacts": [
+  {
+   "path": ".\\_work\\models\\hq\\STEP\\roof_equipment.step",
+   "kind": "step",
+   "bytes": 491862,
+   "measured": {
+    "kind": "step",
+    "solid_count": 31,
+    "shell_count": 31,
+    "face_count": 165,
+    "volume_mm3": 8040973342.903538,
+    "surface_area_mm2": 85149542.66651332,
+    "center_of_mass_mm": [
+     -816.017813216798,
+     80.90513523458392,
+     434.2934508435233
+    ],
+    "bbox_mm": [
+     -3200.0000001,
+     -1600.0000001,
+     -1e-07,
+     3030.0000001,
+     1650.0000001,
+     3760.0000001
+    ],
+    "valid": true,
+    "closed_solid": true,
+    "unit_assumption": "mm (STEP carries no reliable unit tag; assumed)",
+    "volume_signed_mm3": 8040973342.903538
+   },
+   "comparisons": [
+    {
+     "metric": "volume_mm3",
+     "source": "expect",
+     "computed": 8040973342.903538,
+     "stated": 8040973342.903437,
+     "rel_err": 1.2571796128173843e-14,
+     "status": "match"
+    },
+    {
+     "metric": "surface_area_mm2",
+     "source": "expect",
+     "computed": 85149542.66651332,
+     "stated": 85149542.66651288,
+     "rel_err": 5.249996909158233e-15,
+     "status": "match"
+    },
+    {
+     "metric": "center_of_mass_mm",
+     "source": "expect",
+     "computed": -300.81922713869074,
+     "stated": -300.55344044982064,
+     "rel_err": 0.005502333357262837,
+     "status": "match"
+    }
+   ],
+   "defects": [],
+   "warnings": [],
+   "unverified": [],
+   "verdict": "PASS"
+  }
+ ],
+ "rule": "PASS requires an independent expectation to match; tool self-report alone is UNVERIFIED"
+}

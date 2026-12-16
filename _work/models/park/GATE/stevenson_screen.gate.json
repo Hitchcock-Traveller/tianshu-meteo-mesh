@@ -1,0 +1,73 @@
+{
+ "tool": "cad-delivery-gate",
+ "label": "cad-delivery-gate",
+ "intent": null,
+ "overall": "PASS",
+ "tolerances": {
+  "relative": 0.01,
+  "absolute": 1e-06
+ },
+ "artifacts": [
+  {
+   "path": ".\\_work\\models\\park\\STEP\\stevenson_screen.step",
+   "kind": "step",
+   "bytes": 894133,
+   "measured": {
+    "kind": "step",
+    "solid_count": 47,
+    "shell_count": 47,
+    "face_count": 282,
+    "volume_mm3": 383628500.0003598,
+    "surface_area_mm2": 18502199.999991644,
+    "center_of_mass_mm": [
+     0.08602072051766463,
+     0.6153453145196742,
+     1062.785142397426
+    ],
+    "bbox_mm": [
+     -725.0000001,
+     -739.6931164493,
+     -1e-07,
+     725.0000001,
+     739.6931164490171,
+     1522.1384933390912
+    ],
+    "valid": true,
+    "closed_solid": true,
+    "unit_assumption": "mm (STEP carries no reliable unit tag; assumed)",
+    "volume_signed_mm3": 383628500.0003598
+   },
+   "comparisons": [
+    {
+     "metric": "volume_mm3",
+     "source": "expect",
+     "computed": 383628500.0003598,
+     "stated": 383628500.0,
+     "rel_err": 9.378177999399362e-13,
+     "status": "match"
+    },
+    {
+     "metric": "surface_area_mm2",
+     "source": "expect",
+     "computed": 18502199.999991644,
+     "stated": 18502200.0,
+     "rel_err": 4.516125725292167e-13,
+     "status": "match"
+    },
+    {
+     "metric": "center_of_mass_mm",
+     "source": "expect",
+     "computed": 1063.4865084324633,
+     "stated": 1063.486508,
+     "rel_err": 3.249001236580538e-06,
+     "status": "match"
+    }
+   ],
+   "defects": [],
+   "warnings": [],
+   "unverified": [],
+   "verdict": "PASS"
+  }
+ ],
+ "rule": "PASS requires an independent expectation to match; tool self-report alone is UNVERIFIED"
+}

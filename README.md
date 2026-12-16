@@ -1,6 +1,6 @@
 # 天枢气象 · TIANSHU METEOROLOGICAL MESH
 
-单文件、零构建、零后端、零库的气象数据大屏。交付物只有一个 `index.html`（429,596 字节、5,439 行，约 430 KB），内含 10 款可切换主题，页面从公开免密接口拉取真实气象数据并在本地渲染。
+单文件、零构建、零后端、零库的气象数据大屏。交付物只有一个 `index.html`（760,128 字节、5,567 行，约 760 KB），内含 10 款可切换主题，页面从公开免密接口拉取真实气象数据并在本地渲染。
 
 > **真实数据声明：本页面的气象数据来自 Open-Meteo（CC BY 4.0，底层含 DWD、ECMWF、NOAA、CMA、CAMS 等开放数据）、中央气象台公开页面、RainViewer、NASA EOSDIS GIBS 等公开免密接口，由页面实时拉取并在本地渲染。本项目是非官方发布渠道，不得用于气象预警发布、防灾减灾决策、航海、航空、航天等安全关键用途。雷电定位没有公开免密源，未接入，不伪造；AQI 为 US EPA 口径；`radar.cells` 为 Open-Meteo 多格点降水推算，不是雷达实测。离线或接口失败时页面明确回退为「离线演示 · 模拟数据 DEMO」，不冒充真实数据。**
 
@@ -107,13 +107,13 @@
 | 1 | `paper` | 纸面工程 | Canvas 2D | 深蓝晒图风的观测网布线总图：12 个城市格点符号、尺寸标注、图签栏；左栏实况工程卡，右栏预警印章和 AQI 卡，左下 24h 降水曲线 | `current` `hourly` `warnings` `stations` `meta` |
 | 2 | `spider` | 蛛网作战室 | Canvas 2D | 四色同心环蛛网，10 城节点挂在辐条上，叠降水回波光斑和一条台风路径弧；右侧实时预警、事件流、雷达 / 雷电摘要（雷电显示未接入） | `current` `warnings` `cities` `alerts` `radar` `typhoon` |
 | 3 | `neural` | 3D 神经星环 | 原生 WebGL | 粒子星环：8 个数据管线层节点（实况观测、逐时预报、7 日预报、空气质量、城市格点、预警信号、台风路径、卫星 / 雷达）、外环 24 段温雨编码、卫星链路连线，FBO 辉光后处理；两侧 HUD 是管线完整度、长沙实况、24h 降水条、卫星数据源 | `current` `hourly` `satellites` `model` |
-| 4 | `factory` | 数据装配车间 | 原生 WebGL | 透视装配车间：4 条数据线（预报线 / 空气质量线 / 城市线 / 监测线）、3 台双连杆解析 IK 机械臂、随进度流动的数据记录；HUD 有已填 / 计划字段、完整度、四线成功率、批次进度、数据质检允差带、12 城市格点状态 | `factory` `current` `stations` `warnings` `ops` |
+| 4 | `factory` | 数据装配车间 | 原生 WebGL | 透视装配车间：4 条数据线（预报线 / 空气质量线 / 城市线 / 监测线）、3 台双连杆解析 IK 机械臂、随进度流动的数据记录；输送线（机架 / 皮带 / 滚筒 / 支腿 / 电机）、数据工件舱、机械臂、控制柜与三色灯塔采用 build123d 部件级 CAD 单体建模后内联简化网格；HUD 有已填 / 计划字段、完整度、四线成功率、批次进度、数据质检允差带、12 城市格点状态 | `factory` `current` `stations` `warnings` `ops` |
 | 5 | `forge` | 黑洞熔炉 | 原生 WebGL | 片元着色器画的台风吸积盘（转速随风速，边缘色随最高预警等级）加火星粒子，中心标注吸积盘 / 光子环 / 事件视界；HUD 有台风核心与路径关键点、当前气象、降水回波摘要、降雨柱、卫星数据源、七日摘要、路径卡、风圈（NMC 四象限实况半径）、雷电（未接入） | `current` `typhoon` `radar` `warnings` `hourly` `daily` `satellites` |
 | 6 | `loom` | 机械织造 | 原生 WebGL | 3D 织机：经线是 24h 预报（温度调亮度、降水配色、风速调摆幅），纬线和梭子随雨强摆动，格点降水回波织成绳结，7 个日束彩点；HUD 有 24 格降水预报和七日织签 | `current` `hourly` `daily` `radar` |
 | 7 | `ion` | 离子电路 | 原生 WebGL | 俯视电路板：8 路数据通道芯片和 12 座城市格点芯片，走线上跑离子脉冲，降水回波成光晕；HUD 有气温、AQI 与污染物、雷电（未接入）、数据源健康（KPI 标签 `ingest /s`、`延迟 ms`、`失败率`、`进行中`）、环境遥测、降水预告、芯片诊断、卫星数据源、运行日志 | `current` `hourly` `radar.cells` `ops` `stations` `satellites` |
-| 8 | `park` | 微缩园区 | 原生 WebGL | 等轴测微缩观测场：百叶箱、风塔（风杯随风速转）、雷达罩、12 个城市格点浮标，两台闭式两连杆 IK 机械臂（`ik2`，`_work/themes/park.html` 第 75 到 80 行，共 6 行）夹着「温压湿风雨」字牌；HUD 有六项实况、城市格点详情、预警、未来趋势、卫星数据源、数据装配与分发链路 | `current` `hourly` `daily` `stations` `satellites` `factory` `ops` `warnings` |
-| 9 | `hq` | 回字形总部 | 原生 WebGL | 俯视回字形院落：外圈四翼、内圈四栋、四角塔楼，窗格点亮，中庭光柱和粒子颜色跟随最高预警等级；HUD 有预警四色与总数、事件流、卫星数据源、城市格点摘要、城市预警与降水排行、24h 温度 / 降水概率曲线、七日预报、台风专题（台风名与状态读自中央气象台数据，已停编且无预报时显示「已停编 · 无预报」） | `current` `warnings` `alerts` `cities` `hourly` `daily` `typhoon` `satellites` `stations` |
-| 0 | `ops` | 调度台 OPS | Canvas 2D | 绿色网管终端：左侧 12 城市格点拓扑和省级汇聚核心，中间信号瀑布、延迟 / 新鲜度波形和 8 通道数据源健康柱（当前值），右侧 KPI、卫星数据源状态条、「数据源明细」（8 路的状态 / 延迟 / 字节 / 负载）、真实获取日志终端 | `current` `stations` `satellites` `ops` `alerts` `meta` |
+| 8 | `park` | 微缩园区 | 原生 WebGL | 等轴测微缩观测场：百叶箱（百叶 / 支腿 / 斜顶）、风塔（三杯风速仪随风速转动 + 风向标）、雷达罩（肋条 / 基座）、观测小屋、雨量筒等由 build123d 部件级 CAD 单体建模内联渲染，12 个城市格点浮标，两台闭式两连杆 IK 机械臂（`ik2`，`_work/themes/park.html`）夹着「温压湿风雨」字牌；HUD 有六项实况、城市格点详情、预警、未来趋势、卫星数据源、数据装配与分发链路 | `current` `hourly` `daily` `stations` `satellites` `factory` `ops` `warnings` |
+| 9 | `hq` | 回字形总部 | 原生 WebGL | 俯视回字形院落：build123d 部件级 CAD 单体建模的回字形四翼（台基、檐口、壁柱、窗格亮灯）、四角塔楼（分段塔身 / 塔冠 / 天线）、中央指挥核与广场环、屋顶设备（暖通 / 光伏 / 天线），中庭光柱和粒子颜色跟随最高预警等级；HUD 有预警四色与总数、事件流、卫星数据源、城市格点摘要、城市预警与降水排行、24h 温度 / 降水概率曲线、七日预报、台风专题（台风名与状态读自中央气象台数据，已停编且无预报时显示「已停编 · 无预报」） | `current` `warnings` `alerts` `cities` `hourly` `daily` `typhoon` `satellites` `stations` |
+| 0 | `ops` | 调度台 OPS | Canvas 2D | 深蓝网管终端（深空蓝底 + 冰蓝主色，非绿色；琥珀告警 / 珊瑚红异常）：左侧 12 城市格点拓扑和省级汇聚核心，中间信号瀑布、延迟 / 新鲜度波形和 8 通道数据源健康柱（当前值），右侧 KPI、卫星数据源状态条、「数据源明细」（8 路的状态 / 延迟 / 字节 / 负载）、真实获取日志终端 | `current` `stations` `satellites` `ops` `alerts` `meta` |
 
 各主题自有交互：
 
@@ -132,7 +132,7 @@
 
 1. **单文件、无构建的分发方式。** 外壳、数据层和 10 款主题全部装在 `index.html` 里，没有 `package.json`，没有打包器，没有 CDN，没有第三方库。静态扫描：0 个 `<script src>`、0 个 `<link rel=stylesheet>`、0 处 `Math.random`、0 处 `three.js`；全文只有 1 处 `fetch(`，在 `HF.data` 里，主题不联网。代价是所有 CSS 和 JS 手写在一个文件里，没有类型检查和模块边界，隔离只能靠 Shadow DOM 和 IIFE。`_work/assemble.mjs` 是作者侧的拼装脚本（把 `core.html` 和 10 个主题片段拼成 `index.html`），运行时不需要。
 2. **外壳 = `<template>` + Shadow DOM + 注册表 + 首挂载懒实例化。** 每款主题是一个 `<template id="tpl-<id>">` 加一个 `mount<Name>(root, host, api)`。`THEMES` 注册表登记 10 项；首次切到某款才 `host.attachShadow({ mode: 'open' })`、克隆模板、调用 mount。切走只是 `hidden`，不卸载，切回不重复挂载；某款挂载抛错只会在自己的 host 里显示错误，其他主题不受影响。
-3. **3D 主题不用 three.js，全部手写 WebGL。** 7 款 3D 主题直接写 WebGL1：矩阵运算、着色器、顶点缓冲、FBO 辉光都是几十行以内的手写代码。好处是零 CDN 故障面、零下载等待；代价是没有场景图和材质系统，模型全是程序化几何。
+3. **3D 主题不用 three.js，全部手写 WebGL。** 7 款 3D 主题直接写 WebGL1：矩阵运算、着色器、顶点缓冲、FBO 辉光都是几十行以内的手写代码。好处是零 CDN 故障面、零下载等待；代价是没有场景图和材质系统。模型以程序化几何为主；`factory` / `park` / `hq` 的输送线、观测仪器、回字形总部等单体由 `_work/models/` 的 build123d 部件级 CAD 脚本建模、交付闸门校验后，导出简化网格内联进主题，运行时仍无外部文件或库。
 
 性能机制：
 
@@ -194,6 +194,7 @@ screenshots/          发布用截图（10 款主题，1920×1080）
 _work/                作者侧工作目录，运行 index.html 不需要
   core.html           外壳、数据层 HF.data、模拟器
   themes/<id>.html    10 个主题片段
+  models/             部件级 CAD 建模源文件、STEP、交付闸门报告与网格导出脚本（factory / park / hq）
   assemble.mjs        拼装脚本
   REALDATA-CONTRACT.md 真实数据接入契约（state 字段形状）
   recon/REALDATA-RECON.md 数据源侦察记录（端点实测、许可、限制）
@@ -204,6 +205,6 @@ _work/                作者侧工作目录，运行 index.html 不需要
 
 ## 验证方式
 
-- 验证脚本见 `_work/verify/verify.mjs`，报告见 `_work/verify/REPORT.md`。脚本需要本机装有 Playwright 和 Chromium，检查项覆盖外壳静态扫描与网络白名单、主题注册与懒挂载、原生 WebGL 路径、降级与暂停、reduced-motion、真实数据与独立温度对照、离线降级与缓存恢复、刷新节流与请求预算（C1 到 C14）。最近一次双轮验收（见 `_work/verify/REPORT.md`、`run-round1.log`、`run-round2.log`，以文件当前内容为准）：两轮均 **14/14 PASS**，退出码 0，控制台错误 0、警告 0、白名单外请求 0，10 张 1920×1080 截图非空白。`_work/verify/smoke.mjs` 用来快速过一遍 10 款主题。
+- 验证脚本见 `_work/verify/verify.mjs`，报告见 `_work/verify/REPORT.md`。脚本需要本机装有 Playwright 和 Chromium，检查项覆盖外壳静态扫描与网络白名单、主题注册与懒挂载、原生 WebGL 路径、降级与暂停、reduced-motion、真实数据与独立温度对照、离线降级与缓存恢复、刷新节流与请求预算（C1 到 C14）。最近一次双轮验收（2026-12-16 三项优化后，见 `_work/verify/REPORT.md`、`run-round1.log`、`run-round2.log`，以文件当前内容为准）：两轮均 **14/14 PASS**，退出码 0，控制台错误 0、警告 0、白名单外请求 0，10 张 1920×1080 截图非空白。另有响应式遮挡审计、部件级 CAD 检查与视觉/跨家族评审报告（均在 `_work/verify/`）。`_work/verify/smoke.mjs` 用来快速过一遍 10 款主题。
 - 运行环境是 headless Chromium、1920×1080、WebGL 走 ANGLE SwiftShader 软件渲染。这是软件渲染下的通读结果，只说明页面在该环境里能跑通，不是性能基准，不能据此推断真机帧率。
 - 验收截图在 `_work/shots/<id>.png`，发布用截图在 `screenshots/`。

@@ -1,0 +1,100 @@
+{
+ "screenshots": [
+  "./_work/shots2/layout-ops-1920.png",
+  "./_work/shots2/layout-ops-1680.png",
+  "./_work/shots2/layout-ops-1600.png"
+ ],
+ "checks": {
+  "keyboardPaper": "paper",
+  "keyboardOps": {
+   "active": "ops",
+   "stored": "ops"
+  },
+  "filter1": true,
+  "filterAfterT": true
+ },
+ "canvasChecks": [
+  {
+   "viewport": "1920x1080",
+   "samples": 9180,
+   "wavePanelTop": 525.62,
+   "footerBaseline": 498.08,
+   "lastRowBaseline": 469.76,
+   "footerClearance": 27.54,
+   "lastRowClearance": 55.86,
+   "pass": true
+  },
+  {
+   "viewport": "1680x1050",
+   "samples": 5684,
+   "wavePanelTop": 510.32,
+   "footerBaseline": 487.88,
+   "lastRowBaseline": 460.2,
+   "footerClearance": 22.44,
+   "lastRowClearance": 50.12,
+   "pass": true
+  },
+  {
+   "viewport": "1600x900",
+   "samples": 5800,
+   "wavePanelTop": 433.82,
+   "footerBaseline": 414.82,
+   "lastRowBaseline": 391.71,
+   "footerClearance": 19,
+   "lastRowClearance": 42.11,
+   "pass": true
+  }
+ ],
+ "errors": [],
+ "contrast": [
+  {
+   "name": "text/base",
+   "fg": "#e6f0fa",
+   "bg": "#070b16",
+   "ratio": 17.04
+  },
+  {
+   "name": "muted/base",
+   "fg": "#9db3c9",
+   "bg": "#070b16",
+   "ratio": 9.1
+  },
+  {
+   "name": "dim/panel",
+   "fg": "#7894ae",
+   "bg": "#0a1120",
+   "ratio": 5.97
+  },
+  {
+   "name": "primary/base",
+   "fg": "#6fd3ff",
+   "bg": "#070b16",
+   "ratio": 11.64
+  },
+  {
+   "name": "primary-hi/panel",
+   "fg": "#8fe4ff",
+   "bg": "#0a1120",
+   "ratio": 13.2
+  },
+  {
+   "name": "amber/base",
+   "fg": "#ffc15c",
+   "bg": "#070b16",
+   "ratio": 12.2
+  },
+  {
+   "name": "red/base",
+   "fg": "#ff6b7b",
+   "bg": "#070b16",
+   "ratio": 7.15
+  },
+  {
+   "name": "log-text/panel",
+   "fg": "#c2d5e5",
+   "bg": "#0d192d",
+   "ratio": 11.68
+  }
+ ],
+ "greenDominantColors": []
+}

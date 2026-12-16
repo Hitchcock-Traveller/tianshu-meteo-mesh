@@ -1,0 +1,73 @@
+{
+ "units": "int16 positions 0.2 mm; uint16 triangle indices; uint8 material/triangle",
+ "cad_to_scene": "(X,Z,Y)*0.001 with reversed triangle winding",
+ "tessellation": {
+  "linear_mm": 30.0,
+  "angular_rad": 0.9
+ },
+ "components": {
+  "stevenson_screen": {
+   "vertices": 1128,
+   "triangles": 564,
+   "by_material": {
+    "feet": 48,
+    "frame": 120,
+    "louvers": 336,
+    "trim": 24,
+    "roof": 36
+   }
+  },
+  "wind_tower": {
+   "vertices": 881,
+   "triangles": 931,
+   "by_material": {
+    "base": 12,
+    "metal": 260,
+    "junction": 12,
+    "trim": 12,
+    "rotor": 516,
+    "vane": 119
+   }
+  },
+  "radar_radome": {
+   "vertices": 2754,
+   "triangles": 3251,
+   "by_material": {
+    "pedestal": 104,
+    "radome": 71,
+    "trim": 392,
+    "seams": 2216,
+    "ladder": 468
+   }
+  },
+  "observation_hut": {
+   "vertices": 750,
+   "triangles": 444,
+   "by_material": {
+    "platform": 12,
+    "walls": 108,
+    "trim": 108,
+    "glass": 12,
+    "roof": 36,
+    "solar": 12,
+    "metal": 156
+   }
+  },
+  "rain_gauge": {
+   "vertices": 629,
+   "triangles": 742,
+   "by_material": {
+    "base": 12,
+    "metal": 156,
+    "body": 52,
+    "funnel": 66,
+    "collector": 52,
+    "trim": 404
+   }
+  }
+ },
+ "total_vertices": 6142,
+ "total_triangles": 5932,
+ "theme_utf8_bytes": 143567,
+ "block_utf8_bytes": 105256
+}

@@ -1,0 +1,73 @@
+{
+ "tool": "cad-delivery-gate",
+ "label": "cad-delivery-gate",
+ "intent": null,
+ "overall": "PASS",
+ "tolerances": {
+  "relative": 0.01,
+  "absolute": 1e-06
+ },
+ "artifacts": [
+  {
+   "path": ".\\_work\\models\\factory\\STEP\\conveyor.step",
+   "kind": "step",
+   "bytes": 350451,
+   "measured": {
+    "kind": "step",
+    "solid_count": 30,
+    "shell_count": 30,
+    "face_count": 126,
+    "volume_mm3": 1710140.0972943774,
+    "surface_area_mm2": 527517.4298312,
+    "center_of_mass_mm": [
+     68.04808034237303,
+     14.787621141050442,
+     38.36505927615604
+    ],
+    "bbox_mm": [
+     -650.0000001,
+     -67.5000001,
+     -1e-07,
+     650.0000001,
+     119.5000001,
+     67.0000001
+    ],
+    "valid": true,
+    "closed_solid": true,
+    "unit_assumption": "mm (STEP carries no reliable unit tag; assumed)",
+    "volume_signed_mm3": 1710140.0972943774
+   },
+   "comparisons": [
+    {
+     "metric": "volume_mm3",
+     "source": "expect",
+     "computed": 1710140.0972943774,
+     "stated": 1710140.09729437,
+     "rel_err": 4.3567077391562645e-15,
+     "status": "match"
+    },
+    {
+     "metric": "surface_area_mm2",
+     "source": "expect",
+     "computed": 527517.4298312,
+     "stated": 527517.4298311971,
+     "rel_err": 5.5171315317574964e-15,
+     "status": "match"
+    },
+    {
+     "metric": "center_of_mass_mm",
+     "source": "expect",
+     "computed": 121.20076075957951,
+     "stated": 121.20076075951398,
+     "rel_err": 9.520810333032284e-13,
+     "status": "match"
+    }
+   ],
+   "defects": [],
+   "warnings": [],
+   "unverified": [],
+   "verdict": "PASS"
+  }
+ ],
+ "rule": "PASS requires an independent expectation to match; tool self-report alone is UNVERIFIED"
+}
